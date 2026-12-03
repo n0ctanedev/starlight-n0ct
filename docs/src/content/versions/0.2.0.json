@@ -1,0 +1,58 @@
+{
+  "sidebar": [
+    {
+      "label": "0",
+      "items": [
+        "getting-started",
+        "contributing",
+        "changelog"
+      ]
+    },
+    {
+      "label": "1",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "guides"
+          }
+        }
+      ]
+    },
+    {
+      "label": "2",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "components"
+          }
+        }
+      ]
+    },
+    {
+      "label": "3",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "showcase"
+          }
+        }
+      ]
+    },
+    {
+      "label": "4",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "reference"
+          }
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    "blog/introducing-n0ctane-0-2-0",
+    "blog/role-based-colors-for-both-modes",
+    "blog/showcase-your-starlight-docs",
+    "blog/starlight-n0ct-1-0-0"
+  ]
+}
