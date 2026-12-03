@@ -49,7 +49,7 @@ describe('project installer', () => {
     expect(result.config.theme.themes.dracula.label).toBe('Dracula');
     expect(result.config.theme.themes.dracula.favicon).toBe('/favicons/dracula.svg');
     expect(result.config.integrations.blog).toBe(false);
-    expect(result.project.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.0.0');
+    expect(result.project.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.1.0');
     expect(result.homepage).toContain('Starter');
     expect(result.output).toContain('Template: starter');
 
