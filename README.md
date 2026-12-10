@@ -232,7 +232,7 @@ The integrations below can be enabled with an empty object, disabled with false,
 
 See the [integration guide](https://n0ctanedev.github.io/starlight-n0ct/guides/integrations/) for configuration examples and upstream references.
 
-Codeblocks is enabled by default with N0ctane's curated feature preset. Quiz, KaTeX, and Mermaid are opt-in; enable each with an options object. KaTeX and Mermaid are Astro-side integrations, so keep `...n0ctaneAstro(n0ctConfig)` before Starlight in the Astro integrations array. The generated templates already include this helper.
+Codeblocks remains enabled by default with N0ctane's existing notation, line-state, word-diff, shell-copy, and code-tab options. Other Codeblocks features follow the upstream defaults unless you use its `only` option to select a smaller set. Quiz, KaTeX, and Mermaid are opt-in; enable each with an options object. KaTeX and Mermaid are Astro-side integrations, so keep `...n0ctaneAstro(n0ctConfig)` before Starlight in the Astro integrations array. The generated templates already include this helper.
 
 To add or upgrade these features in an existing N0ctane project:
 
@@ -244,6 +244,8 @@ npx @n0ctanedev/starlight-n0ct add mermaid
 ~~~
 
 When the project's N0ctane dependency is on 1.1.x, the add command updates it to `^1.2.0` and installs the required packages. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper.
+
+For manual KaTeX setup, pin the transitive KaTeX dependency to the patched `0.19.1` release. Use `overrides: { katex: '^0.19.1' }` with npm, pnpm, or Bun, or `resolutions: { katex: '^0.19.1' }` with Yarn. The official templates and `n0ct add katex` configure both fields for compatibility.
 
 
 ## Requirements
