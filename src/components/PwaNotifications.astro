@@ -227,7 +227,12 @@ const formatInterval = (minutes: number) => {
     }
 
     const registration = await runtime.registrationPromise;
-    if (registration?.active) runtime.registration = registration;
+    if (!registration) {
+      // A timed-out readiness check must be retryable after the worker registers.
+      runtime.registrationPromise = undefined;
+      return null;
+    }
+    if (registration.active) runtime.registration = registration;
     return registration;
   }
 
@@ -329,6 +334,7 @@ const formatInterval = (minutes: number) => {
   function runForegroundFallback() {
     if (
       !runtime.preferences
+      || !('Notification' in window)
       || !anyChannelEnabled()
       || Notification.permission !== 'granted'
       || document.visibilityState !== 'visible'
@@ -476,8 +482,8 @@ const formatInterval = (minutes: number) => {
       void startInitialization();
     });
 
-    window.addEventListener('pageshow', () => {
-      void startInitialization();
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) void startInitialization();
     });
 
     document.addEventListener('visibilitychange', runForegroundFallback);
@@ -491,7 +497,10 @@ const formatInterval = (minutes: number) => {
     }
 
     const displayMode = window.matchMedia('(display-mode: standalone)');
-    displayMode.addEventListener?.('change', syncPanelVisibility);
+    displayMode.addEventListener?.('change', () => {
+      syncPanelVisibility();
+      void startInitialization();
+    });
   }
 
   syncPanelVisibility();
