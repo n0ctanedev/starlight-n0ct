@@ -17,13 +17,23 @@ function katexIntegration(options: Record<string, unknown>): AstroIntegration {
         };
         const existingProcessor = markdown.processor;
 
-        if (existingProcessor && !isUnifiedProcessor(existingProcessor)) {
+        if (
+          existingProcessor &&
+          !isUnifiedProcessor(existingProcessor) &&
+          existingProcessor.name !== 'satteri'
+        ) {
           throw new Error(
-            'Starlight-N0ct KaTeX requires Astro’s Unified Markdown processor. Replace the Sätteri or custom processor with unified() from @astrojs/markdown-remark, or disable integrations.katex.',
+            'Starlight-N0ct KaTeX requires Astro’s Unified Markdown processor. A custom Markdown processor is configured; merge remark-math and rehype-katex into it manually or disable integrations.katex.',
           );
         }
 
-        const existingOptions = existingProcessor?.options ?? {};
+        // Astro 7 defaults to Sätteri. KaTeX uses remark/rehype plugins, so
+        // intentionally switch the default processor to Unified when enabled.
+        // Existing Unified processor options are preserved; Sätteri-specific
+        // plugins cannot be carried across and should be migrated manually.
+        const existingOptions = isUnifiedProcessor(existingProcessor)
+          ? existingProcessor.options
+          : {};
         const processor = unified({
           ...existingOptions,
           remarkPlugins: [
