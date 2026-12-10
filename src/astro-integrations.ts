@@ -31,9 +31,13 @@ function katexIntegration(options: Record<string, unknown>): AstroIntegration {
         // intentionally switch the default processor to Unified when enabled.
         // Existing Unified processor options are preserved; Sätteri-specific
         // plugins cannot be carried across and should be migrated manually.
-        const existingOptions = isUnifiedProcessor(existingProcessor)
+        const existingOptions = (isUnifiedProcessor(existingProcessor)
           ? existingProcessor.options
-          : {};
+          : {}) as {
+            remarkPlugins?: unknown[];
+            rehypePlugins?: unknown[];
+            [key: string]: unknown;
+          };
         const processor = unified({
           ...existingOptions,
           remarkPlugins: [
