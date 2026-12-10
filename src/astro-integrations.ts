@@ -45,18 +45,19 @@ export function createN0ctAstroIntegrations(config: N0ctConfig): AstroIntegratio
   const configured = config.integrations ?? {};
   const integrations: AstroIntegration[] = [];
 
-  if (configured.katex !== false) {
-    const options = configured.katex && typeof configured.katex === 'object'
-      ? configured.katex
-      : {};
-    integrations.push(katexIntegration(options));
-  }
-
+  // astro-mermaid must register before other Markdown-processing integrations.
   if (configured.mermaid !== false) {
     const options = configured.mermaid && typeof configured.mermaid === 'object'
       ? configured.mermaid
       : {};
     integrations.push(mermaid(options as Parameters<typeof mermaid>[0]));
+  }
+
+  if (configured.katex !== false) {
+    const options = configured.katex && typeof configured.katex === 'object'
+      ? configured.katex
+      : {};
+    integrations.push(katexIntegration(options));
   }
 
   return integrations;
