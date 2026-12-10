@@ -1,0 +1,7 @@
+---
+import PwaNotifications from '@n0ctanedev/starlight-n0ct/components/PwaNotifications.astro';
+
+const runtime = (Astro.locals as Record<string, any>).n0ctane ?? {};
+const notifications = runtime.pwa?.notifications;
+---
+{notifications?.enabled ? <PwaNotifications options={notifications} mode="inline" /> : null}

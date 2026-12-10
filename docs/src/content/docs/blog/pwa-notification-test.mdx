@@ -13,10 +13,10 @@ The Blog notification channel watches the site's RSS feed. When a new item is pu
 
 To test the flow:
 
-1. Install the demo site as a Progressive Web App using a supported browser.
-2. Open the installed app and open the notification preferences from the header.
-3. Enable **News** and grant notification permission.
-4. Keep the app installed. A newly published Blog entry after the baseline check should be eligible for a notification on a later poll.
+1. Open the [PWA integration guide](/integrations/pwa/) and use its visible notification preferences panel, or install the demo site and use the notification bell in the app header.
+2. Enable **News** and grant notification permission.
+3. Choose one of the developer-curated polling intervals. The selected value is saved for this browser and shared by the guide panel and installed app.
+4. Keep the page or installed app open when testing the foreground fallback. A newly published Blog entry after the baseline check should be eligible for a notification on a later poll.
 
 The browser controls background polling, so the selected interval is a minimum requested cadence rather than an exact delivery time. For a first-time subscriber, existing feed items are recorded as the baseline and are not sent as a backlog of notifications.
 
