@@ -103,15 +103,39 @@
       }
     };
 
+    const playFallbackBeep = () => {
+      const context = getAudioContext();
+      if (!context) return;
+      try {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        const start = context.currentTime;
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(880, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.075, start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.18);
+      } catch {
+        // The visual timer stays usable even when browser audio is unavailable.
+      }
+    };
+
     const playBeep = () => {
       const audio = getElement<HTMLAudioElement>('[data-pomodoro-beep]');
-      if (!audio) return;
+      if (!audio) {
+        playFallbackBeep();
+        return;
+      }
       try {
         audio.pause();
         audio.currentTime = 0;
-        void audio.play().catch(() => undefined);
+        void audio.play().catch(playFallbackBeep);
       } catch {
-        // Some browsers may block media playback until the next user interaction.
+        playFallbackBeep();
       }
     };
 
