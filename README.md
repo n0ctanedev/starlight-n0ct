@@ -206,7 +206,6 @@ The package includes reusable MDX/Astro components:
 | Kbd | Themed keyboard keycap |
 | Steps | Starlight's accessible numbered step list with N0ctane styling |
 | Step | Lightweight list-item helper for composed step content |
-| PomodoroSetter | Embeddable focus-session setter; its active progress bar and completion overlay remain visible site-wide |
 
 Detailed examples, component props, and CSS hooks are in the [component documentation](https://n0ctanedev.github.io/starlight-n0ct/components/).
 
