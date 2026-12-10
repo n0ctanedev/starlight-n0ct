@@ -73,7 +73,7 @@ export default defineConfig({
 });
 ~~~
 
-The official starter templates already include this setup. The helper registers Mermaid before the KaTeX Markdown processor, as required by the Mermaid integration's setup order.
+The official starter templates already include this setup. N0ctane composes the setup hooks: it creates the Unified processor with math support, then lets `astro-mermaid` append its diagram transforms to the same processor. Keep the helper before Starlight in your Astro integrations array.
 
 ## Upstream configuration
 
