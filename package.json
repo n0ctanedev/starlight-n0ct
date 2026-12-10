@@ -134,5 +134,8 @@
   "bin": {
     "n0ct": "bin/n0ct.mjs",
     "starlight-n0ct": "bin/n0ct.mjs"
+  },
+  "resolutions": {
+    "katex": "^0.19.1"
   }
 }
