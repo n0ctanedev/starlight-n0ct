@@ -20,6 +20,7 @@ describe('PWA notification configuration', () => {
         pwa: {
           notifications: {
             pollIntervalHours: 3,
+            pollIntervalsMinutes: [30, 60, 180, 360, 720, 1440],
             blog: { sender: 'News' },
             announcements: { sender: 'Product updates' },
           },
@@ -30,6 +31,9 @@ describe('PWA notification configuration', () => {
     const setup = createN0ctPwaNotificationsSetup(config);
 
     expect(setup?.manifest.pollIntervalHours).toBe(3);
+    expect(setup?.manifest.pollIntervalMinutes).toBe(180);
+    expect(setup?.manifest.pollIntervalsMinutes).toEqual([30, 60, 180, 360, 720, 1440]);
+    expect(setup?.runtime.pollIntervalsMinutes).toEqual([30, 60, 180, 360, 720, 1440]);
     expect(setup?.manifest.blog).toEqual({
       enabled: true,
       sender: 'News',
@@ -64,9 +68,48 @@ describe('PWA notification configuration', () => {
 
     const setup = createN0ctPwaNotificationsSetup(config);
     expect(setup?.manifest.pollIntervalHours).toBe(24);
+    expect(setup?.manifest.pollIntervalMinutes).toBe(1440);
+    expect(setup?.manifest.pollIntervalsMinutes).toEqual([30, 60, 360, 720, 1440]);
     expect(setup?.manifest.blog.feedUrl).toBe('feed/custom.xml');
     expect(setup?.manifest.blog.sender).toBe('News');
     expect(setup?.manifest.announcements.enabled).toBe(false);
+  });
+
+  it('locks the visitor cadence when the developer provides an empty interval list', () => {
+    const setup = createN0ctPwaNotificationsSetup({
+      title: 'Example docs',
+      integrations: {
+        blog: {},
+        pwa: {
+          notifications: {
+            pollIntervalHours: 1,
+            pollIntervalsMinutes: [],
+            blog: {},
+          },
+        },
+      },
+    });
+
+    expect(setup?.manifest.pollIntervalMinutes).toBe(60);
+    expect(setup?.manifest.pollIntervalsMinutes).toEqual([]);
+    expect(setup?.runtime.pollIntervalsMinutes).toEqual([]);
+  });
+
+  it('sanitizes invalid or duplicate developer interval choices', () => {
+    const setup = createN0ctPwaNotificationsSetup({
+      title: 'Example docs',
+      integrations: {
+        blog: {},
+        pwa: {
+          notifications: {
+            pollIntervalsMinutes: [360, 30, 360, 0, -1, 1441, 60.5],
+            blog: {},
+          },
+        },
+      },
+    });
+
+    expect(setup?.manifest.pollIntervalsMinutes).toEqual([30, 360]);
   });
 
   it('does not create notification assets when no channel is enabled or announcements are absent', () => {
