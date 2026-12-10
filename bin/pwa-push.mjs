@@ -210,7 +210,7 @@ export async function setupPwaPush({ directory = '.' } = {}) {
     $schema: 'node_modules/wrangler/config-schema.json',
     name: existingConfig?.name || workerName,
     main: 'src/index.ts',
-    compatibility_date: '2026-12-11',
+    compatibility_date: new Date().toISOString().slice(0, 10),
     vars: {
       SITE_URL: siteUrl.href.endsWith('/') ? siteUrl.href : siteUrl.href + '/',
       GITHUB_REPOSITORY: repository,

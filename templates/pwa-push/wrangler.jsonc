@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "n0ctane-pwa-push",
   "main": "src/index.ts",
-  "compatibility_date": "2026-12-11",
+  "compatibility_date": "2026-12-10",
   "vars": {
     "SITE_URL": "https://docs.example.com/",
     "GITHUB_REPOSITORY": "owner/repository",

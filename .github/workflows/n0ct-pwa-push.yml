@@ -1,0 +1,45 @@
+name: Deploy N0ctane Web Push Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'cloudflare/pwa-push/**'
+      - '.github/workflows/n0ct-pwa-push.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: n0ctane-pwa-push
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Worker dependencies
+        working-directory: cloudflare/pwa-push
+        run: npm install --no-audit --no-fund
+      - name: Type-check Worker
+        working-directory: cloudflare/pwa-push
+        run: npm run typecheck
+      - name: Skip deployment until Cloudflare credentials are configured
+        if: ${{ env.CF_API_TOKEN == '' || env.CF_ACCOUNT_ID == '' }}
+        run: echo "Cloudflare Worker typecheck passed. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to enable automatic deployment."
+
+      - name: Deploy Cloudflare Worker
+        if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ env.CF_API_TOKEN }}
+          accountId: ${{ env.CF_ACCOUNT_ID }}
+          workingDirectory: cloudflare/pwa-push
+          command: deploy
