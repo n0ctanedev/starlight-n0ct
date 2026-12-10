@@ -1,0 +1,426 @@
+---
+interface ChannelOption {
+  enabled: boolean;
+  sender: string;
+}
+
+interface Props {
+  options: {
+    pollIntervalHours: number;
+    blog: ChannelOption;
+    announcements: ChannelOption;
+  };
+}
+
+const { options } = Astro.props;
+const serializedOptions = JSON.stringify(options).replace(/</g, '\\u003c');
+const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
+---
+<details class="n0ct-pwa-notifications print:hidden" data-n0ct-pwa-notifications data-options={serializedOptions} hidden>
+  <summary aria-label="Notification preferences" title="Notification preferences">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+      <path d="M10 21h4" />
+    </svg>
+    <span class="sr-only">Notification preferences</span>
+  </summary>
+
+  <div class="n0ct-pwa-notifications-panel">
+    <fieldset>
+      <legend>Notifications</legend>
+      {options.blog.enabled && (
+        <label>
+          <input type="checkbox" data-n0ct-notification-channel="blog" />
+          <span>{options.blog.sender}</span>
+        </label>
+      )}
+      {options.announcements.enabled && (
+        <label>
+          <input type="checkbox" data-n0ct-notification-channel="announcements" />
+          <span>{options.announcements.sender}</span>
+        </label>
+      )}
+    </fieldset>
+
+    <label class="n0ct-pwa-notifications-frequency">
+      <span>Check for updates</span>
+      <select data-n0ct-notification-interval>
+        {intervalChoices.map((hours) => (
+          <option value={hours}>{hours === 1 ? 'Every hour' : 'Every ' + hours + ' hours'}</option>
+        ))}
+      </select>
+    </label>
+
+    <p class="n0ct-pwa-notifications-status" role="status" aria-live="polite" data-n0ct-notification-status>
+      Choose which updates you want to receive.
+    </p>
+  </div>
+</details>
+
+<script>
+  type NotificationOptions = {
+    pollIntervalHours: number;
+    blog: { enabled: boolean; sender: string };
+    announcements: { enabled: boolean; sender: string };
+  };
+
+  type NotificationPreferences = {
+    blog: boolean;
+    announcements: boolean;
+    intervalHours: number;
+  };
+
+  type PeriodicSyncManagerLike = {
+    register: (tag: string, options: { minInterval: number }) => Promise<void>;
+    unregister: (tag: string) => Promise<void>;
+  };
+
+  type ServiceWorkerRegistrationWithPeriodicSync = ServiceWorkerRegistration & {
+    periodicSync?: PeriodicSyncManagerLike;
+  };
+
+  type StandaloneNavigator = Navigator & { standalone?: boolean };
+
+  const preferenceKey = 'n0ctane:pwa-notification-preferences:v1';
+  const lastCheckKey = 'n0ctane:pwa-notification-last-check:v1';
+  const periodicTag = 'n0ctane-content-updates';
+  const notificationWindow = window as Window & { __n0ctPwaNotificationsInstalled?: boolean };
+
+  const isValidInterval = (value: number) => Number.isInteger(value) && value >= 1 && value <= 24;
+
+  function loadPreferences(options: NotificationOptions): NotificationPreferences {
+    const defaults: NotificationPreferences = {
+      blog: false,
+      announcements: false,
+      intervalHours: isValidInterval(options.pollIntervalHours) ? options.pollIntervalHours : 6,
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(preferenceKey) || 'null');
+      if (!saved || typeof saved !== 'object') return defaults;
+      return {
+        blog: options.blog.enabled && saved.blog === true,
+        announcements: options.announcements.enabled && saved.announcements === true,
+        intervalHours: isValidInterval(Number(saved.intervalHours))
+          ? Number(saved.intervalHours)
+          : defaults.intervalHours,
+      };
+    } catch {
+      return defaults;
+    }
+  }
+
+  if (!notificationWindow.__n0ctPwaNotificationsInstalled) {
+    notificationWindow.__n0ctPwaNotificationsInstalled = true;
+
+    const panel = document.querySelector<HTMLDetailsElement>('[data-n0ct-pwa-notifications]');
+    if (panel) {
+      void (async () => {
+        const standalone = window.matchMedia('(display-mode: standalone)').matches
+          || (navigator as StandaloneNavigator).standalone === true;
+        if (!standalone || !('serviceWorker' in navigator) || !('Notification' in window)) return;
+
+        let registration: ServiceWorkerRegistrationWithPeriodicSync;
+        try {
+          registration = await navigator.serviceWorker.ready as ServiceWorkerRegistrationWithPeriodicSync;
+        } catch {
+          return;
+        }
+
+        if (!registration.active) return;
+        const options = JSON.parse(panel.dataset.options || '{}') as NotificationOptions;
+        if (!options.blog?.enabled && !options.announcements?.enabled) return;
+
+        const blogInput = panel.querySelector<HTMLInputElement>('[data-n0ct-notification-channel="blog"]');
+        const announcementsInput = panel.querySelector<HTMLInputElement>('[data-n0ct-notification-channel="announcements"]');
+        const intervalSelect = panel.querySelector<HTMLSelectElement>('[data-n0ct-notification-interval]');
+        const status = panel.querySelector<HTMLElement>('[data-n0ct-notification-status]');
+        if (!intervalSelect || !status) return;
+
+        let preferences = loadPreferences(options);
+        let fallbackTimer = 0;
+
+        const activeWorker = () => registration.active ?? registration.waiting ?? registration.installing;
+
+        const setStatus = (message: string) => {
+          status.textContent = message;
+        };
+
+        const updateControls = () => {
+          if (blogInput) blogInput.checked = preferences.blog;
+          if (announcementsInput) announcementsInput.checked = preferences.announcements;
+          intervalSelect.value = String(preferences.intervalHours);
+        };
+
+        const sendPreferences = () => {
+          const worker = activeWorker();
+          if (!worker) return Promise.resolve();
+          return new Promise<void>((resolve) => {
+            const channel = new MessageChannel();
+            const timeout = window.setTimeout(() => {
+              channel.port1.close();
+              resolve();
+            }, 1500);
+            channel.port1.onmessage = () => {
+              window.clearTimeout(timeout);
+              channel.port1.close();
+              resolve();
+            };
+            worker.postMessage({
+              type: 'N0CT_NOTIFICATION_PREFERENCES',
+              preferences,
+            }, [channel.port2]);
+          });
+        };
+
+        const anyChannelEnabled = () => preferences.blog || preferences.announcements;
+
+        const registerBackgroundSync = async () => {
+          if (!anyChannelEnabled() || Notification.permission !== 'granted') {
+            try { await registration.periodicSync?.unregister(periodicTag); } catch {}
+            return false;
+          }
+          if (!registration.periodicSync) return false;
+          try {
+            await registration.periodicSync.register(periodicTag, {
+              minInterval: preferences.intervalHours * 60 * 60 * 1000,
+            });
+            return true;
+          } catch {
+            return false;
+          }
+        };
+
+        const requestCheck = () => {
+          activeWorker()?.postMessage({ type: 'N0CT_CHECK_NOTIFICATIONS' });
+        };
+
+        const savePreferences = async (checkImmediately = false) => {
+          try {
+            localStorage.setItem(preferenceKey, JSON.stringify(preferences));
+          } catch {
+            setStatus('Your browser could not save notification preferences.');
+            return;
+          }
+
+          await sendPreferences();
+          const backgroundSync = await registerBackgroundSync();
+          if (!anyChannelEnabled()) {
+            try { localStorage.removeItem(lastCheckKey); } catch {}
+            setStatus('Notifications are turned off.');
+          } else if (Notification.permission !== 'granted') {
+            setStatus('Allow notifications in your browser to receive updates.');
+          } else if (backgroundSync) {
+            setStatus('Background checks are enabled. Your browser controls their exact timing.');
+          } else {
+            setStatus('Updates are checked while this installed app is open.');
+          }
+
+          if (checkImmediately && anyChannelEnabled() && Notification.permission === 'granted') {
+            try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
+            requestCheck();
+          }
+        };
+
+        const requestPermissionForSelection = async (input: HTMLInputElement) => {
+          if (input.checked && Notification.permission !== 'granted') {
+            if (Notification.permission === 'denied') {
+              input.checked = false;
+              setStatus('Notifications are blocked in browser settings.');
+              return false;
+            }
+            const permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+              input.checked = false;
+              setStatus('Notification permission was not granted.');
+              return false;
+            }
+          }
+          return true;
+        };
+
+        const runForegroundFallback = () => {
+          if (!anyChannelEnabled() || Notification.permission !== 'granted' || document.visibilityState !== 'visible') return;
+          const intervalMs = preferences.intervalHours * 60 * 60 * 1000;
+          let lastCheck = 0;
+          try { lastCheck = Number(localStorage.getItem(lastCheckKey) || 0); } catch {}
+          if (Date.now() - lastCheck < intervalMs) return;
+          try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
+          requestCheck();
+        };
+
+        panel.hidden = false;
+        updateControls();
+        await sendPreferences();
+
+        if (Notification.permission === 'granted' && anyChannelEnabled()) {
+          await registerBackgroundSync();
+          runForegroundFallback();
+        } else if (Notification.permission === 'denied') {
+          setStatus('Notifications are blocked in browser settings.');
+        }
+
+        if (blogInput) {
+          blogInput.addEventListener('change', async () => {
+            if (!await requestPermissionForSelection(blogInput)) return;
+            preferences.blog = blogInput.checked;
+            await savePreferences(true);
+          });
+        }
+
+        if (announcementsInput) {
+          announcementsInput.addEventListener('change', async () => {
+            if (!await requestPermissionForSelection(announcementsInput)) return;
+            preferences.announcements = announcementsInput.checked;
+            await savePreferences(true);
+          });
+        }
+
+        intervalSelect.addEventListener('change', async () => {
+          const selected = Number(intervalSelect.value);
+          if (!isValidInterval(selected)) return;
+          preferences.intervalHours = selected;
+          await savePreferences(false);
+          if (anyChannelEnabled() && Notification.permission === 'granted') {
+            try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
+          }
+        });
+
+        fallbackTimer = window.setInterval(runForegroundFallback, 60_000);
+        document.addEventListener('visibilitychange', runForegroundFallback);
+        window.addEventListener('pagehide', () => {
+          window.clearInterval(fallbackTimer);
+          document.removeEventListener('visibilitychange', runForegroundFallback);
+        }, { once: true });
+      })();
+    }
+  }
+</script>
+
+<style>
+  .n0ct-pwa-notifications {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    color: var(--n0ct-text-primary);
+  }
+
+  .n0ct-pwa-notifications[hidden] { display: none; }
+
+  .n0ct-pwa-notifications > summary {
+    display: grid;
+    width: 2.15rem;
+    height: 2.15rem;
+    padding: 0;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: .62rem;
+    color: var(--n0ct-text-secondary);
+    background: transparent;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .n0ct-pwa-notifications > summary::-webkit-details-marker { display: none; }
+  .n0ct-pwa-notifications > summary:hover,
+  .n0ct-pwa-notifications[open] > summary {
+    border-color: var(--n0ct-border);
+    color: var(--n0ct-text-accent);
+    background: var(--n0ct-surface-elevated);
+  }
+
+  .n0ct-pwa-notifications > summary:focus-visible {
+    outline: 2px solid var(--n0ct-accent-500);
+    outline-offset: 3px;
+  }
+
+  .n0ct-pwa-notifications > summary svg {
+    width: 1.08rem;
+    height: 1.08rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .n0ct-pwa-notifications-panel {
+    position: absolute;
+    z-index: 1200;
+    inset-block-start: calc(100% + .55rem);
+    inset-inline-end: 0;
+    box-sizing: border-box;
+    width: min(19rem, calc(100vw - 2rem));
+    padding: .85rem;
+    border: 1px solid var(--n0ct-border-strong, var(--n0ct-border));
+    border-radius: .75rem;
+    color: var(--n0ct-text-primary);
+    background: var(--n0ct-surface-elevated);
+    box-shadow: var(--n0ct-shadow-popover, 0 12px 34px rgb(0 0 0 / .24));
+  }
+
+  .n0ct-pwa-notifications-panel fieldset {
+    display: grid;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    gap: .55rem;
+  }
+
+  .n0ct-pwa-notifications-panel legend {
+    margin-bottom: .65rem;
+    color: var(--n0ct-text-primary);
+    font-size: .83rem;
+    font-weight: 720;
+  }
+
+  .n0ct-pwa-notifications-panel fieldset label {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    color: var(--n0ct-text-secondary);
+    font-size: .82rem;
+    cursor: pointer;
+  }
+
+  .n0ct-pwa-notifications-panel input[type='checkbox'] {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--n0ct-accent-500);
+  }
+
+  .n0ct-pwa-notifications-frequency {
+    display: grid;
+    margin-top: .9rem;
+    gap: .4rem;
+    color: var(--n0ct-text-secondary);
+    font-size: .76rem;
+    font-weight: 650;
+  }
+
+  .n0ct-pwa-notifications-frequency select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.25rem;
+    padding: .35rem .5rem;
+    border: 1px solid var(--n0ct-border);
+    border-radius: .5rem;
+    color: var(--n0ct-text-primary);
+    background: var(--n0ct-surface);
+    font: inherit;
+  }
+
+  .n0ct-pwa-notifications-frequency select:focus-visible {
+    outline: 2px solid var(--n0ct-accent-500);
+    outline-offset: 2px;
+  }
+
+  .n0ct-pwa-notifications-status {
+    margin: .75rem 0 0;
+    color: var(--n0ct-text-muted);
+    font-size: .7rem;
+    line-height: 1.45;
+  }
+</style>

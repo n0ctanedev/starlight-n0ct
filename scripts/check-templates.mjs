@@ -106,7 +106,11 @@ try {
   assert.equal(pwaManifest.display, 'standalone');
   assert.ok(pwaManifest.icons.some((icon) => icon.sizes === '192x192'));
   assert.ok(pwaManifest.icons.some((icon) => icon.sizes === '512x512'));
-  assert.ok(await readFile(join(starter, 'public/sw.js'), 'utf8'));
+  const generatedWorker = await readFile(join(starter, 'public/sw.js'), 'utf8');
+  assert.match(generatedWorker, /importScripts\(['"]\.\/n0ctane-notifications-sw\.js['"]\)/);
+  const generatedNotificationWorker = await readFile(join(starter, 'public/n0ctane-notifications-sw.js'), 'utf8');
+  assert.match(generatedNotificationWorker, /periodicsync/);
+  assert.match(generatedNotificationWorker, /N0CT_NOTIFICATION_PREFERENCES/);
   assert.ok(await readFile(join(starter, 'public/offline.html'), 'utf8'));
 
   const upgradedConfig = await readFile(join(starter, 'n0ct.config.mjs'), 'utf8');

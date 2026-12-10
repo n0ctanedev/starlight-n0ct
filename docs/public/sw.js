@@ -56,3 +56,6 @@ self.addEventListener('fetch', (event) => {
     }
   })());
 });
+
+// N0ctane PWA notifications share this service worker.
+importScripts('./n0ctane-notifications-sw.js');

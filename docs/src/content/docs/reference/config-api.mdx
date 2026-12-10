@@ -71,7 +71,23 @@ Footer links accept label, link, and optional newTab. Footer icon links accept i
 
 ## Integrations
 
-Each integration entry accepts false or an options object. The available keys are basePath, announcement, kbd, llmsTxt, scrollToTop, llmActions, sidebarSwipe, linksValidator, blog, and imageZoom. N0ctane forwards options to the upstream plugin; see the [integration reference](/reference/integrations/).
+Each integration entry accepts false or an options object. The available keys include basePath, announcement, kbd, llmsTxt, scrollToTop, llmActions, sidebarSwipe, linksValidator, blog, imageZoom, and pwa. N0ctane forwards options to the upstream plugin where applicable; see the [integration reference](/reference/integrations/).
+
+PWA notifications are configured by N0ctane and can subscribe to the Blog RSS feed and hardcoded announcement list:
+
+~~~js
+integrations: {
+  pwa: {
+    notifications: {
+      pollIntervalHours: 6,
+      blog: { sender: 'News' },
+      announcements: { sender: 'Updates' },
+    },
+  },
+},
+~~~
+
+Set either channel to `false` to omit it, or use `an options object with enabled set to false` to keep the settings without exposing that channel. Each channel's `sender` is the notification title; the Blog post title or announcement content is the notification body. Visitors choose their own channels and polling interval in the installed PWA.
 
 ## Versioning
 

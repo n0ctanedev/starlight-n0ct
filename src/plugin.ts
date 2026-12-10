@@ -8,6 +8,7 @@ import type { N0ctConfig } from './types.js';
 import { generateN0ctThemeSetCss, resolveN0ctThemeConfig, validateN0ctThemeColors } from './theme-colors.js';
 import { createRemarkCodeFilenamesIntegration } from './remark-code-filenames.js';
 import { createN0ctPwaIntegration } from './pwa.js';
+import { createN0ctPwaNotificationsSetup } from './pwa-notifications.js';
 
 const safeLength = (value: string) => {
   const match = /^(\d+(?:\.\d+)?)(px|rem|em|vw|vh|%)$/.exec(value);
@@ -54,6 +55,10 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
         const pwaConfig = config.integrations?.pwa;
         const pwaEnabled = pwaConfig !== undefined && pwaConfig !== false;
         const pwaOptions = pwaEnabled && typeof pwaConfig === 'object' ? pwaConfig : {};
+        const notificationSetup = pwaEnabled ? createN0ctPwaNotificationsSetup(config) : undefined;
+        if (notificationSetup && pwaOptions.serviceWorker === false) {
+          throw new Error('N0ctane PWA notifications require a service worker. Remove integrations.pwa.serviceWorker = false or disable integrations.pwa.notifications.');
+        }
         const baseValue = astroConfig.base || '/';
         const basePath = baseValue.endsWith('/') ? baseValue : baseValue + '/';
         const pwaAssetUrl = (path: string) => basePath + path.replace(/^\/+/, '');
@@ -68,7 +73,10 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
           integrations: {
             kbd: config.integrations?.kbd !== false,
           },
-          pwa: pwaEnabled ? { installButton: pwaOptions.installButton !== false } : false,
+          pwa: pwaEnabled ? {
+            installButton: pwaOptions.installButton !== false,
+            notifications: notificationSetup?.runtime ?? false,
+          } : false,
           theme: {
             defaultTheme: themeSet.defaultTheme,
             themes: Object.entries(themeSet.themes).map(([id, theme]) => ({
@@ -115,6 +123,7 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
               : pwaAssetUrl(pwaOptions.serviceWorker ?? 'sw.js'),
             scope: basePath,
             installButton: pwaOptions.installButton !== false,
+            notificationManifest: notificationSetup?.manifest,
           }));
         }
         // Tailwind v4 is installed as an Astro integration so consumers do not

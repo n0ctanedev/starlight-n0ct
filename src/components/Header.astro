@@ -31,6 +31,7 @@ const showSocial = nav.showSocial !== false && Boolean(starlightConfig.social?.l
 const showVersions = nav.showVersions !== false && Boolean(versioning && versioning !== false && versioning.versions?.length);
 const showLanguage = nav.showLanguage === true;
 const showPwaInstall = Boolean(runtime.pwa && runtime.pwa.installButton !== false);
+const pwaNotifications = runtime.pwa?.notifications?.enabled ? runtime.pwa.notifications : false;
 const path = Astro.url.pathname.startsWith(base + '/')
   ? Astro.url.pathname.slice(base.length)
   : Astro.url.pathname;
@@ -59,7 +60,7 @@ const versionChoices = [
   data-noct-menu-placement={nav.placements?.menuToggle ?? 'right'}
   data-noct-menu-enabled={nav.showMenuToggle !== false}
 >
-  <NavGroup position="left" nav={nav} links={linksByPosition.left} showSearch={showSearch} showSocial={showSocial} showVersions={showVersions} showLanguage={showLanguage} showPwaInstall={showPwaInstall} versionChoices={versionChoices} />
+  <NavGroup position="left" nav={nav} links={linksByPosition.left} showSearch={showSearch} showSocial={showSocial} showVersions={showVersions} showLanguage={showLanguage} showPwaInstall={showPwaInstall} pwaNotifications={pwaNotifications} versionChoices={versionChoices} />
   <NavGroup position="center" nav={nav} links={linksByPosition.center} showSearch={showSearch} showSocial={showSocial} showVersions={showVersions} showLanguage={showLanguage} showPwaInstall={showPwaInstall} versionChoices={versionChoices} />
   <NavGroup position="right" nav={nav} links={linksByPosition.right} showSearch={showSearch} showSocial={showSocial} showVersions={showVersions} showLanguage={showLanguage} showPwaInstall={showPwaInstall} versionChoices={versionChoices} />
 </div>

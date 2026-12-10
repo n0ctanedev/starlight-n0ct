@@ -22,6 +22,7 @@ export type {
   N0ctVersioningConfig,
   N0ctPluginOptions,
   N0ctPwaConfig,
+  N0ctPwaNotificationsConfig,
 } from './types.js';
 export { normalizeN0ctConfig, topicToSidebar } from './config.js';
 export { createN0ctIntegrations, createN0ctVersioning } from './integrations.js';

@@ -8,6 +8,7 @@
 - Preserve timer deadlines across client-side navigation and reloads in the same browser profile.
 - Add a live timer showcase, usage guide, and a stacked 1.2.0 / 1.3.0 / 1.4.0 release announcement set.
 - Update starter templates and the existing-project feature updater to target package version 1.4.0.
+- Add opt-in PWA notifications for Blog RSS and hardcoded announcements, with configurable sender labels, visitor channel preferences, and a developer-defined polling interval.
 
 
 ## 1.3.0

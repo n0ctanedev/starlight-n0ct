@@ -230,9 +230,9 @@ The integrations below can be enabled with an empty object, disabled with false,
 | codeblocks | Advanced code blocks, annotations, focus, line states, and runnable examples |
 | katex | Math typesetting and mhchem chemistry notation |
 | mermaid | Text-authored flowcharts, sequence diagrams, timelines, and more |
-| pwa | Installable app manifest, browser install control, and offline page caching |
+| pwa | Installable app, offline page caching, and optional Blog RSS / announcement notifications |
 
-PWA support is opt-in. Run `npx @n0ctanedev/starlight-n0ct add pwa` to generate the manifest, install icons, offline fallback, and service worker for an existing N0ctane site. Install prompts are browser-controlled and require a secure HTTPS deployment (localhost is allowed during local testing).
+PWA support is opt-in. Run `npx @n0ctanedev/starlight-n0ct add pwa` to generate the manifest, install icons, offline fallback, and service worker for an existing N0ctane site. Configure `integrations.pwa.notifications` to offer independently selectable Blog RSS and hardcoded announcement notifications. The installed PWA shows native channel checkboxes, customizable sender labels, and a visitor-selected check interval. Background polling depends on browser support; see the [PWA guide](https://n0ctanedev.github.io/starlight-n0ct/integrations/pwa/) for details. Install prompts are browser-controlled and require a secure HTTPS deployment (localhost is allowed during local testing).
 
 See the [integration guide](https://n0ctanedev.github.io/starlight-n0ct/guides/integrations/) for configuration examples and upstream references.
 

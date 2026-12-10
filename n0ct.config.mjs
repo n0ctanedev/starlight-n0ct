@@ -70,8 +70,14 @@ const config = {
     codeblocks: {},
     katex: {},
     mermaid: {},
-    // Enable installability and offline support for the published documentation site.
-    pwa: {},
+    // Enable installability, offline support, and opt-in PWA update notifications.
+    pwa: {
+      notifications: {
+        pollIntervalHours: 6,
+        blog: { sender: 'News' },
+        announcements: { sender: 'Updates' },
+      },
+    },
   },
   icons: {
     iconDir: './src/icons',

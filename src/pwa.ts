@@ -1,4 +1,8 @@
 import type { AstroIntegration } from 'astro';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { N0ctPwaNotificationsManifest } from './pwa-notifications.js';
 
 export interface N0ctPwaIntegrationOptions {
   /** Base-path-aware URL of the public service worker. Omit to disable registration. */
@@ -7,6 +11,8 @@ export interface N0ctPwaIntegrationOptions {
   scope?: string;
   /** Whether to expose the deferred browser install prompt through the header button. */
   installButton?: boolean;
+  /** Static RSS and hardcoded announcement sources consumed by the service worker. */
+  notificationManifest?: N0ctPwaNotificationsManifest;
 }
 
 /**
@@ -83,6 +89,16 @@ if (!window.__n0ctPwaInstallListener) {
 
         if (scripts.length) injectScript('page', scripts.join('\n'));
       },
+      ...(options.notificationManifest ? {
+        'astro:build:done': async ({ dir }) => {
+          const outputDirectory = fileURLToPath(dir);
+          await writeFile(
+            join(outputDirectory, 'n0ct-notifications.json'),
+            JSON.stringify(options.notificationManifest, null, 2) + '\n',
+            'utf8',
+          );
+        },
+      } : {}),
     },
   };
 }
