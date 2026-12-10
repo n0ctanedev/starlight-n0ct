@@ -29,6 +29,7 @@ export default defineConfig({
   noExternal: bundledStarlightPlugins,
 
   external: [
+    '@astrojs/markdown-remark',
     '@astrojs/starlight',
     '@astrojs/starlight/types',
     '@tailwindcss/vite',
