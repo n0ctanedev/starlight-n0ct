@@ -12,7 +12,6 @@ const bundledStarlightPlugins = [
   'starlight-sidebar-swipe',
   'starlight-links-validator',
   'starlight-versions',
-  'starlight-quiz',
 ];
 
 export default defineConfig({
