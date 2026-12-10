@@ -8,27 +8,16 @@ topic: integrations
 
 ## Default N0ctane features
 
-The default preset enables comment notation, line states, word-level diffs, smart shell copying, and code tabs. Other Codeblocks features can be enabled through `integrations.codeblocks`.
+The default preset enables comment notation, line states, word-level diffs, smart shell copying, and code tabs. Other Codeblocks features can be configured through `integrations.codeblocks`. Set a feature to `false` to switch it off, or pass its native options object:
 
 ~~~js
 integrations: {
   codeblocks: {
-    focus: {},
-    annotations: {},
-    footnotes: {},
-    splitDiff: {},
-    expandable: {},
-    runnable: {},
-  },
-},
-~~~
-
-To select a specific feature set, use the upstream `only` option:
-
-~~~js
-integrations: {
-  codeblocks: {
-    only: ['focus', 'lineStates', 'codeTabs', 'splitDiff'],
+    focus: { style: 'dim' },
+    annotations: { style: 'outline' },
+    expandable: { lines: 20 },
+    runnable: false,
+    lineStates: { prefix: true },
   },
 },
 ~~~
@@ -52,7 +41,7 @@ Mark a line with a diagnostic comment:
 const port = process.env.PORT ?? 3000; // [!code warning]
 ~~~
 
-See the upstream feature pages for the complete syntax and behavior.
+Set individual options to `false` to disable a feature. The upstream plugin enables features by default; N0ctane keeps its existing curated preset unless you customize it. See the upstream feature pages for the complete syntax and behavior.
 
 ## Full documentation
 
