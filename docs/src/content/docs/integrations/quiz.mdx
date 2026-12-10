@@ -8,6 +8,8 @@ topic: integrations
 
 N0ctane registers the plugin and its styles/translations when `integrations.quiz` is enabled.
 
+The official templates and `n0ct add quiz` install `starlight-quiz` as a project dependency. For a manually configured project, make sure the package is directly installed (for example, `npm install starlight-quiz`) so the MDX component imports and plugin middleware can resolve under strict package managers.
+
 ## Add a quiz
 
 Import the components from the package:
