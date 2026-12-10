@@ -87,6 +87,9 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
   const defaultCss = fileURLToPath(new URL('./styles/theme.css', import.meta.url));
   const interfaceCss = fileURLToPath(new URL('./styles/interface.css', import.meta.url));
   const componentsCss = fileURLToPath(new URL('./styles/components.css', import.meta.url));
+  const katexCss = config.integrations?.katex && config.integrations.katex !== false
+    ? fileURLToPath(import.meta.resolve('katex/dist/katex.min.css'))
+    : undefined;
   const component = (name: string) => fileURLToPath(new URL(`./components/${name}.astro`, import.meta.url));
   const themeComponents: Record<string, string> = {
     // Blog and Versions both override ThemeSelect. The composed N0ctane
@@ -198,7 +201,7 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
     ...(!usesSidebarTopicsPlugin
       ? { sidebar: advancedSidebar ?? (normalizedSidebar as StarlightUserConfig['sidebar']) }
       : {}),
-    customCss: [defaultCss, interfaceCss, componentsCss, ...(config.integrations?.katex && config.integrations.katex !== false ? ['katex/dist/katex.min.css'] : []), ...(advanced.customCss ?? [])],
+    customCss: [defaultCss, interfaceCss, componentsCss, ...(katexCss ? [katexCss] : []), ...(advanced.customCss ?? [])],
     components: { ...themeComponents, ...(advanced.components ?? {}) },
     expressiveCode,
     plugins: [
