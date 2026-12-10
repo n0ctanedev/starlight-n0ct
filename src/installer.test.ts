@@ -49,7 +49,19 @@ describe('project installer', () => {
     expect(result.config.theme.themes.dracula.label).toBe('Dracula');
     expect(result.config.theme.themes.dracula.favicon).toBe('/favicons/dracula.svg');
     expect(result.config.integrations.blog).toBe(false);
-    expect(result.project.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.1.0');
+    expect(result.config.integrations.quiz).toEqual({});
+    expect(result.config.integrations.codeblocks).toEqual({});
+    expect(result.config.integrations.katex).toEqual({});
+    expect(result.config.integrations.mermaid).toEqual({});
+    expect(result.project.dependencies['starlight-quiz']).toBeTruthy();
+    expect(result.project.dependencies['starlight-codeblocks']).toBeTruthy();
+    expect(result.project.dependencies['katex']).toBeTruthy();
+    expect(result.project.dependencies['rehype-katex']).toBeTruthy();
+    expect(result.project.dependencies['remark-math']).toBeTruthy();
+    expect(result.project.dependencies['astro-mermaid']).toBeTruthy();
+    expect(result.project.dependencies['mermaid']).toBeTruthy();
+    expect(result.project.overrides.katex).toBe('^0.19.1');
+    expect(result.project.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.2.0');
     expect(result.homepage).toContain('Starter');
     expect(result.output).toContain('Template: starter');
 
