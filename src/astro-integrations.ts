@@ -25,7 +25,7 @@ function katexIntegration(options: Record<string, unknown>): AstroIntegration {
         if (!existingProcessor || isSatteriProcessor(existingProcessor)) {
           const existingOptions = isSatteriProcessor(existingProcessor)
             ? existingProcessor.options
-            : {};
+            : { mdastPlugins: [], hastPlugins: [], features: {} };
           const processor = satteri({
             ...existingOptions,
             features: {
