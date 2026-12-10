@@ -30,6 +30,9 @@ export default defineConfig({
 
   external: [
     '@astrojs/markdown-remark',
+    '@astrojs/markdown-satteri',
+    'satteri',
+    'satteri-katex',
     '@astrojs/starlight',
     '@astrojs/starlight/types',
     '@tailwindcss/vite',
