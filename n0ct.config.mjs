@@ -31,15 +31,15 @@ const config = {
         {
           id: 'n0ctane-v140-release',
           variant: 'tip',
-          content: 'Starlight-N0ct v1.4.0 is here — use the built-in focus timer with custom durations, countdown chimes, and a completion overlay. <a href="/integrations/pomodoro/">Explore the focus timer</a>.',
+          content: 'Starlight-N0ct v1.4.0 is here — embed the PomodoroSetter on any page, then keep the active timer visible while browsing.',
         },
         {
           id: 'n0ctane-v130-release',
-          content: 'Starlight-N0ct v1.3.0 adds installable PWA support, offline caching, and browser install controls. <a href="/integrations/pwa/">Read the PWA guide</a>.',
+          content: 'Starlight-N0ct v1.3.0 adds installable PWA support, offline caching, and browser install controls.',
         },
         {
           id: 'n0ctane-v120-release',
-          content: 'Starlight-N0ct v1.2.0 adds KaTeX + mhchem, interactive quizzes, Mermaid diagrams, and advanced code blocks. <a href="/integrations/katex/">Explore technical authoring</a>.',
+          content: 'Starlight-N0ct v1.2.0 adds KaTeX + mhchem, interactive quizzes, Mermaid diagrams, and advanced code blocks.',
         },
       ],
     },
