@@ -61,7 +61,7 @@ async function installAndBuild(projectDirectory) {
 
 try {
   // Demo topic index pages must be visible as Overview and associated with their topic.
-  for (const topic of ['components', 'guides', 'showcase', 'reference']) {
+  for (const topic of ['components', 'guides', 'showcase', 'reference', 'integrations']) {
     const overviewPath = join(packageRoot, 'docs', 'src', 'content', 'docs', topic, 'index.mdx');
     const overview = await readFile(overviewPath, 'utf8');
     assert.ok(overview.includes('sidebar:\n  label: Overview'), topic + ' index must be labelled Overview');
@@ -79,6 +79,7 @@ try {
   const starter = await scaffold('starter', 'starter');
   const blog = await scaffold('blog', 'blog', ['--blog-path', 'journal/releases']);
   const reverseOrder = await scaffold('reverse-order', 'starter');
+  const legacy = await scaffold('legacy-upgrade', 'starter');
 
   const blogConfig = await readFile(join(blog, 'n0ct.config.mjs'), 'utf8');
   assert.match(blogConfig, /prefix:\s*["']journal\/releases["']/);
@@ -109,6 +110,66 @@ try {
   assert.match(upgradedSchema, /blogSchema/);
   assert.match(upgradedSchema, /docsVersionsLoader/);
 
+  // Simulate a project created with Starlight-N0ct 1.1.0 and upgrade each
+  // v1.2.0 integration through the public add-feature path.
+  const legacyConfigPath = join(legacy, 'n0ct.config.mjs');
+  let legacyConfig = await readFile(legacyConfigPath, 'utf8');
+  for (const feature of ['quiz', 'codeblocks', 'katex', 'mermaid']) {
+    legacyConfig = legacyConfig.replace(new RegExp('\\n\\s*' + feature + ': \\{\\},'), '');
+    legacyConfig = legacyConfig.replace(new RegExp('\\n\\s*' + feature + ': false,'), '');
+  }
+  await writeFile(legacyConfigPath, legacyConfig, 'utf8');
+
+  const legacyAstroPath = join(legacy, 'astro.config.mjs');
+  let legacyAstro = await readFile(legacyAstroPath, 'utf8');
+  legacyAstro = legacyAstro
+    .replace('{ n0ctane, n0ctaneAstro }', '{ n0ctane }')
+    .replace('    ...n0ctaneAstro(n0ctConfig),\\n', '');
+  await writeFile(legacyAstroPath, legacyAstro, 'utf8');
+
+  const legacyPackagePath = join(legacy, 'package.json');
+  const legacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
+  legacyPackage.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.1.0';
+  for (const dependency of [
+    'starlight-quiz',
+    'starlight-codeblocks',
+    '@astrojs/markdown-remark',
+    'astro-mermaid',
+    'mermaid',
+    'katex',
+    'rehype-katex',
+    'remark-math',
+  ]) delete legacyPackage.dependencies[dependency];
+  if (legacyPackage.overrides) delete legacyPackage.overrides.katex;
+  await writeFile(legacyPackagePath, JSON.stringify(legacyPackage, null, 2) + '\\n', 'utf8');
+
+  await addFeature({ feature: 'quiz', directory: legacy, install: false });
+  await addFeature({ feature: 'codeblocks', directory: legacy, install: false });
+  await addFeature({ feature: 'katex', directory: legacy, install: false });
+  await addFeature({ feature: 'mermaid', directory: legacy, install: false });
+
+  const upgradedLegacyConfig = await readFile(legacyConfigPath, 'utf8');
+  for (const feature of ['quiz', 'codeblocks', 'katex', 'mermaid']) {
+    assert.match(upgradedLegacyConfig, new RegExp(feature + ': \\{\\}'));
+  }
+  const upgradedLegacyAstro = await readFile(legacyAstroPath, 'utf8');
+  assert.match(upgradedLegacyAstro, /n0ctaneAstro/);
+  assert.match(upgradedLegacyAstro, /\\.\\.\\.n0ctaneAstro\\(n0ctConfig\\)/);
+
+  const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
+  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.2.0');
+  for (const dependency of [
+    'starlight-quiz',
+    'starlight-codeblocks',
+    '@astrojs/markdown-remark',
+    'astro-mermaid',
+    'mermaid',
+    'katex',
+    'rehype-katex',
+    'remark-math',
+  ]) assert.ok(upgradedLegacyPackage.dependencies[dependency], dependency + ' should be installed');
+  assert.equal(upgradedLegacyPackage.overrides.katex, '^0.19.1');
+
   // Verify the reverse feature order: versioning first, then Blog.
   await addFeature({ feature: 'versioning', directory: reverseOrder, versionSlug: '2.0.0', install: false });
   await addFeature({ feature: 'linksValidator', directory: reverseOrder, install: false });
@@ -120,8 +181,9 @@ try {
 
   await installAndBuild(starter);
   await installAndBuild(blog);
+  await installAndBuild(legacy);
 
-  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, npm install, and Astro builds.');
+  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.2.0 Quiz/Codeblocks/KaTeX/Mermaid upgrades, npm installs, and Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }
