@@ -141,6 +141,7 @@ try {
     'remark-math',
   ]) delete legacyPackage.dependencies[dependency];
   if (legacyPackage.overrides) delete legacyPackage.overrides.katex;
+  if (legacyPackage.resolutions) delete legacyPackage.resolutions.katex;
   await writeFile(legacyPackagePath, JSON.stringify(legacyPackage, null, 2) + '\n', 'utf8');
 
   await addFeature({ feature: 'quiz', directory: legacy, install: false });
@@ -169,6 +170,7 @@ try {
     'remark-math',
   ]) assert.ok(upgradedLegacyPackage.dependencies[dependency], dependency + ' should be installed');
   assert.equal(upgradedLegacyPackage.overrides.katex, '^0.19.1');
+  assert.equal(upgradedLegacyPackage.resolutions.katex, '^0.19.1');
 
   // Verify the reverse feature order: versioning first, then Blog.
   await addFeature({ feature: 'versioning', directory: reverseOrder, versionSlug: '2.0.0', install: false });
