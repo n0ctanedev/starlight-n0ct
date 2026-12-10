@@ -1,23 +1,24 @@
 ---
-title: Testing PWA update notifications
-description: A demo article for testing the opt-in Blog RSS notification channel.
-date: 2026-12-10
+title: Testing PWA Web Push notifications
+description: A demo article for testing the GitHub webhook and Cloudflare Web Push pipeline.
+date: 2026-12-11
 authors: [team]
 tags: [PWA, Notifications, Demo]
-excerpt: This post gives the demo site a fresh RSS item for checking installed-app notifications.
+excerpt: Publish a new Blog item, complete a docs deployment, and receive a push notification while the app is closed.
 ---
 
-This is a **notification test post** for the N0ctane demo site.
+This is a **Web Push test post** for the N0ctane demo site.
 
-The Blog notification channel watches the site's RSS feed. When a new item is published after a visitor has enabled the channel and completed its initial baseline check, the installed app can notify them about it.
+The Blog notification channel reads the site's RSS feed after a successful documentation deployment webhook. The Cloudflare Worker compares the newly published feed with its last-seen state and sends a push notification for new entries.
 
 To test the flow:
 
-1. Open the [PWA integration guide](/integrations/pwa/) and use its visible notification preferences panel, or install the demo site and use the notification bell in the app header.
-2. Enable **News** and grant notification permission.
-3. Choose one of the developer-curated polling intervals. The selected value is saved for this browser and shared by the guide panel and installed app.
-4. Keep the page or installed app open when testing the foreground fallback. A newly published Blog entry after the baseline check should be eligible for a notification on a later poll.
+1. Deploy the Cloudflare Worker using the [PWA integration guide](/integrations/pwa/).
+2. Install the demo PWA, open its notification preferences, enable **News**, and grant notification permission.
+3. Publish a new Blog post and push it to the configured deployment branch.
+4. Wait for the documentation deployment workflow to complete successfully. GitHub then sends the configured workflow-run webhook to Cloudflare.
+5. Close the installed app. The push service can deliver the notification to the service worker while the app is closed.
 
-The browser controls background polling, so the selected interval is a minimum requested cadence rather than an exact delivery time. For a first-time subscriber, existing feed items are recorded as the baseline and are not sent as a backlog of notifications.
+Existing RSS items are recorded as the initial baseline and are not sent as a backlog. Publish a new item after subscribing to test delivery.
 
-This article is intentionally part of the demo content so the RSS channel has a clear, reproducible test target.
+This article remains in the demo so the Blog RSS channel has a clear, reproducible test target.

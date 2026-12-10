@@ -1,0 +1,37 @@
+name: Deploy N0ctane Web Push Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'cloudflare/pwa-push/**'
+      - '.github/workflows/n0ct-pwa-push.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: n0ctane-pwa-push
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Worker dependencies
+        working-directory: cloudflare/pwa-push
+        run: npm install --no-audit --no-fund
+      - name: Type-check Worker
+        working-directory: cloudflare/pwa-push
+        run: npm run typecheck
+      - name: Deploy Cloudflare Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: cloudflare/pwa-push
+          command: deploy

@@ -6,9 +6,7 @@ interface ChannelOption {
 
 interface Props {
   options: {
-    pollIntervalHours: number;
-    pollIntervalMinutes: number;
-    pollIntervalsMinutes: number[];
+    push: { endpoint?: string };
     blog: ChannelOption;
     announcements: ChannelOption;
   };
@@ -19,11 +17,6 @@ interface Props {
 const { options, mode = 'popover' } = Astro.props;
 const inline = mode === 'inline';
 const serializedOptions = JSON.stringify(options).replace(/</g, '\\u003c');
-const formatInterval = (minutes: number) => {
-  if (minutes < 60) return minutes + ' ' + (minutes === 1 ? 'minute' : 'minutes');
-  const hours = minutes / 60;
-  return hours + ' ' + (hours === 1 ? 'hour' : 'hours');
-};
 ---
 <details
   class:list={['n0ct-pwa-notifications', 'print:hidden', inline && 'n0ct-pwa-notifications-inline']}
@@ -36,7 +29,7 @@ const formatInterval = (minutes: number) => {
   {inline ? (
     <summary aria-label="Notification preferences" title="Notification preferences">
       <span>Notification preferences</span>
-      <span class="n0ct-pwa-notifications-summary-hint">Choose channels and check frequency</span>
+      <span class="n0ct-pwa-notifications-summary-hint">Choose the updates you want to receive</span>
     </summary>
   ) : (
     <summary aria-label="Notification preferences" title="Notification preferences">
@@ -64,67 +57,35 @@ const formatInterval = (minutes: number) => {
         </label>
       )}
     </fieldset>
-
-    {options.pollIntervalsMinutes.length > 0 ? (
-      <label class="n0ct-pwa-notifications-frequency">
-        <span>Check for updates</span>
-        <select data-n0ct-notification-interval disabled>
-          {options.pollIntervalsMinutes.map((minutes) => (
-            <option value={minutes}>Every {formatInterval(minutes)}</option>
-          ))}
-        </select>
-      </label>
-    ) : (
-      <p class="n0ct-pwa-notifications-fixed-frequency">
-        Checks for updates every {formatInterval(options.pollIntervalMinutes)}.
-      </p>
-    )}
-
+    <button type="button" class="n0ct-pwa-notifications-enable" data-n0ct-notification-enable hidden>
+      Enable notifications
+    </button>
     <p class="n0ct-pwa-notifications-status" role="status" aria-live="polite" data-n0ct-notification-status>
-      {inline ? 'Connecting notification preferences…' : 'Choose which updates you want to receive.'}
+      {inline ? 'Connecting to the push service…' : 'Choose which updates you want to receive.'}
     </p>
   </div>
 </details>
 
 <script>
   type NotificationOptions = {
-    pollIntervalHours: number;
-    pollIntervalMinutes: number;
-    pollIntervalsMinutes: number[];
+    push: { endpoint?: string };
     blog: { enabled: boolean; sender: string };
     announcements: { enabled: boolean; sender: string };
   };
 
-  type NotificationPreferences = {
-    blog: boolean;
-    announcements: boolean;
-    intervalMinutes: number;
-  };
-
-  type PeriodicSyncManagerLike = {
-    register: (tag: string, options: { minInterval: number }) => Promise<void>;
-    unregister: (tag: string) => Promise<void>;
-  };
-
-  type ServiceWorkerRegistrationWithPeriodicSync = ServiceWorkerRegistration & {
-    periodicSync?: PeriodicSyncManagerLike;
-  };
-
-  type StandaloneNavigator = Navigator & { standalone?: boolean };
-
+  type NotificationPreferences = { blog: boolean; announcements: boolean };
   type NotificationRuntime = {
     options?: NotificationOptions;
     preferences?: NotificationPreferences;
-    registration?: ServiceWorkerRegistrationWithPeriodicSync;
-    registrationPromise?: Promise<ServiceWorkerRegistrationWithPeriodicSync | null>;
+    registration?: ServiceWorkerRegistration;
+    registrationPromise?: Promise<ServiceWorkerRegistration | null>;
     initializing?: Promise<void>;
     listenersInstalled?: boolean;
-    fallbackTimer?: number;
   };
+  type StandaloneNavigator = Navigator & { standalone?: boolean };
 
-  const preferenceKey = 'n0ctane:pwa-notification-preferences:v1';
-  const lastCheckKey = 'n0ctane:pwa-notification-last-check:v1';
-  const periodicTag = 'n0ctane-content-updates';
+  const preferenceKey = 'n0ctane:pwa-notification-preferences:v2';
+  const permissionPromptKey = 'n0ctane:pwa-notification-permission-prompted:v1';
   const notificationWindow = window as Window & {
     __n0ctPwaNotificationsRuntime?: NotificationRuntime;
   };
@@ -134,28 +95,17 @@ const formatInterval = (minutes: number) => {
   const getPanels = () => Array.from(
     document.querySelectorAll<HTMLDetailsElement>('[data-n0ct-pwa-notifications]'),
   );
-
   const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches
     || (navigator as StandaloneNavigator).standalone === true;
 
   function loadPreferences(options: NotificationOptions): NotificationPreferences {
-    const defaults: NotificationPreferences = {
-      blog: false,
-      announcements: false,
-      intervalMinutes: options.pollIntervalMinutes,
-    };
-
+    const defaults = { blog: false, announcements: false };
     try {
       const saved = JSON.parse(localStorage.getItem(preferenceKey) || 'null');
       if (!saved || typeof saved !== 'object') return defaults;
-      const legacyInterval = Number(saved.intervalHours) * 60;
-      const savedInterval = Number(saved.intervalMinutes ?? legacyInterval);
-      const intervalAllowed = options.pollIntervalsMinutes.length > 0
-        && options.pollIntervalsMinutes.includes(savedInterval);
       return {
         blog: options.blog.enabled && saved.blog === true,
         announcements: options.announcements.enabled && saved.announcements === true,
-        intervalMinutes: intervalAllowed ? savedInterval : defaults.intervalMinutes,
       };
     } catch {
       return defaults;
@@ -165,19 +115,7 @@ const formatInterval = (minutes: number) => {
   function syncPanelVisibility() {
     const standalone = isStandalone();
     for (const panel of getPanels()) {
-      // Inline preferences are available in a normal browser tab. The compact
-      // header control is only shown when the app is running standalone.
       panel.hidden = panel.dataset.mode !== 'inline' && !standalone;
-    }
-  }
-
-  function setControlsDisabled(disabled: boolean) {
-    for (const panel of getPanels()) {
-      panel.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
-        '[data-n0ct-notification-channel], [data-n0ct-notification-interval]',
-      ).forEach((control) => {
-        control.disabled = disabled;
-      });
     }
   }
 
@@ -188,103 +126,102 @@ const formatInterval = (minutes: number) => {
     }
   }
 
+  function setControlsDisabled(disabled: boolean) {
+    for (const panel of getPanels()) {
+      panel.querySelectorAll<HTMLInputElement>('[data-n0ct-notification-channel]')
+        .forEach((control) => { control.disabled = disabled; });
+    }
+  }
+
   function updateControls() {
     if (!runtime.preferences) return;
     for (const panel of getPanels()) {
-      const blogInput = panel.querySelector<HTMLInputElement>('[data-n0ct-notification-channel="blog"]');
-      const announcementsInput = panel.querySelector<HTMLInputElement>('[data-n0ct-notification-channel="announcements"]');
-      const intervalSelect = panel.querySelector<HTMLSelectElement>('[data-n0ct-notification-interval]');
-      if (blogInput) blogInput.checked = runtime.preferences.blog;
-      if (announcementsInput) announcementsInput.checked = runtime.preferences.announcements;
-      if (intervalSelect) intervalSelect.value = String(runtime.preferences.intervalMinutes);
+      const blog = panel.querySelector<HTMLInputElement>('[data-n0ct-notification-channel="blog"]');
+      const announcements = panel.querySelector<HTMLInputElement>('[data-n0ct-notification-channel="announcements"]');
+      const enable = panel.querySelector<HTMLButtonElement>('[data-n0ct-notification-enable]');
+      if (blog) blog.checked = runtime.preferences.blog;
+      if (announcements) announcements.checked = runtime.preferences.announcements;
+      if (enable) enable.hidden = !runtime.options?.push.endpoint || !('Notification' in window) || Notification.permission !== 'default';
     }
-  }
-
-  function activeWorker() {
-    return runtime.registration?.active
-      ?? runtime.registration?.waiting
-      ?? runtime.registration?.installing;
-  }
-
-  async function getRegistration(): Promise<ServiceWorkerRegistrationWithPeriodicSync | null> {
-    if (!('serviceWorker' in navigator)) return null;
-    if (runtime.registration?.active) return runtime.registration;
-
-    if (!runtime.registrationPromise) {
-      runtime.registrationPromise = new Promise<ServiceWorkerRegistrationWithPeriodicSync | null>((resolve) => {
-        const timeout = window.setTimeout(() => resolve(null), 8000);
-        navigator.serviceWorker.ready.then(
-          (registration) => {
-            window.clearTimeout(timeout);
-            resolve(registration as ServiceWorkerRegistrationWithPeriodicSync);
-          },
-          () => {
-            window.clearTimeout(timeout);
-            resolve(null);
-          },
-        );
-      });
-    }
-
-    const registration = await runtime.registrationPromise;
-    if (!registration) {
-      // A timed-out readiness check must be retryable after the worker registers.
-      runtime.registrationPromise = undefined;
-      return null;
-    }
-    if (registration.active) runtime.registration = registration;
-    return registration;
-  }
-
-  function sendPreferences() {
-    const worker = activeWorker();
-    if (!worker || !runtime.preferences) return Promise.resolve();
-
-    return new Promise<void>((resolve) => {
-      const channel = new MessageChannel();
-      const timeout = window.setTimeout(() => {
-        channel.port1.close();
-        resolve();
-      }, 1500);
-      channel.port1.onmessage = () => {
-        window.clearTimeout(timeout);
-        channel.port1.close();
-        resolve();
-      };
-      worker.postMessage({
-        type: 'N0CT_NOTIFICATION_PREFERENCES',
-        preferences: runtime.preferences,
-      }, [channel.port2]);
-    });
   }
 
   function anyChannelEnabled() {
     return Boolean(runtime.preferences?.blog || runtime.preferences?.announcements);
   }
 
-  async function registerBackgroundSync() {
-    if (!runtime.preferences || !runtime.registration) return false;
-    if (!anyChannelEnabled() || Notification.permission !== 'granted') {
-      try { await runtime.registration.periodicSync?.unregister(periodicTag); } catch {}
-      return false;
-    }
-    if (!runtime.registration.periodicSync) return false;
+  function apiUrl(path: string) {
+    const endpoint = runtime.options?.push.endpoint;
+    if (!endpoint) throw new Error('The site has not configured a Web Push endpoint.');
+    return new URL(path.replace(/^\/+/, ''), endpoint.replace(/\/+$/, '') + '/').href;
+  }
 
-    try {
-      await runtime.registration.periodicSync.register(periodicTag, {
-        minInterval: runtime.preferences.intervalMinutes * 60 * 1000,
+  function base64UrlToBytes(value: string) {
+    const padded = value + '='.repeat((4 - value.length % 4) % 4);
+    const binary = atob(padded.replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  }
+
+  async function getPushConfig() {
+    const response = await fetch(apiUrl('/api/config'), { cache: 'no-store' });
+    if (!response.ok) throw new Error('The push service configuration could not be loaded.');
+    const config = await response.json() as { publicKey?: string };
+    if (!config.publicKey) throw new Error('The push service did not provide a VAPID public key.');
+    return config;
+  }
+
+  async function getRegistration(): Promise<ServiceWorkerRegistration | null> {
+    if (!('serviceWorker' in navigator)) return null;
+    if (runtime.registration?.active) return runtime.registration;
+    if (!runtime.registrationPromise) {
+      runtime.registrationPromise = new Promise((resolve) => {
+        const timeout = window.setTimeout(() => resolve(null), 8000);
+        navigator.serviceWorker.ready.then(
+          (registration) => { window.clearTimeout(timeout); resolve(registration); },
+          () => { window.clearTimeout(timeout); resolve(null); },
+        );
       });
-      return true;
-    } catch {
-      return false;
     }
+    const registration = await runtime.registrationPromise;
+    if (!registration) runtime.registrationPromise = undefined;
+    else if (registration.active) runtime.registration = registration;
+    return registration;
   }
 
-  function requestCheck() {
-    activeWorker()?.postMessage({ type: 'N0CT_CHECK_NOTIFICATIONS' });
+  async function updateServerSubscription() {
+    if (!runtime.registration || !runtime.preferences) throw new Error('The service worker is not ready.');
+    const subscription = await runtime.registration.pushManager.getSubscription();
+
+    if (!anyChannelEnabled()) {
+      if (subscription) {
+        await fetch(apiUrl('/api/unsubscribe'), {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ endpoint: subscription.endpoint }),
+        });
+        await subscription.unsubscribe();
+      }
+      setStatus('Notifications are turned off.');
+      return;
+    }
+
+    const pushConfig = await getPushConfig();
+    const activeSubscription = subscription || await runtime.registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: base64UrlToBytes(pushConfig.publicKey) as BufferSource,
+    });
+    const response = await fetch(apiUrl('/api/subscribe'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        subscription: activeSubscription.toJSON(),
+        preferences: runtime.preferences,
+      }),
+    });
+    if (!response.ok) throw new Error('The push service could not save this device subscription.');
+    setStatus('You are subscribed. New updates will arrive as push notifications, even when the app is closed.');
   }
 
-  async function savePreferences(checkImmediately = false) {
+  async function savePreferences() {
     if (!runtime.preferences) return;
     try {
       localStorage.setItem(preferenceKey, JSON.stringify(runtime.preferences));
@@ -292,145 +229,117 @@ const formatInterval = (minutes: number) => {
       setStatus('Your browser could not save notification preferences.');
       return;
     }
-
     updateControls();
-    await sendPreferences();
-    const backgroundSync = await registerBackgroundSync();
-
-    if (!anyChannelEnabled()) {
-      try { localStorage.removeItem(lastCheckKey); } catch {}
-      setStatus('Notifications are turned off.');
-    } else if (Notification.permission !== 'granted') {
-      setStatus('Allow notifications in your browser to receive updates.');
-    } else if (backgroundSync) {
-      setStatus('Background checks are enabled. Your browser controls their exact timing.');
-    } else {
-      setStatus('Updates are checked while this page or installed app is open.');
+    if (Notification.permission !== 'granted') {
+      setStatus('Allow notifications to subscribe to these updates.');
+      return;
     }
-
-    if (checkImmediately && anyChannelEnabled() && Notification.permission === 'granted') {
-      try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
-      requestCheck();
+    try {
+      await updateServerSubscription();
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Could not update your push subscription.');
     }
   }
 
-  async function requestPermissionForSelection(input: HTMLInputElement) {
-    if (!input.checked || Notification.permission === 'granted') return true;
-    if (Notification.permission === 'denied') {
-      setStatus('Notifications are blocked in browser settings.');
+  async function askForPermission(enableConfiguredChannels: boolean) {
+    if (!runtime.options?.push.endpoint) {
+      setStatus('The site owner has not configured the Cloudflare Web Push backend yet.');
       return false;
     }
-
-    try {
-      const permission = await Notification.requestPermission();
-      if (permission === 'granted') return true;
-      setStatus('Notification permission was not granted.');
-    } catch {
-      setStatus('The browser could not request notification permission.');
+    if (!('Notification' in window)) {
+      setStatus('This browser does not support web notifications.');
+      return false;
     }
-    return false;
-  }
-
-  function runForegroundFallback() {
-    if (
-      !runtime.preferences
-      || !('Notification' in window)
-      || !anyChannelEnabled()
-      || Notification.permission !== 'granted'
-      || document.visibilityState !== 'visible'
-    ) return;
-
-    const intervalMs = runtime.preferences.intervalMinutes * 60 * 1000;
-    let lastCheck = 0;
-    try { lastCheck = Number(localStorage.getItem(lastCheckKey) || 0); } catch {}
-    if (Date.now() - lastCheck < intervalMs) return;
-
-    try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
-    requestCheck();
+    if (Notification.permission === 'denied') {
+      setStatus('Notifications are blocked in browser settings. Allow them there, then return to this page.');
+      return false;
+    }
+    try {
+      const permission = Notification.permission === 'granted'
+        ? 'granted'
+        : await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setStatus('Notification permission was not granted.');
+        return false;
+      }
+      if (enableConfiguredChannels && runtime.options && runtime.preferences) {
+        runtime.preferences.blog = runtime.options.blog.enabled;
+        runtime.preferences.announcements = runtime.options.announcements.enabled;
+      }
+      await savePreferences();
+      return true;
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'The browser could not request notification permission.');
+      return false;
+    }
   }
 
   async function initializeNotifications() {
     const panels = getPanels();
-    if (panels.length === 0) return;
-
+    if (!panels.length) return;
     syncPanelVisibility();
-    const relevantPanels = panels.filter((panel) =>
-      panel.dataset.mode === 'inline' || isStandalone()
-    );
-    if (relevantPanels.length === 0) return;
+    const visiblePanels = panels.filter((panel) => panel.dataset.mode === 'inline' || isStandalone());
+    if (!visiblePanels.length) return;
 
-    const options = JSON.parse(relevantPanels[0].dataset.options || '{}') as NotificationOptions;
+    const options = JSON.parse(visiblePanels[0].dataset.options || '{}') as NotificationOptions;
     runtime.options = options;
     runtime.preferences ??= loadPreferences(options);
     runtime.preferences.blog = options.blog.enabled && runtime.preferences.blog;
     runtime.preferences.announcements = options.announcements.enabled && runtime.preferences.announcements;
-    if (
-      options.pollIntervalsMinutes.length > 0
-      && !options.pollIntervalsMinutes.includes(runtime.preferences.intervalMinutes)
-    ) {
-      runtime.preferences.intervalMinutes = options.pollIntervalMinutes;
-    }
     updateControls();
 
-    if (!('Notification' in window)) {
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
       setControlsDisabled(true);
-      setStatus('This browser does not support web notifications.');
+      setStatus('This browser does not support the APIs required for Web Push notifications.');
       return;
     }
-
-    if (!('serviceWorker' in navigator)) {
+    if (!options.push?.endpoint) {
       setControlsDisabled(true);
-      setStatus('This browser does not support service workers, so notifications cannot be enabled.');
+      setStatus('The site owner has not configured the Cloudflare Web Push backend yet.');
       return;
     }
-
-    if (!options.blog?.enabled && !options.announcements?.enabled) {
+    if (!options.blog.enabled && !options.announcements.enabled) {
       setControlsDisabled(true);
-      setStatus('The site developer has not enabled any notification channels.');
+      setStatus('The site owner has not enabled any notification channels.');
       return;
     }
 
     setControlsDisabled(true);
-    setStatus('Connecting to the notification service worker…');
+    setStatus('Connecting to the push service…');
     const registration = await getRegistration();
-
-    // A client-side navigation may have replaced the page while the worker
-    // promise was pending. Re-query the DOM rather than retaining old panels.
     syncPanelVisibility();
-    if (getPanels().filter((panel) => panel.dataset.mode === 'inline' || isStandalone()).length === 0) return;
-
-    if (!registration) {
-      setControlsDisabled(true);
-      setStatus('No active service worker was found. Use the deployed site and reload after its PWA worker has registered.');
-      return;
-    }
-
-    if (!registration.active) {
-      setControlsDisabled(true);
-      setStatus('The service worker has not activated yet. Reload the page and try again.');
+    if (!registration?.active) {
+      setStatus('The service worker is not active yet. Reload the deployed site and try again.');
       return;
     }
 
     runtime.registration = registration;
-    updateControls();
     setControlsDisabled(false);
-    await sendPreferences();
+    updateControls();
 
     if (Notification.permission === 'granted' && anyChannelEnabled()) {
-      const backgroundSync = await registerBackgroundSync();
-      runForegroundFallback();
-      setStatus(backgroundSync
-        ? 'Background checks are enabled. Your browser controls their exact timing.'
-        : 'Updates are checked while this page or installed app is open.');
+      try {
+        await updateServerSubscription();
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : 'Could not connect this device to push notifications.');
+      }
     } else if (Notification.permission === 'denied') {
       setStatus('Notifications are blocked in browser settings.');
     } else {
-      setStatus('Choose a channel to request notification permission.');
+      setStatus('Choose an update channel to request permission, or enable notifications after installing the app.');
     }
 
-    if (!runtime.fallbackTimer) {
-      runtime.fallbackTimer = window.setInterval(runForegroundFallback, 60_000);
+    if (isStandalone() && Notification.permission === 'default') {
+      let prompted = false;
+      try { prompted = localStorage.getItem(permissionPromptKey) === 'yes'; } catch {}
+      if (!prompted) {
+        try { localStorage.setItem(permissionPromptKey, 'yes'); } catch {}
+        // Some browsers accept this install-launch prompt; browsers that require
+        // a direct gesture keep the explicit Enable notifications button visible.
+        await askForPermission(true);
+      }
     }
+    updateControls();
   }
 
   function startInitialization() {
@@ -444,50 +353,42 @@ const formatInterval = (minutes: number) => {
   if (!runtime.listenersInstalled) {
     runtime.listenersInstalled = true;
 
-    // Delegate changes so newly rendered panels after client-side navigation
-    // work without attaching duplicate handlers.
     document.addEventListener('change', (event) => {
       const target = event.target;
-      if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
+      if (!(target instanceof HTMLInputElement)) return;
       if (!target.closest('[data-n0ct-pwa-notifications]') || !runtime.preferences || !runtime.options) return;
-
+      const channel = target.dataset.n0ctNotificationChannel;
+      if (channel !== 'blog' && channel !== 'announcements') return;
       void (async () => {
-        const channel = target.dataset.n0ctNotificationChannel;
-        if (channel === 'blog' || channel === 'announcements') {
-          if (!await requestPermissionForSelection(target as HTMLInputElement)) {
-            updateControls();
-            return;
-          }
-          runtime.preferences![channel] = (target as HTMLInputElement).checked;
-          await savePreferences(true);
-          return;
+        if (target.checked && Notification.permission !== 'granted') {
+          const allowed = await askForPermission(false);
+          if (!allowed) { updateControls(); return; }
         }
-
-        if (target.matches('[data-n0ct-notification-interval]')) {
-          const selected = Number(target.value);
-          if (!runtime.options!.pollIntervalsMinutes.includes(selected)) {
-            updateControls();
-            return;
-          }
-          runtime.preferences!.intervalMinutes = selected;
-          await savePreferences(false);
-          if (anyChannelEnabled() && Notification.permission === 'granted') {
-            try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
-          }
-        }
+        runtime.preferences![channel] = target.checked;
+        await savePreferences();
       })();
     });
 
-    document.addEventListener('astro:page-load', () => {
-      void startInitialization();
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>('[data-n0ct-notification-enable]')
+        : null;
+      if (target) void askForPermission(true);
     });
 
+    window.addEventListener('appinstalled', () => {
+      const panel = getPanels()[0];
+      if (panel) {
+        runtime.options = JSON.parse(panel.dataset.options || '{}') as NotificationOptions;
+        runtime.preferences ??= loadPreferences(runtime.options);
+      }
+      void askForPermission(true);
+    });
+
+    document.addEventListener('astro:page-load', () => { void startInitialization(); });
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) void startInitialization();
     });
-
-    document.addEventListener('visibilitychange', runForegroundFallback);
-
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         runtime.registration = undefined;
@@ -495,9 +396,7 @@ const formatInterval = (minutes: number) => {
         void startInitialization();
       });
     }
-
-    const displayMode = window.matchMedia('(display-mode: standalone)');
-    displayMode.addEventListener?.('change', () => {
+    window.matchMedia('(display-mode: standalone)').addEventListener?.('change', () => {
       syncPanelVisibility();
       void startInitialization();
     });
@@ -726,4 +625,4 @@ const formatInterval = (minutes: number) => {
       text-align: start;
     }
   }
-</style>
+  .n0ct-pwa-notifications-enable {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    margin-top: .85rem;\n    padding: .55rem .8rem;\n    border: 1px solid var(--n0ct-border-focus);\n    border-radius: .55rem;\n    color: var(--n0ct-text-primary);\n    background: var(--n0ct-surface-elevated);\n    font: inherit;\n    font-size: .85rem;\n    cursor: pointer;\n  }\n\n  .n0ct-pwa-notifications-enable[hidden] { display: none; }\n</style>

@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "n0ctane-pwa-push",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-11",
+  "vars": {
+    "SITE_URL": "https://docs.example.com/",
+    "GITHUB_REPOSITORY": "owner/repository",
+    "DEPLOY_WORKFLOW": ".github/workflows/docs.yml",
+    "DEPLOY_BRANCH": "main",
+    "VAPID_PUBLIC_KEY": "",
+    "VAPID_SUBJECT": "mailto:admin@example.com"
+  },
+  "kv_namespaces": [
+    { "binding": "SUBSCRIPTIONS", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
+  ]
+}

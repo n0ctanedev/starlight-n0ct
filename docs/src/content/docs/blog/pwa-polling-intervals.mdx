@@ -1,20 +1,24 @@
 ---
-title: Choosing a PWA polling interval
-description: What the curated notification intervals mean and why browsers control the final schedule.
-date: 2026-12-09
+title: From polling to event-driven PWA notifications
+description: Why N0ctane replaced browser polling with GitHub deployment webhooks and server-originated Web Push.
+date: 2026-12-11
 authors: [team]
 tags: [PWA, Notifications, Web]
-excerpt: A practical explanation of minimum polling intervals, background sync, and foreground checks.
+excerpt: The notification backend now reacts to successful deployments instead of asking every device to check for updates.
 ---
 
-The N0ctane notification settings let the site developer choose which polling intervals visitors may select. The demo offers five options: 30 minutes, 1 hour, 6 hours, 12 hours, and 24 hours.
+The first N0ctane PWA notification implementation relied on browser polling. It worked while the app was open, but background execution depended on browser scheduling and was never guaranteed.
 
-The visitor's choice is a requested minimum interval, not a promise that a notification will arrive at that exact time. When a browser supports Periodic Background Sync, it decides when the service worker is allowed to run. The browser can delay or skip a scheduled check based on its own support and resource policies.
+Starlight-N0ct v1.5.0 replaces that model with **server-originated Web Push**. When a documentation deployment workflow completes successfully, GitHub sends a signed webhook to the site's Cloudflare Worker. The Worker checks the published RSS feed and announcement manifest, then sends encrypted push messages to subscribed devices.
 
-When background sync is unavailable, N0ctane checks while the page or installed app is visible. It cannot continue polling after the app has been closed.
+This means the PWA does not need to be open and there is no visitor-facing polling interval. The browser's push service can wake the service worker to display the notification.
 
-## Try the settings
+## What changed
 
-Open the [PWA integration guide](/integrations/pwa/) and change **Check for updates**. The selection is saved in the browser and shared with the installed app.
+- GitHub workflow completion is the content-change signal.
+- Cloudflare KV stores device subscriptions, channel preferences, and the last-seen content state.
+- VAPID keys authenticate the application server; the private key stays in a Worker secret.
+- Expired subscriptions are removed automatically.
+- The browser still controls actual notification permission and delivery timing.
 
-The developer can replace the curated list with any positive whole-minute values up to 24 hours. An empty list locks the visitor to the configured default cadence and removes the interval selector.
+See the [PWA integration guide](/integrations/pwa/) for the CLI setup and deployment steps.

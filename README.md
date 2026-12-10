@@ -45,7 +45,7 @@ Starlight-N0ct (N0ctane) gives Astro Starlight a coherent visual language withou
 - **Code frames that feel native.** Expressive Code retains copy controls, titles, terminal frames, syntax highlighting, line focus, diffs, and interactive code tabs.
 - **Reusable documentation components.** Callouts, link cards, grids, file trees, keyboard keycaps, and step lists share the active theme.
 - **Technical authoring tools.** Render mathematics and chemistry with KaTeX + mhchem, add interactive quizzes, build Mermaid diagrams, and enrich code examples with Codeblocks.
-- **Useful integrations.** Enable blog, image zoom, LLM page actions, Markdown indexes, keyboard helpers, swipe navigation, link validation, announcements, and scroll-to-top.
+- **Useful integrations.** Enable blog, image zoom, LLM page actions, Markdown indexes, keyboard helpers, swipe navigation, link validation, announcements, scroll-to-top, and event-driven PWA Web Push.
 - **A project installer.** Generate a documentation site or a blog + documentation site, choose integrations with a keyboard menu, and install with npm, pnpm, yarn, or bun.
 
 ## Get started
@@ -229,9 +229,9 @@ The integrations below can be enabled with an empty object, disabled with false,
 | codeblocks | Advanced code blocks, annotations, focus, line states, and runnable examples |
 | katex | Math typesetting and mhchem chemistry notation |
 | mermaid | Text-authored flowcharts, sequence diagrams, timelines, and more |
-| pwa | Installable app, offline page caching, and optional Blog RSS / announcement notifications |
+| pwa | Installable app, offline page caching, and Cloudflare-backed Web Push notifications |
 
-PWA support is opt-in. Run `npx @n0ctanedev/starlight-n0ct add pwa` to generate the manifest, install icons, offline fallback, and service worker for an existing N0ctane site. Configure `integrations.pwa.notifications` to offer independently selectable Blog RSS and hardcoded announcement notifications. The installed PWA shows native channel checkboxes, customizable sender labels, and a visitor-selected check interval. Background polling depends on browser support; see the [PWA guide](https://n0ctanedev.github.io/starlight-n0ct/integrations/pwa/) for details. Install prompts are browser-controlled and require a secure HTTPS deployment (localhost is allowed during local testing).
+PWA support is opt-in. Run `npx @n0ctanedev/starlight-n0ct add pwa` to generate the manifest, install icons, offline fallback, and service worker. Then run `npx @n0ctanedev/starlight-n0ct pwa push setup` to deploy the Cloudflare Worker, provision KV and a delivery queue, generate VAPID/webhook secrets, and register the GitHub deployment webhook. Configure `integrations.pwa.notifications` to offer independently selectable Blog RSS and announcement notifications. New content is pushed after successful deployment webhooks; browsers do not poll. See the [PWA guide](https://n0ctanedev.github.io/starlight-n0ct/integrations/pwa/) for the full setup. Install prompts are browser-controlled and require a secure HTTPS deployment (localhost is allowed during local testing).
 
 See the [integration guide](https://n0ctanedev.github.io/starlight-n0ct/guides/integrations/) for configuration examples and upstream references.
 

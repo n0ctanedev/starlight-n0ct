@@ -19,8 +19,11 @@ const config = {
     ],
   },
   versioning: {
-    versions: [{ slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' }],
-    current: { label: 'v1.4.0', redirect: 'same-page' },
+    versions: [
+      { slug: '1.4.0', label: 'v1.4.0', redirect: 'same-page' },
+      { slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' },
+    ],
+    current: { label: 'v1.5.0', redirect: 'same-page' },
     exclude: ['blog/**'],
   },
   integrations: {
@@ -29,9 +32,9 @@ const config = {
       displayMode: 'stack',
       announcements: [
         {
-          id: 'n0ctane-v140-release',
+          id: 'n0ctane-v150-release',
           variant: 'tip',
-          content: 'Starlight-N0ct v1.4.0 brings stronger documentation integrations, PWA notifications, and refinements to the authoring experience.',
+          content: 'Starlight-N0ct v1.5.0 adds server-originated Web Push notifications powered by Cloudflare Workers and GitHub deployment webhooks.',
         },
         {
           id: 'n0ctane-v130-release',
@@ -95,8 +98,6 @@ const config = {
     // Enable installability, offline support, and opt-in PWA update notifications.
     pwa: {
       notifications: {
-        pollIntervalHours: 6,
-        pollIntervalsMinutes: [30, 60, 360, 720, 1440],
         blog: { sender: 'News' },
         announcements: { sender: 'Updates' },
       },

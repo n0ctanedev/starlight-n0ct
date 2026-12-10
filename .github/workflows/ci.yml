@@ -25,3 +25,8 @@ jobs:
         run: npm pack --dry-run
       - name: Verify package and demo
         run: npm run check:all
+      - name: Type-check Cloudflare Worker template
+        working-directory: templates/pwa-push
+        run: |
+          npm install --no-audit --no-fund
+          npm run typecheck

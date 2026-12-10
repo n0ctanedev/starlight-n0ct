@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline/promises';
 import { emitKeypressEvents } from 'node:readline';
 import { addFeature } from './add-feature.mjs';
+import { setupPwaPush } from './pwa-push.mjs';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const templatesRoot = join(packageRoot, 'templates');
@@ -22,6 +23,7 @@ N0ctane project installer
 Usage:
   npx @n0ctanedev/starlight-n0ct init [directory] [options]
   npx @n0ctanedev/starlight-n0ct add <feature> [project-directory] [options]
+  npx @n0ctanedev/starlight-n0ct pwa push setup [project-directory]
 
 Features:
   blog, versioning, basePath, announcement, kbd, llmsTxt,
@@ -42,6 +44,7 @@ Examples:
   npx @n0ctanedev/starlight-n0ct init my-publication --template blog
   npx @n0ctanedev/starlight-n0ct add blog
   npx @n0ctanedev/starlight-n0ct add versioning ./my-docs --version 1.0.0
+  npx @n0ctanedev/starlight-n0ct pwa push setup
 `);
 };
 
@@ -57,6 +60,7 @@ function parseArgs(argv) {
     blogPath: undefined,
     versionSlug: undefined,
     feature: undefined,
+    pwaAction: undefined,
   };
 
   for (let index = firstIsOption ? 0 : 1; index < argv.length; index += 1) {
@@ -92,6 +96,8 @@ function parseArgs(argv) {
       result.packageManager = argument.slice('--package-manager='.length);
     } else if (!argument.startsWith('-')) {
       if (result.command === 'add' && !result.feature) result.feature = argument;
+      else if (result.command === 'pwa' && !result.feature) result.feature = argument;
+      else if (result.command === 'pwa' && !result.pwaAction) result.pwaAction = argument;
       else if (!result.directory) result.directory = argument;
     }
   }
@@ -606,6 +612,16 @@ async function main() {
       versionSlug: options.versionSlug,
       install: options.install,
     });
+    return;
+  }
+
+  if (options.command === 'pwa') {
+    if (options.feature !== 'push' || options.pwaAction !== 'setup') {
+      usage();
+      process.exitCode = 1;
+      return;
+    }
+    await setupPwaPush({ directory: options.directory });
     return;
   }
 

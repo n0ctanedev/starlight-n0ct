@@ -1,0 +1,53 @@
+---
+title: Integration reference
+slug: 1.4.0/reference/integrations
+description: Bundled Starlight plugins, Astro integrations, their roles, and configuration ownership.
+---
+
+Each feature is configured under `integrations` in `n0ct.config.mjs`. Starlight plugins are registered by `n0ctane()`; Astro-side integrations are returned by `n0ctaneAstro()`.
+
+| Config key | Package or implementation | Responsibility |
+|---|---|---|
+| basePath | starlight-base-path | Prefix base paths on links |
+| announcement | starlight-announcement | Announcement messages |
+| kbd | starlight-kbd | Keyboard shortcuts and keycaps |
+| llmsTxt | starlight-llms-txt | LLM-friendly Markdown indexes |
+| scrollToTop | starlight-scroll-to-top | Scroll-to-top control |
+| llmActions | starlight-llm-actions | Page action dropdown |
+| sidebarSwipe | starlight-sidebar-swipe | Mobile sidebar gestures |
+| linksValidator | starlight-links-validator | Internal link validation |
+| blog | starlight-blog | Blog routes and metadata |
+| imageZoom | starlight-image-zoom | Image zoom viewer |
+| quiz | starlight-quiz | Interactive quizzes and progress/results |
+| codeblocks | starlight-codeblocks | Advanced Expressive Code features |
+| katex | remark-math + rehype-katex + mhchem | Math and chemistry expression rendering |
+| mermaid | astro-mermaid | Text-authored Mermaid diagrams |
+| pwa | N0ctane Astro integration + public assets | App manifest, install prompt bridge, offline caching |
+
+Set a key to `false` to disable it. An empty object enables upstream defaults. Use an options object for package-specific configuration.
+
+## Registration behavior
+
+- Codeblocks is enabled by default in N0ctane with its existing notation, line-state, word-diff, shell-copy, and code-tab options. Other features follow upstream defaults; use `integrations.codeblocks.only` to allowlist a smaller set or `integrations.codeblocks: false` to disable the plugin.
+- Quiz is opt-in. Set `integrations.quiz: {}` to register Starlight Quiz.
+- KaTeX and Mermaid are opt-in Astro integrations. Enable them with `integrations.katex: {}` and `integrations.mermaid: {}`; both are registered by `n0ctaneAstro(n0ctConfig)`.
+- PWA is opt-in. Enable `integrations.pwa: {}`; N0ctane adds manifest metadata and production-only service-worker registration through the built-in Starlight integration.
+- The `n0ctaneAstro()` helper must appear before `starlight(n0ctane(...))` in the Astro integrations array. N0ctane's generated templates already include it.
+
+## Defaults supplied by N0ctane
+
+- kbd uses macOS, Windows, and Linux keyboard presets when types are omitted.
+- The global keyboard picker is not shown unless kbd.globalPicker is explicitly true.
+- llmsTxt owns the index routes by default. Set llmsTxt: false to let llmActions own them.
+- Blog and versioning route/component interactions are composed so their public components can both appear.
+- Blog route patterns should be excluded from versioning if posts need stable URLs.
+
+## Detailed integration guides
+
+- [KaTeX + mhchem](/integrations/katex/)
+- [Interactive quizzes](/integrations/quiz/)
+- [Advanced code blocks](/integrations/codeblocks/)
+- [Mermaid diagrams](/integrations/mermaid/)
+- [Progressive Web App support](/integrations/pwa/)
+
+For actual option schemas, see each upstream project's documentation from the [integrations guide](/guides/integrations/).

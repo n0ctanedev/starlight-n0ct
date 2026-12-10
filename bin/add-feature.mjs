@@ -278,7 +278,7 @@ function addFeatureDependencies(pkg, feature) {
   }
   const themePackage = '@n0ctanedev/starlight-n0ct';
   const currentTheme = pkg.dependencies[themePackage];
-  if (typeof currentTheme === 'string' && /^(?:\^|~)?1\.(?:1|2|3)\.\d+$/.test(currentTheme)) {
+  if (typeof currentTheme === 'string' && /^(?:\^|~)?1\.(?:1|2|3|4)\.\d+$/.test(currentTheme)) {
     pkg.dependencies[themePackage] = '^' + packageData.version;
   }
 }
@@ -377,6 +377,14 @@ function validateBlogPath(input) {
     throw new Error('Blog path must be a relative path such as blog or updates/blog.');
   }
   return value;
+}
+
+export function setPwaPushEndpoint(configText, endpoint) {
+  return setPath(
+    configText,
+    ['integrations', 'pwa', 'notifications', 'push'],
+    '{ endpoint: ' + JSON.stringify(endpoint) + ' }',
+  );
 }
 
 export async function addFeature(options) {

@@ -40,26 +40,24 @@ export type N0ctNativeSidebarItem =
 
 export type N0ctPluginOptions = false | Record<string, unknown>;
 
-/** Enable and customize the PWA notification channels. */
+/** Enable and customize server-originated PWA notification channels. */
 export interface N0ctPwaNotificationsConfig {
-  /** Disable the notification controls and polling entirely. Defaults to true when this object is present. */
+  /** Disable notification controls and push subscription support. Defaults to true when this object is present. */
   enabled?: boolean;
-  /** Default polling cadence in hours. Defaults to 6; when choices are configured, the closest allowed choice is used. */
-  pollIntervalHours?: number;
-  /**
-   * Polling intervals visitors may choose, in minutes. Defaults to [30, 60, 360, 720, 1440].
-   * Pass an empty array to lock visitors to the pollIntervalHours default and hide the selector.
-   */
-  pollIntervalsMinutes?: number[];
+  /** Cloudflare Worker URL deployed with n0ct pwa push setup. */
+  push?: {
+    /** Public base URL of the notification Worker, without a trailing slash. */
+    endpoint: string;
+  };
   /** Subscribe to the configured Blog RSS feed. Omit or set false to hide this channel. */
   blog?: false | true | {
     enabled?: boolean;
     /** Sender label shown as the notification title. Defaults to "News". */
     sender?: string;
-    /** Override the Blog RSS URL. Relative paths are resolved from the PWA base path. */
+    /** Override the Blog RSS URL. Relative paths are resolved from the site's base URL. */
     feedUrl?: string;
   };
-  /** Notify from the hardcoded `integrations.announcement.announcements` array. */
+  /** Notify from the hardcoded integrations.announcement.announcements array. */
   announcements?: false | true | {
     enabled?: boolean;
     /** Sender label shown as the notification title. Defaults to "Updates". */
@@ -79,7 +77,7 @@ export interface N0ctPwaConfig {
   themeColor?: string;
   /** Public icon filename used by Apple touch-icon metadata. Defaults to `pwa-192.png`. */
   appleTouchIcon?: string;
-  /** Opt-in PWA notifications. Background polling uses Periodic Background Sync when available. */
+  /** Opt-in notifications delivered by a server-side Web Push backend. */
   notifications?: false | N0ctPwaNotificationsConfig;
 }
 

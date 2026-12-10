@@ -39,10 +39,7 @@ describe('N0ctane PWA integration', () => {
     const directory = await mkdtemp(join(tmpdir(), 'n0ct-pwa-notifications-'));
     try {
       const manifest = {
-        version: 1 as const,
-        pollIntervalHours: 6,
-        pollIntervalMinutes: 360,
-        pollIntervalsMinutes: [30, 60, 360, 720, 1440],
+        version: 2 as const,
         blog: { enabled: true, sender: 'News', feedUrl: 'blog/rss.xml' },
         announcements: { enabled: false, sender: 'Updates', items: [] },
       };
