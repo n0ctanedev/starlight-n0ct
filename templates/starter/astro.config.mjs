@@ -3,7 +3,7 @@ import starlight from '@astrojs/starlight';
 import { loadEnv } from 'vite';
 
 import n0ctConfig from './n0ct.config.mjs';
-import { n0ctane } from '@n0ctanedev/starlight-n0ct';
+import { n0ctane, n0ctaneAstro } from '@n0ctanedev/starlight-n0ct';
 
 const fileEnv = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
 const site = process.env.SITE_URL ?? fileEnv.SITE_URL ?? 'https://example.com';
@@ -14,6 +14,7 @@ export default defineConfig({
   base,
   output: 'static',
   integrations: [
+    ...n0ctaneAstro(n0ctConfig),
     starlight(n0ctane(n0ctConfig)),
   ],
 });
