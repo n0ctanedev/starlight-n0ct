@@ -74,6 +74,7 @@ const config = {
     pwa: {
       notifications: {
         pollIntervalHours: 6,
+        pollIntervalsMinutes: [30, 60, 360, 720, 1440],
         blog: { sender: 'News' },
         announcements: { sender: 'Updates' },
       },

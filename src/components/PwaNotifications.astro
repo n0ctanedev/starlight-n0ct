@@ -7,6 +7,8 @@ interface ChannelOption {
 interface Props {
   options: {
     pollIntervalHours: number;
+    pollIntervalMinutes: number;
+    pollIntervalsMinutes: number[];
     blog: ChannelOption;
     announcements: ChannelOption;
   };
@@ -14,7 +16,11 @@ interface Props {
 
 const { options } = Astro.props;
 const serializedOptions = JSON.stringify(options).replace(/</g, '\\u003c');
-const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
+const formatInterval = (minutes: number) => {
+  if (minutes < 60) return minutes + ' ' + (minutes === 1 ? 'minute' : 'minutes');
+  const hours = minutes / 60;
+  return hours + ' ' + (hours === 1 ? 'hour' : 'hours');
+};
 ---
 <details class="n0ct-pwa-notifications print:hidden" data-n0ct-pwa-notifications data-options={serializedOptions} hidden>
   <summary aria-label="Notification preferences" title="Notification preferences">
@@ -42,14 +48,20 @@ const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
       )}
     </fieldset>
 
-    <label class="n0ct-pwa-notifications-frequency">
-      <span>Check for updates</span>
-      <select data-n0ct-notification-interval>
-        {intervalChoices.map((hours) => (
-          <option value={hours}>{hours === 1 ? 'Every hour' : 'Every ' + hours + ' hours'}</option>
-        ))}
-      </select>
-    </label>
+    {options.pollIntervalsMinutes.length > 0 ? (
+      <label class="n0ct-pwa-notifications-frequency">
+        <span>Check for updates</span>
+        <select data-n0ct-notification-interval>
+          {options.pollIntervalsMinutes.map((minutes) => (
+            <option value={minutes}>Every {formatInterval(minutes)}</option>
+          ))}
+        </select>
+      </label>
+    ) : (
+      <p class="n0ct-pwa-notifications-fixed-frequency">
+        Checks for updates every {formatInterval(options.pollIntervalMinutes)}.
+      </p>
+    )}
 
     <p class="n0ct-pwa-notifications-status" role="status" aria-live="polite" data-n0ct-notification-status>
       Choose which updates you want to receive.
@@ -60,6 +72,8 @@ const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
 <script>
   type NotificationOptions = {
     pollIntervalHours: number;
+    pollIntervalMinutes: number;
+    pollIntervalsMinutes: number[];
     blog: { enabled: boolean; sender: string };
     announcements: { enabled: boolean; sender: string };
   };
@@ -67,7 +81,7 @@ const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
   type NotificationPreferences = {
     blog: boolean;
     announcements: boolean;
-    intervalHours: number;
+    intervalMinutes: number;
   };
 
   type PeriodicSyncManagerLike = {
@@ -86,24 +100,24 @@ const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
   const periodicTag = 'n0ctane-content-updates';
   const notificationWindow = window as Window & { __n0ctPwaNotificationsInstalled?: boolean };
 
-  const isValidInterval = (value: number) => Number.isInteger(value) && value >= 1 && value <= 24;
-
   function loadPreferences(options: NotificationOptions): NotificationPreferences {
     const defaults: NotificationPreferences = {
       blog: false,
       announcements: false,
-      intervalHours: isValidInterval(options.pollIntervalHours) ? options.pollIntervalHours : 6,
+      intervalMinutes: options.pollIntervalMinutes,
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(preferenceKey) || 'null');
       if (!saved || typeof saved !== 'object') return defaults;
+      const legacyInterval = Number(saved.intervalHours) * 60;
+      const savedInterval = Number(saved.intervalMinutes ?? legacyInterval);
+      const intervalAllowed = options.pollIntervalsMinutes.length > 0
+        && options.pollIntervalsMinutes.includes(savedInterval);
       return {
         blog: options.blog.enabled && saved.blog === true,
         announcements: options.announcements.enabled && saved.announcements === true,
-        intervalHours: isValidInterval(Number(saved.intervalHours))
-          ? Number(saved.intervalHours)
-          : defaults.intervalHours,
+        intervalMinutes: intervalAllowed ? savedInterval : defaults.intervalMinutes,
       };
     } catch {
       return defaults;
@@ -135,7 +149,7 @@ const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
         const announcementsInput = panel.querySelector<HTMLInputElement>('[data-n0ct-notification-channel="announcements"]');
         const intervalSelect = panel.querySelector<HTMLSelectElement>('[data-n0ct-notification-interval]');
         const status = panel.querySelector<HTMLElement>('[data-n0ct-notification-status]');
-        if (!intervalSelect || !status) return;
+        if (!status) return;
 
         let preferences = loadPreferences(options);
         let fallbackTimer = 0;
@@ -149,7 +163,7 @@ const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
         const updateControls = () => {
           if (blogInput) blogInput.checked = preferences.blog;
           if (announcementsInput) announcementsInput.checked = preferences.announcements;
-          intervalSelect.value = String(preferences.intervalHours);
+          if (intervalSelect) intervalSelect.value = String(preferences.intervalMinutes);
         };
 
         const sendPreferences = () => {
@@ -183,7 +197,7 @@ const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
           if (!registration.periodicSync) return false;
           try {
             await registration.periodicSync.register(periodicTag, {
-              minInterval: preferences.intervalHours * 60 * 60 * 1000,
+              minInterval: preferences.intervalMinutes * 60 * 1000,
             });
             return true;
           } catch {
@@ -241,7 +255,7 @@ const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
 
         const runForegroundFallback = () => {
           if (!anyChannelEnabled() || Notification.permission !== 'granted' || document.visibilityState !== 'visible') return;
-          const intervalMs = preferences.intervalHours * 60 * 60 * 1000;
+          const intervalMs = preferences.intervalMinutes * 60 * 1000;
           let lastCheck = 0;
           try { lastCheck = Number(localStorage.getItem(lastCheckKey) || 0); } catch {}
           if (Date.now() - lastCheck < intervalMs) return;
@@ -276,15 +290,17 @@ const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
           });
         }
 
-        intervalSelect.addEventListener('change', async () => {
-          const selected = Number(intervalSelect.value);
-          if (!isValidInterval(selected)) return;
-          preferences.intervalHours = selected;
-          await savePreferences(false);
-          if (anyChannelEnabled() && Notification.permission === 'granted') {
-            try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
-          }
-        });
+        if (intervalSelect) {
+          intervalSelect.addEventListener('change', async () => {
+            const selected = Number(intervalSelect.value);
+            if (!options.pollIntervalsMinutes.includes(selected)) return;
+            preferences.intervalMinutes = selected;
+            await savePreferences(false);
+            if (anyChannelEnabled() && Notification.permission === 'granted') {
+              try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
+            }
+          });
+        }
 
         fallbackTimer = window.setInterval(runForegroundFallback, 60_000);
         document.addEventListener('visibilitychange', runForegroundFallback);
@@ -415,6 +431,13 @@ const intervalChoices = Array.from({ length: 24 }, (_, index) => index + 1);
   .n0ct-pwa-notifications-frequency select:focus-visible {
     outline: 2px solid var(--n0ct-accent-500);
     outline-offset: 2px;
+  }
+
+  .n0ct-pwa-notifications-fixed-frequency {
+    margin: .9rem 0 0;
+    color: var(--n0ct-text-muted);
+    font-size: .76rem;
+    line-height: 1.45;
   }
 
   .n0ct-pwa-notifications-status {

@@ -94,6 +94,8 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
     : undefined;
   const component = (name: string) => fileURLToPath(new URL(`./components/${name}.astro`, import.meta.url));
   const themeComponents: Record<string, string> = {
+    // Extend Starlight's native header without replacing its layout.
+    SocialIcons: component('PwaSocialIcons'),
     // Blog and Versions both override ThemeSelect. The composed N0ctane
     // variants render their public components alongside the N0ctane toggle.
     // Intentional override: starlight-versions normally places VersionSelect in the header; VersionedSidebar renders its public selector in the sidebar instead.

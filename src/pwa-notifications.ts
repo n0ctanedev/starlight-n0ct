@@ -10,7 +10,10 @@ export interface N0ctPwaAnnouncementItem {
 
 export interface N0ctPwaNotificationsManifest {
   version: 1;
+  /** Legacy hours field retained for existing generated manifests. */
   pollIntervalHours: number;
+  pollIntervalMinutes: number;
+  pollIntervalsMinutes: number[];
   blog: {
     enabled: boolean;
     sender: string;
@@ -25,7 +28,10 @@ export interface N0ctPwaNotificationsManifest {
 
 export interface N0ctPwaNotificationsRuntime {
   enabled: true;
+  /** Legacy hours field retained for existing runtime consumers. */
   pollIntervalHours: number;
+  pollIntervalMinutes: number;
+  pollIntervalsMinutes: number[];
   blog: { enabled: boolean; sender: string };
   announcements: { enabled: boolean; sender: string };
 }
@@ -48,6 +54,27 @@ function isEnabled(value: ChannelOptions | AnnouncementChannelOptions | undefine
   if (value === undefined || value === false) return false;
   if (value === true) return true;
   return value.enabled !== false;
+}
+
+const DEFAULT_POLL_INTERVALS_MINUTES = [30, 60, 360, 720, 1440];
+
+function normalizePollIntervals(value: number[] | undefined): number[] {
+  if (value === undefined) return [...DEFAULT_POLL_INTERVALS_MINUTES];
+  if (!Array.isArray(value)) return [...DEFAULT_POLL_INTERVALS_MINUTES];
+  return [...new Set(value.filter((minutes) =>
+    Number.isSafeInteger(minutes) && minutes >= 1 && minutes <= 1440
+  ))].sort((left, right) => left - right);
+}
+
+function nearestPollInterval(requested: number, allowed: number[]): number {
+  if (allowed.length === 0) return requested;
+  return allowed.reduce((best, current) => {
+    const currentDistance = Math.abs(current - requested);
+    const bestDistance = Math.abs(best - requested);
+    return currentDistance < bestDistance || (currentDistance === bestDistance && current > best)
+      ? current
+      : best;
+  });
 }
 
 function senderLabel(value: unknown, fallback: string): string {
@@ -136,14 +163,19 @@ export function createN0ctPwaNotificationsSetup(
 
   if (!blogEnabled && !announcementsEnabled) return undefined;
 
-  const requestedInterval = Number(notifications.pollIntervalHours ?? 6);
-  const pollIntervalHours = Number.isFinite(requestedInterval)
-    ? Math.min(24, Math.max(1, Math.floor(requestedInterval)))
-    : 6;
+  const requestedHours = Number(notifications.pollIntervalHours ?? 6);
+  const requestedMinutes = Number.isFinite(requestedHours)
+    ? Math.min(1440, Math.max(1, Math.round(requestedHours * 60)))
+    : 360;
+  const pollIntervalsMinutes = normalizePollIntervals(notifications.pollIntervalsMinutes);
+  const pollIntervalMinutes = nearestPollInterval(requestedMinutes, pollIntervalsMinutes);
+  const pollIntervalHours = pollIntervalMinutes / 60;
 
   const manifest: N0ctPwaNotificationsManifest = {
     version: 1,
     pollIntervalHours,
+    pollIntervalMinutes,
+    pollIntervalsMinutes,
     blog: {
       enabled: blogEnabled,
       sender: blogSender,
@@ -161,6 +193,8 @@ export function createN0ctPwaNotificationsSetup(
     runtime: {
       enabled: true,
       pollIntervalHours,
+      pollIntervalMinutes,
+      pollIntervalsMinutes,
       blog: { enabled: blogEnabled, sender: blogSender },
       announcements: { enabled: announcementsEnabled, sender: announcementsSender },
     },

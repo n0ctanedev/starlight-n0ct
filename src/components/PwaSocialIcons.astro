@@ -1,0 +1,51 @@
+---
+import DefaultSocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import PwaNotifications from './PwaNotifications.astro';
+import type { N0ctPwaNotificationsRuntime } from '../pwa-notifications.js';
+
+const runtime = (Astro.locals as any).n0ctane ?? {};
+const pwa = runtime.pwa && typeof runtime.pwa === 'object' ? runtime.pwa : undefined;
+const notifications = pwa?.notifications?.enabled
+  ? pwa.notifications as N0ctPwaNotificationsRuntime
+  : false;
+const showInstallButton = Boolean(pwa && pwa.installButton !== false);
+---
+
+<DefaultSocialIcons />
+
+{showInstallButton && (
+  <button class="noct-pwa-install print:hidden" type="button" data-n0ct-pwa-install hidden>
+    Install app
+  </button>
+)}
+
+{notifications && <PwaNotifications options={notifications} />}
+
+<style>
+  .noct-pwa-install {
+    min-height: 2.15rem;
+    padding: .42rem .78rem;
+    border: 1px solid var(--n0ct-border-strong, var(--n0ct-border));
+    border-radius: .62rem;
+    color: var(--n0ct-text-primary);
+    background: var(--n0ct-surface-elevated);
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .noct-pwa-install:hover {
+    border-color: var(--n0ct-text-accent);
+    color: var(--n0ct-text-accent);
+  }
+
+  .noct-pwa-install:focus-visible {
+    outline: 2px solid var(--n0ct-text-accent);
+    outline-offset: 3px;
+  }
+
+  .noct-pwa-install[hidden] {
+    display: none;
+  }
+</style>
