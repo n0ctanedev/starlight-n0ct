@@ -677,6 +677,10 @@ async function main() {
     },
     engines: { node: '>=22.22.0' },
     allowScripts: { esbuild: true },
+    overrides: {
+      ...(themePackage.overrides?.esbuild ? { esbuild: themePackage.overrides.esbuild } : {}),
+      ...(themePackage.overrides?.katex ? { katex: themePackage.overrides.katex } : {}),
+    },
     dependencies: Object.fromEntries(
       Object.entries(packageVersions()).filter(([name]) => name !== 'vite'),
     ),
