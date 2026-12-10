@@ -21,29 +21,31 @@ const safePresets = presets.filter((preset) =>
 ---
 <section class="n0ct-pomodoro-setter" data-pomodoro-setter>
   <form class="n0ct-pomodoro-setter-form" data-pomodoro-setter-form>
-    <div class="n0ct-pomodoro-setter-fields">
-      <label>
-        <span>Hours</span>
-        <input name="hours" type="number" inputmode="numeric" min="0" max="99" step="1" value="0" required data-pomodoro-hours />
-      </label>
-      <label>
-        <span>Minutes</span>
-        <input name="minutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="25" required data-pomodoro-minutes />
-      </label>
-      <label>
-        <span>Seconds</span>
-        <input name="seconds" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" required data-pomodoro-seconds />
-      </label>
+    <div class="n0ct-pomodoro-setter-main">
+      <div class="n0ct-pomodoro-setter-fields">
+        <label>
+          <span>Hours</span>
+          <input name="hours" type="number" inputmode="numeric" min="0" max="99" step="1" value="0" required data-pomodoro-hours />
+        </label>
+        <label>
+          <span>Minutes</span>
+          <input name="minutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="25" required data-pomodoro-minutes />
+        </label>
+        <label>
+          <span>Seconds</span>
+          <input name="seconds" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" required data-pomodoro-seconds />
+        </label>
+      </div>
+      <button class="n0ct-pomodoro-button n0ct-pomodoro-start" type="submit">Start Timer</button>
     </div>
 
-    <div class="n0ct-pomodoro-setter-actions">
+    {safePresets.length > 0 && (
       <div class="n0ct-pomodoro-setter-presets" aria-label="Quick timer presets">
         {safePresets.map((preset) => (
-          <button type="button" data-pomodoro-preset={preset.seconds}>{preset.label}</button>
+          <button class="n0ct-pomodoro-button" type="button" data-pomodoro-preset={preset.seconds}>{preset.label}</button>
         ))}
       </div>
-      <button class="n0ct-pomodoro-start" type="submit">Start Timer</button>
-    </div>
+    )}
     <p class="n0ct-pomodoro-setter-status" role="status" aria-live="polite" data-pomodoro-feedback></p>
   </form>
 </section>
@@ -58,8 +60,6 @@ const safePresets = presets.filter((preset) =>
     remainingMs?: number;
   };
 
-  type SetterWindow = Window & { __n0ctPomodoroSetterInstalled?: boolean };
-  const setterWindow = window as SetterWindow;
   const storageKey = 'n0ctane:pomodoro:v1';
 
   const setDurationInputs = (form: HTMLFormElement, totalSeconds: number) => {
@@ -74,108 +74,122 @@ const safePresets = presets.filter((preset) =>
     seconds.value = String(safe % 60);
   };
 
-  if (!setterWindow.__n0ctPomodoroSetterInstalled) {
-    setterWindow.__n0ctPomodoroSetterInstalled = true;
+  const initializePomodoroSetters = () => {
+    document.querySelectorAll<HTMLFormElement>('[data-pomodoro-setter-form]').forEach((form) => {
+      if (form.dataset.pomodoroInitialized === 'true') return;
+      form.dataset.pomodoroInitialized = 'true';
 
-    document.addEventListener('click', (event) => {
-      const target = event.target instanceof Element ? event.target : null;
-      const preset = target?.closest<HTMLButtonElement>('[data-pomodoro-preset]');
-      const form = preset?.closest<HTMLFormElement>('[data-pomodoro-setter-form]');
-      if (preset && form) setDurationInputs(form, Number(preset.dataset.pomodoroPreset));
+      form.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const preset = target.closest<HTMLButtonElement>('[data-pomodoro-preset]');
+        if (preset) setDurationInputs(form, Number(preset.dataset.pomodoroPreset));
+      });
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        if (!form.reportValidity()) return;
+        const hours = form.querySelector<HTMLInputElement>('[data-pomodoro-hours]');
+        const minutes = form.querySelector<HTMLInputElement>('[data-pomodoro-minutes]');
+        const seconds = form.querySelector<HTMLInputElement>('[data-pomodoro-seconds]');
+        const feedback = form.querySelector<HTMLElement>('[data-pomodoro-feedback]');
+        if (!hours || !minutes || !seconds) return;
+
+        const durationSeconds = getPomodoroDurationSeconds(
+          Number(hours.value),
+          Number(minutes.value),
+          Number(seconds.value),
+        );
+
+        if (durationSeconds <= 0) {
+          seconds.setCustomValidity('Choose a duration greater than zero.');
+          seconds.reportValidity();
+          seconds.setCustomValidity('');
+          return;
+        }
+
+        const nextTimer: PomodoroState = {
+          status: 'running',
+          durationMs: durationSeconds * 1000,
+          deadline: Date.now() + durationSeconds * 1000,
+        };
+
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(nextTimer));
+        } catch {
+          if (feedback) feedback.textContent = 'Storage is unavailable; this timer will not survive a page reload.';
+        }
+
+        window.dispatchEvent(new CustomEvent<PomodoroState>('n0ct:pomodoro-change', { detail: nextTimer }));
+        if (feedback) feedback.textContent = 'Timer started.';
+      });
     });
+  };
 
-    document.addEventListener('submit', (event) => {
-      const form = event.target;
-      if (!(form instanceof HTMLFormElement) || !form.matches('[data-pomodoro-setter-form]')) return;
-      event.preventDefault();
-      if (!form.reportValidity()) return;
-
-      const hours = form.querySelector<HTMLInputElement>('[data-pomodoro-hours]');
-      const minutes = form.querySelector<HTMLInputElement>('[data-pomodoro-minutes]');
-      const seconds = form.querySelector<HTMLInputElement>('[data-pomodoro-seconds]');
-      const feedback = form.querySelector<HTMLElement>('[data-pomodoro-feedback]');
-      if (!hours || !minutes || !seconds) return;
-
-      const durationSeconds = getPomodoroDurationSeconds(
-        Number(hours.value),
-        Number(minutes.value),
-        Number(seconds.value)
-      );
-
-      if (durationSeconds <= 0) {
-        seconds.setCustomValidity('Choose a duration greater than zero.');
-        seconds.reportValidity();
-        seconds.setCustomValidity('');
-        return;
-      }
-
-      const nextTimer: PomodoroState = {
-        status: 'running',
-        durationMs: durationSeconds * 1000,
-        deadline: Date.now() + durationSeconds * 1000,
-      };
-
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(nextTimer));
-      } catch {
-        if (feedback) feedback.textContent = 'Storage is unavailable; this timer will only last until you leave this page.';
-      }
-
-      window.dispatchEvent(new CustomEvent<PomodoroState>('n0ct:pomodoro-change', { detail: nextTimer }));
-      if (feedback) feedback.textContent = 'Timer started.';
-    });
-  }
+  initializePomodoroSetters();
+  document.addEventListener('astro:page-load', initializePomodoroSetters);
 </script>
 
 <style is:global>
   .n0ct-pomodoro-setter {
     box-sizing: border-box;
     width: 100%;
-    max-width: 42rem;
-    margin-block: 1.25rem;
-    padding: 1rem;
-    border: 1px solid var(--n0ct-border-strong, var(--n0ct-border));
-    border-radius: .9rem;
+    margin-block: .75rem;
+    padding: .65rem .75rem;
+    border: 1px solid var(--n0ct-border);
+    border-radius: .75rem;
     color: var(--n0ct-text-primary);
     background: var(--n0ct-surface-elevated);
-    box-shadow: var(--n0ct-shadow-soft, 0 8px 28px rgb(0 0 0 / .12));
   }
 
   .n0ct-pomodoro-setter-form {
     display: grid;
-    gap: .8rem;
+    gap: .45rem;
+  }
+
+  .n0ct-pomodoro-setter-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: .55rem;
   }
 
   .n0ct-pomodoro-setter-fields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: .65rem;
+    align-items: end;
+    gap: .45rem;
+    min-width: 0;
   }
 
   .n0ct-pomodoro-setter-fields label {
     display: grid;
     min-width: 0;
-    gap: .35rem;
+    gap: .18rem;
     color: var(--n0ct-text-muted);
-    font-size: .7rem;
-    font-weight: 720;
-    letter-spacing: .07em;
-    text-transform: uppercase;
+    font-size: .64rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: .035em;
   }
 
   .n0ct-pomodoro-setter-fields input {
     box-sizing: border-box;
+    display: block;
     width: 100%;
     min-width: 0;
-    min-height: 3.25rem;
-    padding: .5rem .6rem;
+    height: 2.15rem;
+    margin: 0;
+    padding: .28rem .38rem;
     border: 1px solid var(--n0ct-border);
-    border-radius: .65rem;
+    border-radius: .48rem;
     color: var(--n0ct-text-primary);
     background: var(--n0ct-base);
     font-family: var(--sl-font-mono);
-    font-size: 1.12rem;
-    font-weight: 720;
+    font-size: .92rem;
+    font-weight: 650;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
@@ -186,54 +200,49 @@ const safePresets = presets.filter((preset) =>
     outline-offset: 1px;
   }
 
-  .n0ct-pomodoro-setter-actions {
-    display: flex;
+  .n0ct-pomodoro-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    min-height: 1.8rem;
     align-items: center;
-    justify-content: space-between;
-    gap: .65rem;
+    justify-content: center;
+    padding: .28rem .55rem;
+    border: 1px solid var(--n0ct-border);
+    border-radius: .48rem;
+    color: var(--n0ct-text-secondary);
+    background: var(--n0ct-surface);
+    font: inherit;
+    font-size: .7rem;
+    font-weight: 650;
+    line-height: 1.15;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+  }
+
+  .n0ct-pomodoro-button:hover {
+    border-color: var(--n0ct-accent-500);
+    color: var(--n0ct-text-accent);
+    background: var(--n0ct-surface-elevated);
+  }
+
+  .n0ct-pomodoro-start {
+    min-height: 2.15rem;
+    padding-inline: .68rem;
+    font-size: .72rem;
   }
 
   .n0ct-pomodoro-setter-presets {
     display: flex;
-    min-width: 0;
     flex-wrap: wrap;
     align-items: center;
-    gap: .4rem;
+    gap: .3rem;
   }
 
-  .n0ct-pomodoro-setter-presets button,
-  .n0ct-pomodoro-start {
-    min-height: 2.45rem;
-    padding: .45rem .78rem;
-    border: 1px solid var(--n0ct-border);
-    border-radius: .62rem;
-    color: var(--n0ct-text-secondary);
-    background: var(--n0ct-surface);
-    font: inherit;
-    font-size: .78rem;
-    font-weight: 680;
-    cursor: pointer;
-    transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
-  }
-
-  .n0ct-pomodoro-setter-presets button:hover {
-    border-color: var(--n0ct-accent-500);
-    color: var(--n0ct-text-accent);
-  }
-
-  .n0ct-pomodoro-start {
-    flex: 0 0 auto;
-    min-width: 7.5rem;
-    border-color: transparent;
-    color: #080A15;
-    background: linear-gradient(110deg, #F25CFF, #8C42FF 55%, #00E5FF);
-    font-weight: 780;
-  }
-
-  .n0ct-pomodoro-setter-presets button:focus-visible,
-  .n0ct-pomodoro-start:focus-visible {
-    outline: 2px solid var(--n0ct-accent-500);
-    outline-offset: 3px;
+  .n0ct-pomodoro-setter-presets .n0ct-pomodoro-button {
+    min-height: 1.65rem;
+    padding: .22rem .48rem;
+    font-size: .66rem;
   }
 
   .n0ct-pomodoro-setter-status {
@@ -248,12 +257,18 @@ const safePresets = presets.filter((preset) =>
     border: 0;
   }
 
-  @media (max-width: 30rem) {
-    .n0ct-pomodoro-setter { padding: .75rem; }
-    .n0ct-pomodoro-setter-actions { align-items: center; flex-direction: row; gap: .4rem; }
-    .n0ct-pomodoro-setter-presets { display: grid; flex: 1 1 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
-    .n0ct-pomodoro-setter-presets button { min-width: 0; padding-inline: .25rem; font-size: .7rem; }
-    .n0ct-pomodoro-start { min-width: 6.25rem; width: auto; padding-inline: .5rem; font-size: .72rem; }
+  .n0ct-pomodoro-setter button:focus-visible {
+    outline: 2px solid var(--n0ct-accent-500);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 25rem) {
+    .n0ct-pomodoro-setter { padding: .55rem; }
+    .n0ct-pomodoro-setter-main { gap: .35rem; }
+    .n0ct-pomodoro-setter-fields { gap: .28rem; }
+    .n0ct-pomodoro-setter-fields label { font-size: .59rem; }
+    .n0ct-pomodoro-setter-fields input { height: 2.05rem; font-size: .84rem; }
+    .n0ct-pomodoro-start { min-height: 2.05rem; padding-inline: .5rem; font-size: .66rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
