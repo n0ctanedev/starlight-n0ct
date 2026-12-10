@@ -1,0 +1,738 @@
+---
+---
+<div class="n0ct-pomodoro">
+  <button class="n0ct-pomodoro-trigger" type="button" data-pomodoro-open aria-haspopup="dialog" aria-controls="n0ct-pomodoro-settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+    <span>Focus timer</span>
+  </button>
+
+  <dialog class="n0ct-pomodoro-dialog" id="n0ct-pomodoro-settings" data-pomodoro-settings aria-labelledby="n0ct-pomodoro-title">
+    <form class="n0ct-pomodoro-settings" data-pomodoro-form>
+      <header class="n0ct-pomodoro-dialog-header">
+        <div>
+          <p class="n0ct-pomodoro-eyebrow">N0CTANE / FOCUS</p>
+          <h2 id="n0ct-pomodoro-title">Focus timer</h2>
+          <p class="n0ct-pomodoro-description">Set a duration, start your session, and let the timer keep track.</p>
+        </div>
+        <button class="n0ct-pomodoro-icon-button" type="button" data-pomodoro-close aria-label="Close timer settings">×</button>
+      </header>
+
+      <div class="n0ct-pomodoro-duration-grid">
+        <label>
+          <span>Hours</span>
+          <input name="hours" type="number" inputmode="numeric" min="0" max="99" step="1" value="0" data-pomodoro-hours />
+        </label>
+        <label>
+          <span>Minutes</span>
+          <input name="minutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="25" data-pomodoro-minutes />
+        </label>
+        <label>
+          <span>Seconds</span>
+          <input name="seconds" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" data-pomodoro-seconds />
+        </label>
+      </div>
+
+      <div class="n0ct-pomodoro-presets" aria-label="Quick timer presets">
+        <button type="button" data-pomodoro-preset="300">5 min</button>
+        <button type="button" data-pomodoro-preset="1500">25 min</button>
+        <button type="button" data-pomodoro-preset="3000">50 min</button>
+      </div>
+
+      <div class="n0ct-pomodoro-preview">
+        <span>SESSION LENGTH</span>
+        <strong data-pomodoro-preview>25:00</strong>
+      </div>
+
+      <footer class="n0ct-pomodoro-dialog-actions">
+        <button class="n0ct-pomodoro-secondary" type="button" data-pomodoro-close>Cancel</button>
+        <button class="n0ct-pomodoro-primary" type="submit">Start timer</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <section class="n0ct-pomodoro-bar" data-pomodoro-bar hidden aria-label="Active focus timer">
+    <div class="n0ct-pomodoro-progress-track" role="progressbar" aria-label="Focus session progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-pomodoro-progress-track>
+      <span data-pomodoro-progress></span>
+    </div>
+    <div class="n0ct-pomodoro-bar-content">
+      <div class="n0ct-pomodoro-readout">
+        <span class="n0ct-pomodoro-bar-label" data-pomodoro-status>FOCUS SESSION</span>
+        <time class="n0ct-pomodoro-time" data-pomodoro-time>25:00</time>
+      </div>
+      <div class="n0ct-pomodoro-bar-actions">
+        <button type="button" data-pomodoro-action="toggle">Pause</button>
+        <button type="button" data-pomodoro-action="adjust">Adjust</button>
+        <button type="button" data-pomodoro-action="reset">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="n0ct-pomodoro-finished" data-pomodoro-finished aria-labelledby="n0ct-pomodoro-finished-title">
+    <div class="n0ct-pomodoro-finished-content">
+      <div class="n0ct-pomodoro-finished-mark" aria-hidden="true">✓</div>
+      <p class="n0ct-pomodoro-eyebrow">SESSION COMPLETE</p>
+      <h2 id="n0ct-pomodoro-finished-title">Time’s up.</h2>
+      <p>Your focus session is complete. Take a breath before starting the next one.</p>
+      <div class="n0ct-pomodoro-dialog-actions">
+        <button class="n0ct-pomodoro-secondary" type="button" data-pomodoro-action="dismiss">Dismiss</button>
+        <button class="n0ct-pomodoro-primary" type="button" data-pomodoro-action="restart">New session</button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  import { formatPomodoroTime, getPomodoroDurationSeconds, getPomodoroProgress } from '../pomodoro.js';
+
+  type PomodoroState = {
+    status: 'running' | 'paused' | 'complete';
+    durationMs: number;
+    deadline?: number;
+    remainingMs?: number;
+  };
+
+  type PomodoroWindow = Window & { __n0ctPomodoroInstalled?: boolean };
+  const pomodoroWindow = window as PomodoroWindow;
+  const storageKey = 'n0ctane:pomodoro:v1';
+
+  if (!pomodoroWindow.__n0ctPomodoroInstalled) {
+    pomodoroWindow.__n0ctPomodoroInstalled = true;
+
+    let audioContext: AudioContext | undefined;
+    let lastCountdownSecond = -1;
+    let timer: PomodoroState | null = null;
+
+    const getElement = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
+
+    const loadTimer = (): PomodoroState | null => {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (!saved) return null;
+        const parsed = JSON.parse(saved) as PomodoroState;
+        if (
+          !parsed ||
+          !['running', 'paused', 'complete'].includes(parsed.status) ||
+          !Number.isFinite(parsed.durationMs) ||
+          parsed.durationMs <= 0
+        ) return null;
+        if (parsed.status === 'running' && !Number.isFinite(parsed.deadline)) return null;
+        if (parsed.status === 'paused' && !Number.isFinite(parsed.remainingMs)) return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    };
+
+    const persistTimer = () => {
+      try {
+        if (timer) localStorage.setItem(storageKey, JSON.stringify(timer));
+        else localStorage.removeItem(storageKey);
+      } catch {
+        // The timer still works for this page when storage is unavailable.
+      }
+    };
+
+    const remainingMilliseconds = () => {
+      if (!timer) return 0;
+      if (timer.status === 'running') return Math.max(0, (timer.deadline ?? Date.now()) - Date.now());
+      return Math.max(0, timer.remainingMs ?? 0);
+    };
+
+    const getAudioContext = () => {
+      if (!('AudioContext' in window)) return undefined;
+      try {
+        audioContext ??= new AudioContext();
+        if (audioContext.state === 'suspended') void audioContext.resume().catch(() => undefined);
+        return audioContext;
+      } catch {
+        return undefined;
+      }
+    };
+
+    const playTone = (frequency: number, duration: number, volume: number, type: OscillatorType = 'sine') => {
+      const context = getAudioContext();
+      if (!context) return;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const start = context.currentTime;
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), start + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.03);
+    };
+
+    const playCountdownBeep = () => playTone(880, 0.12, 0.075, 'sine');
+
+    const playCompletionBeep = () => {
+      playTone(165, 0.78, 0.22, 'sawtooth');
+      window.setTimeout(() => playTone(110, 0.62, 0.18, 'triangle'), 110);
+    };
+
+    const showFinishedDialog = () => {
+      const dialog = getElement<HTMLDialogElement>('[data-pomodoro-finished]');
+      if (dialog && !dialog.open) dialog.showModal();
+    };
+
+    const render = () => {
+      const bar = getElement<HTMLElement>('[data-pomodoro-bar]');
+      if (!bar || !timer) {
+        if (bar) bar.hidden = true;
+        return;
+      }
+      if (timer.status === 'complete') {
+        bar.hidden = true;
+        showFinishedDialog();
+        return;
+      }
+
+      const remaining = remainingMilliseconds();
+      const secondsLeft = Math.ceil(remaining / 1000);
+      const percent = getPomodoroProgress(timer.durationMs, remaining);
+      const progress = getElement<HTMLElement>('[data-pomodoro-progress]');
+      const track = getElement<HTMLElement>('[data-pomodoro-progress-track]');
+      const time = getElement<HTMLElement>('[data-pomodoro-time]');
+      const status = getElement<HTMLElement>('[data-pomodoro-status]');
+      const toggle = getElement<HTMLButtonElement>('[data-pomodoro-action="toggle"]');
+
+      bar.hidden = false;
+      if (progress) progress.style.transform = 'scaleX(' + (percent / 100) + ')';
+      if (track) track.setAttribute('aria-valuenow', String(Math.round(percent)));
+      if (time) time.textContent = formatPomodoroTime(secondsLeft);
+      if (status) status.textContent = timer.status === 'paused' ? 'PAUSED' : 'FOCUS SESSION';
+      if (toggle) toggle.textContent = timer.status === 'paused' ? 'Resume' : 'Pause';
+    };
+
+    const setDurationInputs = (totalSeconds: number) => {
+      const hours = getElement<HTMLInputElement>('[data-pomodoro-hours]');
+      const minutes = getElement<HTMLInputElement>('[data-pomodoro-minutes]');
+      const seconds = getElement<HTMLInputElement>('[data-pomodoro-seconds]');
+      if (!hours || !minutes || !seconds) return;
+      const safe = Math.max(0, Math.floor(totalSeconds));
+      hours.value = String(Math.floor(safe / 3600));
+      minutes.value = String(Math.floor((safe % 3600) / 60));
+      seconds.value = String(safe % 60);
+      updatePreview();
+    };
+
+    const updatePreview = () => {
+      const hours = getElement<HTMLInputElement>('[data-pomodoro-hours]');
+      const minutes = getElement<HTMLInputElement>('[data-pomodoro-minutes]');
+      const seconds = getElement<HTMLInputElement>('[data-pomodoro-seconds]');
+      const preview = getElement<HTMLElement>('[data-pomodoro-preview]');
+      if (!hours || !minutes || !seconds || !preview) return;
+      const total = getPomodoroDurationSeconds(Number(hours.value), Number(minutes.value), Number(seconds.value));
+      preview.textContent = total > 0 ? formatPomodoroTime(total) : 'Choose a duration';
+    };
+
+    const openSettings = () => {
+      const dialog = getElement<HTMLDialogElement>('[data-pomodoro-settings]');
+      if (!dialog || dialog.open) return;
+      const current = timer ? Math.ceil(remainingMilliseconds() / 1000) : 25 * 60;
+      setDurationInputs(current > 0 ? current : 25 * 60);
+      dialog.showModal();
+      getElement<HTMLInputElement>('[data-pomodoro-hours]')?.focus();
+    };
+
+    const clearTimer = () => {
+      timer = null;
+      lastCountdownSecond = -1;
+      persistTimer();
+      render();
+    };
+
+    const completeTimer = (playSound = true) => {
+      if (!timer || timer.status === 'complete') return;
+      timer = { status: 'complete', durationMs: timer.durationMs, remainingMs: 0 };
+      persistTimer();
+      render();
+      if (playSound) playCompletionBeep();
+    };
+
+    const tick = () => {
+      if (!timer || timer.status !== 'running') {
+        render();
+        return;
+      }
+      const remaining = remainingMilliseconds();
+      if (remaining <= 0) {
+        completeTimer();
+        return;
+      }
+      const secondsLeft = Math.ceil(remaining / 1000);
+      if (secondsLeft <= 5 && secondsLeft > 0 && secondsLeft !== lastCountdownSecond) {
+        lastCountdownSecond = secondsLeft;
+        playCountdownBeep();
+      }
+      render();
+    };
+
+    const startTimer = (durationSeconds: number) => {
+      const durationMs = durationSeconds * 1000;
+      if (!Number.isFinite(durationMs) || durationMs <= 0) return;
+      timer = { status: 'running', durationMs, deadline: Date.now() + durationMs };
+      lastCountdownSecond = -1;
+      getAudioContext();
+      persistTimer();
+      getElement<HTMLDialogElement>('[data-pomodoro-settings]')?.close();
+      tick();
+    };
+
+    const toggleTimer = () => {
+      if (!timer || timer.status === 'complete') return;
+      if (timer.status === 'running') {
+        timer = { status: 'paused', durationMs: timer.durationMs, remainingMs: remainingMilliseconds() };
+      } else {
+        const remaining = remainingMilliseconds();
+        timer = { status: 'running', durationMs: timer.durationMs, deadline: Date.now() + remaining };
+        lastCountdownSecond = -1;
+        getAudioContext();
+      }
+      persistTimer();
+      render();
+    };
+
+    const finishAction = (action: string) => {
+      if (action === 'toggle') toggleTimer();
+      if (action === 'reset' || action === 'dismiss') {
+        clearTimer();
+        getElement<HTMLDialogElement>('[data-pomodoro-finished]')?.close();
+      }
+      if (action === 'adjust') openSettings();
+      if (action === 'restart') {
+        clearTimer();
+        getElement<HTMLDialogElement>('[data-pomodoro-finished]')?.close();
+        window.requestAnimationFrame(openSettings);
+      }
+    };
+
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+
+      if (target.closest('[data-pomodoro-open]')) {
+        openSettings();
+        return;
+      }
+      if (target.closest('[data-pomodoro-close]')) {
+        getElement<HTMLDialogElement>('[data-pomodoro-settings]')?.close();
+        return;
+      }
+      const preset = target.closest<HTMLButtonElement>('[data-pomodoro-preset]');
+      if (preset) {
+        setDurationInputs(Number(preset.dataset.pomodoroPreset));
+        return;
+      }
+      const action = target.closest<HTMLElement>('[data-pomodoro-action]');
+      if (action?.dataset.pomodoroAction) finishAction(action.dataset.pomodoroAction);
+    });
+
+    document.addEventListener('input', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.matches('[data-pomodoro-hours], [data-pomodoro-minutes], [data-pomodoro-seconds]')) {
+        updatePreview();
+      }
+    });
+
+    document.addEventListener('submit', (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement) || !form.matches('[data-pomodoro-form]')) return;
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const hours = getElement<HTMLInputElement>('[data-pomodoro-hours]');
+      const minutes = getElement<HTMLInputElement>('[data-pomodoro-minutes]');
+      const seconds = getElement<HTMLInputElement>('[data-pomodoro-seconds]');
+      if (!hours || !minutes || !seconds) return;
+      const duration = getPomodoroDurationSeconds(Number(hours.value), Number(minutes.value), Number(seconds.value));
+      if (duration <= 0) {
+        seconds.setCustomValidity('Set a timer duration greater than zero.');
+        seconds.reportValidity();
+        seconds.setCustomValidity('');
+        return;
+      }
+      startTimer(duration);
+    });
+
+    document.addEventListener('astro:page-load', () => {
+      render();
+      if (timer?.status === 'complete') showFinishedDialog();
+    });
+
+    timer = loadTimer();
+    if (timer?.status === 'running' && remainingMilliseconds() <= 0) completeTimer(false);
+    else render();
+    if (timer?.status === 'complete') showFinishedDialog();
+    window.setInterval(tick, 200);
+  }
+</script>
+
+<style is:global>
+  .n0ct-pomodoro-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.15rem;
+    padding: .42rem .72rem;
+    gap: .42rem;
+    border: 1px solid var(--n0ct-border-strong, var(--n0ct-border));
+    border-radius: .62rem;
+    color: var(--n0ct-text-primary);
+    background: var(--n0ct-surface-elevated);
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 680;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .n0ct-pomodoro-trigger svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .n0ct-pomodoro-trigger:hover {
+    border-color: var(--n0ct-accent-500);
+    color: var(--n0ct-text-accent);
+    box-shadow: var(--n0ct-shadow-control);
+  }
+
+  .n0ct-pomodoro-trigger:focus-visible,
+  .n0ct-pomodoro-dialog button:focus-visible,
+  .n0ct-pomodoro-bar button:focus-visible,
+  .n0ct-pomodoro-finished button:focus-visible {
+    outline: 2px solid var(--n0ct-accent-500);
+    outline-offset: 3px;
+  }
+
+  .n0ct-pomodoro-dialog,
+  .n0ct-pomodoro-finished {
+    box-sizing: border-box;
+    width: min(92vw, 31rem);
+    max-width: calc(100vw - 2rem);
+    max-height: min(88dvh, 44rem);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--n0ct-border-strong, var(--n0ct-border));
+    border-radius: 1.1rem;
+    color: var(--n0ct-text-primary);
+    background: var(--n0ct-surface-elevated);
+    box-shadow: var(--n0ct-shadow-popover);
+  }
+
+  .n0ct-pomodoro-dialog::backdrop {
+    background: rgb(4 6 16 / .58);
+    backdrop-filter: blur(4px);
+  }
+
+  .n0ct-pomodoro-settings,
+  .n0ct-pomodoro-finished-content {
+    padding: 1.35rem;
+  }
+
+  .n0ct-pomodoro-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .n0ct-pomodoro-eyebrow {
+    margin: 0 0 .4rem;
+    color: var(--n0ct-text-accent);
+    font-family: var(--sl-font-mono);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .11em;
+  }
+
+  .n0ct-pomodoro-dialog h2,
+  .n0ct-pomodoro-finished h2 {
+    margin: 0;
+    color: var(--n0ct-text-primary);
+    font-size: 1.45rem;
+    font-weight: 760;
+    letter-spacing: -.035em;
+  }
+
+  .n0ct-pomodoro-description {
+    margin: .45rem 0 0;
+    color: var(--n0ct-text-muted);
+    font-size: .9rem;
+    line-height: 1.55;
+  }
+
+  .n0ct-pomodoro-icon-button {
+    display: grid;
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 1px solid var(--n0ct-border);
+    border-radius: .6rem;
+    color: var(--n0ct-text-secondary);
+    background: var(--n0ct-surface);
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  .n0ct-pomodoro-duration-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .7rem;
+  }
+
+  .n0ct-pomodoro-duration-grid label {
+    display: grid;
+    min-width: 0;
+    gap: .4rem;
+    color: var(--n0ct-text-muted);
+    font-size: .77rem;
+    font-weight: 650;
+  }
+
+  .n0ct-pomodoro-duration-grid input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    padding: .55rem .65rem;
+    border: 1px solid var(--n0ct-border);
+    border-radius: .65rem;
+    color: var(--n0ct-text-primary);
+    background: var(--n0ct-base);
+    font-family: var(--sl-font-mono);
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .n0ct-pomodoro-duration-grid input:focus-visible {
+    border-color: var(--n0ct-accent-500);
+    outline: 2px solid var(--n0ct-border-focus);
+    outline-offset: 1px;
+  }
+
+  .n0ct-pomodoro-presets {
+    display: flex;
+    flex-wrap: wrap;
+    margin-block: .9rem 1.1rem;
+    gap: .45rem;
+  }
+
+  .n0ct-pomodoro-presets button,
+  .n0ct-pomodoro-bar-actions button,
+  .n0ct-pomodoro-dialog-actions button {
+    min-height: 2.25rem;
+    padding: .42rem .72rem;
+    border: 1px solid var(--n0ct-border);
+    border-radius: .6rem;
+    color: var(--n0ct-text-secondary);
+    background: var(--n0ct-surface);
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  }
+
+  .n0ct-pomodoro-presets button:hover,
+  .n0ct-pomodoro-bar-actions button:hover,
+  .n0ct-pomodoro-dialog-actions .n0ct-pomodoro-secondary:hover {
+    border-color: var(--n0ct-accent-500);
+    color: var(--n0ct-text-accent);
+  }
+
+  .n0ct-pomodoro-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .8rem .9rem;
+    border: 1px solid var(--n0ct-border);
+    border-radius: .7rem;
+    background: var(--n0ct-base);
+  }
+
+  .n0ct-pomodoro-preview span {
+    color: var(--n0ct-text-muted);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+  }
+
+  .n0ct-pomodoro-preview strong {
+    color: var(--n0ct-text-primary);
+    font-family: var(--sl-font-mono);
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .n0ct-pomodoro-dialog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 1.1rem;
+    gap: .55rem;
+  }
+
+  .n0ct-pomodoro-dialog-actions .n0ct-pomodoro-primary {
+    border-color: transparent;
+    color: #080A15;
+    background: linear-gradient(110deg, #F25CFF, #8C42FF 55%, #00E5FF);
+    font-weight: 760;
+  }
+
+  .n0ct-pomodoro-dialog-actions .n0ct-pomodoro-primary:hover { filter: brightness(1.1); }
+
+  .n0ct-pomodoro-bar {
+    position: fixed;
+    z-index: 1000;
+    inset-inline: 10dvw;
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    padding: .9rem 1.05rem .8rem;
+    border: 1px solid var(--n0ct-border-strong, var(--n0ct-border));
+    border-radius: .9rem;
+    color: var(--n0ct-text-primary);
+    background: var(--n0ct-surface-elevated);
+    box-shadow: var(--n0ct-shadow-popover);
+    backdrop-filter: blur(18px) saturate(1.12);
+  }
+
+  .n0ct-pomodoro-bar[hidden] { display: none; }
+
+  .n0ct-pomodoro-progress-track {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    height: 4px;
+    overflow: hidden;
+    border-radius: .9rem .9rem 0 0;
+    background: var(--n0ct-border);
+  }
+
+  .n0ct-pomodoro-progress-track > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #F25CFF, #8C42FF 52%, #00E5FF);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 180ms linear;
+  }
+
+  .n0ct-pomodoro-bar-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .n0ct-pomodoro-readout {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: .16rem;
+  }
+
+  .n0ct-pomodoro-bar-label {
+    color: var(--n0ct-text-muted);
+    font-family: var(--sl-font-mono);
+    font-size: .64rem;
+    font-weight: 700;
+    letter-spacing: .11em;
+  }
+
+  .n0ct-pomodoro-time {
+    color: var(--n0ct-text-primary);
+    font-family: var(--sl-font-mono);
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+  }
+
+  .n0ct-pomodoro-bar-actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: .4rem;
+  }
+
+  .n0ct-pomodoro-finished {
+    width: min(92vw, 33rem);
+    text-align: center;
+  }
+
+  .n0ct-pomodoro-finished::backdrop {
+    background: rgb(3 4 12 / .84);
+    backdrop-filter: blur(9px) saturate(.65);
+  }
+
+  .n0ct-pomodoro-finished-content {
+    display: grid;
+    justify-items: center;
+    padding: 2.2rem 1.6rem 1.55rem;
+  }
+
+  .n0ct-pomodoro-finished-mark {
+    display: grid;
+    width: 3.3rem;
+    height: 3.3rem;
+    margin-bottom: 1.15rem;
+    place-items: center;
+    border: 1px solid var(--n0ct-border-focus);
+    border-radius: 50%;
+    color: var(--n0ct-text-on-accent);
+    background: linear-gradient(135deg, #F25CFF, #8C42FF 52%, #00E5FF);
+    font-size: 1.45rem;
+    font-weight: 800;
+  }
+
+  .n0ct-pomodoro-finished-content > p:not(.n0ct-pomodoro-eyebrow) {
+    max-width: 25rem;
+    margin: .6rem 0 0;
+    color: var(--n0ct-text-muted);
+    font-size: .92rem;
+    line-height: 1.6;
+  }
+
+  .n0ct-pomodoro-finished .n0ct-pomodoro-dialog-actions {
+    width: 100%;
+    justify-content: center;
+    margin-top: 1.35rem;
+  }
+
+  @media (max-width: 50rem) {
+    .n0ct-pomodoro-trigger { min-width: 2.2rem; padding-inline: .55rem; }
+    .n0ct-pomodoro-trigger span { display: none; }
+    .n0ct-pomodoro-bar { inset-inline: 1rem; padding-inline: .85rem; }
+  }
+
+  @media (max-width: 26rem) {
+    .n0ct-pomodoro-bar-content { align-items: flex-start; flex-direction: column; gap: .65rem; }
+    .n0ct-pomodoro-bar-actions { width: 100%; }
+    .n0ct-pomodoro-bar-actions button { flex: 1 1 auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .n0ct-pomodoro-trigger,
+    .n0ct-pomodoro-presets button,
+    .n0ct-pomodoro-bar-actions button,
+    .n0ct-pomodoro-dialog-actions button,
+    .n0ct-pomodoro-progress-track > span { transition: none; }
+  }
+</style>
