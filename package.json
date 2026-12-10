@@ -62,7 +62,7 @@
     "docs:install": "npm --prefix docs install --no-audit --no-fund",
     "docs:dev": "npm run build && npm run docs:install && npm --prefix docs run dev",
     "docs:build": "npm run build && npm run docs:install && npm run docs:build:site",
-    "check": "node --check bin/n0ct.mjs && node --check bin/add-feature.mjs && node --check bin/pwa-assets.mjs && node --check scripts/check-templates.mjs && npm run typecheck && npm test && npm run build",
+    "check": "node --check bin/n0ct.mjs && node --check bin/add-feature.mjs && node --check bin/pwa-assets.mjs && node --check assets/n0ctane-notifications-sw.js && node --check scripts/check-templates.mjs && npm run typecheck && npm test && npm run build",
     "check:all": "npm run check && npm run docs:install && npm run docs:build:site && npm run templates:check && npm run audit:full",
     "prepack": "npm run build",
     "audit": "node ./scripts/audit-deps.mjs",

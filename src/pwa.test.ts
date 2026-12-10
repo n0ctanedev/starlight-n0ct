@@ -1,3 +1,7 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { createN0ctPwaIntegration } from './pwa.js';
 
@@ -28,6 +32,28 @@ describe('N0ctane PWA integration', () => {
     setup?.({ command: 'dev', injectScript } as never);
 
     expect(injectScript).not.toHaveBeenCalled();
+  });
+
+
+  it('writes the configured notification manifest into the production output', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'n0ct-pwa-notifications-'));
+    try {
+      const manifest = {
+        version: 1 as const,
+        pollIntervalHours: 6,
+        blog: { enabled: true, sender: 'News', feedUrl: 'blog/rss.xml' },
+        announcements: { enabled: false, sender: 'Updates', items: [] },
+      };
+      const integration = createN0ctPwaIntegration({ notificationManifest: manifest });
+      const buildDone = integration.hooks['astro:build:done'];
+
+      await buildDone?.({ dir: pathToFileURL(directory + '/') } as never);
+
+      const written = JSON.parse(await readFile(join(directory, 'n0ct-notifications.json'), 'utf8'));
+      expect(written).toEqual(manifest);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 
   it('supports manifest-only installations without a service worker or custom install button', () => {

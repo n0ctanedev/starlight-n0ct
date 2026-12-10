@@ -106,6 +106,7 @@ The command enables `integrations.pwa` and creates these files in `public/`:
 - `manifest.webmanifest` with the site title, relative start URL/scope, standalone display mode, theme colors, and both install icon sizes.
 - `pwa-192.png` and `pwa-512.png`, the default app icons. Replace them with your own artwork when ready.
 - `sw.js`, a base-path-safe service worker that caches static assets, uses network-first navigation, and falls back to the offline page.
+- `n0ctane-notifications-sw.js`, the optional notification handlers imported by the existing service worker.
 - `offline.html`, a self-contained fallback that does not depend on a network request.
 
 The command preserves any same-named files already present. Review the generated manifest and customize the name, description, colors, start URL, scope, and icons before deployment. It adds no runtime package dependency. The Starlight integration automatically adds the manifest/meta tags and registers the worker in production builds; the development server does not register a worker.
@@ -120,11 +121,16 @@ integrations: {
     installButton: true,
     themeColor: '#0B0D17',
     appleTouchIcon: 'pwa-192.png',
+    notifications: {
+      pollIntervalHours: 6,
+      blog: { sender: 'News' },
+      announcements: { sender: 'Updates' },
+    },
   },
 },
 ~~~
 
-Set `serviceWorker: false` to keep the manifest/installability features without offline caching, or `installButton: false` to rely on the browser's own install UI. The custom header button is shown only after a Chromium browser dispatches `beforeinstallprompt`; it is not a forced popup. iOS does not support that event, so users install from the browser's Share menu instead.
+Set `serviceWorker: false` to keep the manifest/installability features without offline caching, or `installButton: false` to rely on the browser's own install UI. The custom header button is shown only after a Chromium browser dispatches `beforeinstallprompt`; it is not a forced popup. The notification control is visible only inside an installed PWA. Notification channels are opt-in and can be configured independently for Blog RSS and hardcoded announcements. See the [PWA guide](/integrations/pwa/) for browser background-polling limitations and visitor preferences.
 
 ## Package manager and install options
 

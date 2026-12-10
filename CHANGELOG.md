@@ -3,11 +3,13 @@
 ## 1.4.0
 
 - Add an embeddable PomodoroSetter component with custom hour, minute, and second durations plus quick presets.
-- Add a site-wide floating progress bar with pause, resume, and reset controls while a session is active.
-- Add final-five-second countdown beeps, a stronger completion tone, and a modal Time’s up overlay that blocks interaction with the page behind it.
+- Replace the Pomodoro setter with a compact, heading-free two-row layout, three uniform time inputs, configurable per-instance presets, and a Start Timer action.
+- Add a centered bottom timer HUD with a symmetric center-anchored progress bar, padded MM:SS / HH:MM:SS readout, and Reset plus Pause/Resume controls.
+- Add warning beeps at 5 minutes, 1 minute, and 30 seconds, a per-second 10-to-1 countdown, and a completion overlay with a tone that stops on close.
 - Preserve timer deadlines across client-side navigation and reloads in the same browser profile.
 - Add a live timer showcase, usage guide, and a stacked 1.2.0 / 1.3.0 / 1.4.0 release announcement set.
 - Update starter templates and the existing-project feature updater to target package version 1.4.0.
+- Add opt-in PWA notifications for Blog RSS and hardcoded announcements, with configurable sender labels, visitor channel preferences, and a developer-defined polling interval.
 
 
 ## 1.3.0

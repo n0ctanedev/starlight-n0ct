@@ -1,6 +1,6 @@
 import { copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -141,11 +141,32 @@ self.addEventListener('fetch', (event) => {
   ];
   const created = [];
   const preserved = [];
+  const updated = [];
 
   for (const [filename, content] of files) {
     const path = join(publicDirectory, filename);
     if (await writeIfMissing(path, content)) created.push(filename);
     else preserved.push(filename);
+  }
+
+
+  const notificationWorkerPath = join(publicDirectory, 'n0ctane-notifications-sw.js');
+  if (!existsSync(notificationWorkerPath)) {
+    await copyFile(join(packageRoot, 'assets', 'n0ctane-notifications-sw.js'), notificationWorkerPath);
+    created.push('n0ctane-notifications-sw.js');
+  } else {
+    preserved.push('n0ctane-notifications-sw.js');
+  }
+
+  const serviceWorkerPath = join(publicDirectory, 'sw.js');
+  const serviceWorkerSource = await readFile(serviceWorkerPath, 'utf8');
+  if (!serviceWorkerSource.includes("importScripts('./n0ctane-notifications-sw.js')")) {
+    await writeFile(
+      serviceWorkerPath,
+      serviceWorkerSource.trimEnd() + "\n\n// N0ctane PWA notifications share this service worker.\nimportScripts('./n0ctane-notifications-sw.js');\n",
+      'utf8',
+    );
+    updated.push('sw.js');
   }
 
   for (const [filename, packageFilename] of [
@@ -161,7 +182,7 @@ self.addEventListener('fetch', (event) => {
     created.push(filename);
   }
 
-  return { created, preserved };
+  return { created, preserved, updated };
 }
 
 function escapeHtml(value) {

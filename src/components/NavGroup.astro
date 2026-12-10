@@ -6,6 +6,7 @@ import SiteTitle from 'virtual:starlight/components/SiteTitle';
 import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
 import NavItem from './NavItem.astro';
 import Pomodoro from './Pomodoro.astro';
+import PwaNotifications from './PwaNotifications.astro';
 import type { N0ctNavbarConfig, N0ctNavControl, N0ctNavPosition, N0ctNavbarLink } from '../types.js';
 
 interface Props {
@@ -17,10 +18,16 @@ interface Props {
   showVersions: boolean;
   showLanguage: boolean;
   showPwaInstall: boolean;
+  pwaNotifications?: false | {
+    enabled: boolean;
+    pollIntervalHours: number;
+    blog: { enabled: boolean; sender: string };
+    announcements: { enabled: boolean; sender: string };
+  };
   versionChoices: Array<{ label: string; href: string; selected: boolean }>;
 }
 
-const { position, nav, links, showSearch, showSocial, showVersions, showLanguage, showPwaInstall, versionChoices } = Astro.props;
+const { position, nav, links, showSearch, showSocial, showVersions, showLanguage, showPwaInstall, pwaNotifications, versionChoices } = Astro.props;
 const defaults: Record<N0ctNavControl, N0ctNavPosition> = {
   brand: 'left',
   search: 'center',
@@ -47,6 +54,8 @@ const isHere = (control: N0ctNavControl) => (nav.placements?.[control] ?? defaul
   {isHere('search') && showSearch && <div class="noct-nav-search print:hidden"><Search /></div>}
 
   {isHere('social') && showSocial && <div class="noct-nav-social print:hidden"><SocialIcons /></div>}
+
+  {position === 'right' && pwaNotifications && <PwaNotifications options={pwaNotifications} />}
 
   {isHere('versions') && showVersions && (
     <label class="noct-version-control print:hidden">

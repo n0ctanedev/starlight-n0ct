@@ -495,6 +495,7 @@ export async function addFeature(options) {
     const appDescription = configStringValue(config, 'description') || 'Documentation powered by N0ctane.';
     const result = await scaffoldPwaAssets(directory, { name: appName, description: appDescription });
     if (result.created.length) console.log('Created PWA files: ' + result.created.join(', '));
+    if (result.updated?.length) console.log('Updated PWA integration points: ' + result.updated.join(', '));
     if (result.preserved.length) console.log('Kept existing PWA files unchanged: ' + result.preserved.join(', '));
   }
 
