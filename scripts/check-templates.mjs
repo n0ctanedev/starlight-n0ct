@@ -124,7 +124,7 @@ try {
   let legacyAstro = await readFile(legacyAstroPath, 'utf8');
   legacyAstro = legacyAstro
     .replace('{ n0ctane, n0ctaneAstro }', '{ n0ctane }')
-    .replace('    ...n0ctaneAstro(n0ctConfig),\\n', '');
+    .replace(/^\s*\.\.\.n0ctaneAstro\(n0ctConfig\),\r?\n/m, '');
   await writeFile(legacyAstroPath, legacyAstro, 'utf8');
 
   const legacyPackagePath = join(legacy, 'package.json');
