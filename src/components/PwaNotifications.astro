@@ -81,7 +81,7 @@ const formatInterval = (minutes: number) => {
     )}
 
     <p class="n0ct-pwa-notifications-status" role="status" aria-live="polite" data-n0ct-notification-status>
-      {inline ? 'Checking browser support and service worker…' : 'Choose which updates you want to receive.'}
+      {inline ? 'Connecting notification preferences…' : 'Choose which updates you want to receive.'}
     </p>
   </div>
 </details>
@@ -112,10 +112,31 @@ const formatInterval = (minutes: number) => {
 
   type StandaloneNavigator = Navigator & { standalone?: boolean };
 
+  type NotificationRuntime = {
+    options?: NotificationOptions;
+    preferences?: NotificationPreferences;
+    registration?: ServiceWorkerRegistrationWithPeriodicSync;
+    registrationPromise?: Promise<ServiceWorkerRegistrationWithPeriodicSync | null>;
+    initializing?: Promise<void>;
+    listenersInstalled?: boolean;
+    fallbackTimer?: number;
+  };
+
   const preferenceKey = 'n0ctane:pwa-notification-preferences:v1';
   const lastCheckKey = 'n0ctane:pwa-notification-last-check:v1';
   const periodicTag = 'n0ctane-content-updates';
-  const notificationWindow = window as Window & { __n0ctPwaNotificationsInstalled?: boolean };
+  const notificationWindow = window as Window & {
+    __n0ctPwaNotificationsRuntime?: NotificationRuntime;
+  };
+  const runtime = notificationWindow.__n0ctPwaNotificationsRuntime
+    ?? (notificationWindow.__n0ctPwaNotificationsRuntime = {});
+
+  const getPanels = () => Array.from(
+    document.querySelectorAll<HTMLDetailsElement>('[data-n0ct-pwa-notifications]'),
+  );
+
+  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches
+    || (navigator as StandaloneNavigator).standalone === true;
 
   function loadPreferences(options: NotificationOptions): NotificationPreferences {
     const defaults: NotificationPreferences = {
@@ -141,253 +162,340 @@ const formatInterval = (minutes: number) => {
     }
   }
 
-  if (!notificationWindow.__n0ctPwaNotificationsInstalled) {
-    notificationWindow.__n0ctPwaNotificationsInstalled = true;
-
-    // Prefer the inline guide-page instance when present. That keeps the
-    // header popover and page panel from installing duplicate event handlers.
-    const panel = document.querySelector<HTMLDetailsElement>(
-      '[data-n0ct-pwa-notifications][data-mode="inline"]',
-    ) ?? document.querySelector<HTMLDetailsElement>('[data-n0ct-pwa-notifications]');
-
-    if (panel) {
-      void (async () => {
-        const inlinePanel = panel.dataset.mode === 'inline';
-        const status = panel.querySelector<HTMLElement>('[data-n0ct-notification-status]');
-        const blogInput = panel.querySelector<HTMLInputElement>('[data-n0ct-notification-channel="blog"]');
-        const announcementsInput = panel.querySelector<HTMLInputElement>('[data-n0ct-notification-channel="announcements"]');
-        const intervalSelect = panel.querySelector<HTMLSelectElement>('[data-n0ct-notification-interval]');
-        const controls = [blogInput, announcementsInput, intervalSelect].filter(
-          (control): control is HTMLInputElement | HTMLSelectElement => control !== null,
-        );
-        const setStatus = (message: string) => {
-          if (status) status.textContent = message;
-        };
-        const setControlsDisabled = (disabled: boolean) => {
-          for (const control of controls) control.disabled = disabled;
-        };
-        const options = JSON.parse(panel.dataset.options || '{}') as NotificationOptions;
-
-        if (!inlinePanel) {
-          const standalone = window.matchMedia('(display-mode: standalone)').matches
-            || (navigator as StandaloneNavigator).standalone === true;
-          if (!standalone) return;
-        }
-
-        if (!('Notification' in window)) {
-          if (inlinePanel) setStatus('This browser does not support web notifications.');
-          return;
-        }
-
-        if (!('serviceWorker' in navigator)) {
-          if (inlinePanel) setStatus('This browser does not support service workers, so notifications cannot be enabled.');
-          return;
-        }
-
-        let registration: ServiceWorkerRegistrationWithPeriodicSync | null = null;
-        try {
-          registration = await new Promise<ServiceWorkerRegistrationWithPeriodicSync | null>((resolve) => {
-            const timeout = window.setTimeout(() => resolve(null), 8000);
-            navigator.serviceWorker.ready.then(
-              (value) => {
-                window.clearTimeout(timeout);
-                resolve(value as ServiceWorkerRegistrationWithPeriodicSync);
-              },
-              () => {
-                window.clearTimeout(timeout);
-                resolve(null);
-              },
-            );
-          });
-        } catch {
-          registration = null;
-        }
-
-        if (!registration) {
-          if (inlinePanel) setStatus('No active service worker was found. Use the production site and reload after the PWA worker has registered.');
-          return;
-        }
-
-        if (!registration.active) {
-          if (inlinePanel) setStatus('The service worker has not activated yet. Reload the page and try again.');
-          return;
-        }
-
-        if (!options.blog?.enabled && !options.announcements?.enabled) {
-          if (inlinePanel) setStatus('The site developer has not enabled any notification channels.');
-          return;
-        }
-
-        let preferences = loadPreferences(options);
-        let fallbackTimer = 0;
-
-        const activeWorker = () => registration?.active ?? registration?.waiting ?? registration?.installing;
-
-        const updateControls = () => {
-          if (blogInput) blogInput.checked = preferences.blog;
-          if (announcementsInput) announcementsInput.checked = preferences.announcements;
-          if (intervalSelect) intervalSelect.value = String(preferences.intervalMinutes);
-        };
-
-        const sendPreferences = () => {
-          const worker = activeWorker();
-          if (!worker) return Promise.resolve();
-          return new Promise<void>((resolve) => {
-            const channel = new MessageChannel();
-            const timeout = window.setTimeout(() => {
-              channel.port1.close();
-              resolve();
-            }, 1500);
-            channel.port1.onmessage = () => {
-              window.clearTimeout(timeout);
-              channel.port1.close();
-              resolve();
-            };
-            worker.postMessage({
-              type: 'N0CT_NOTIFICATION_PREFERENCES',
-              preferences,
-            }, [channel.port2]);
-          });
-        };
-
-        const anyChannelEnabled = () => preferences.blog || preferences.announcements;
-
-        const registerBackgroundSync = async () => {
-          if (!anyChannelEnabled() || Notification.permission !== 'granted') {
-            try { await registration?.periodicSync?.unregister(periodicTag); } catch {}
-            return false;
-          }
-          if (!registration?.periodicSync) return false;
-          try {
-            await registration.periodicSync.register(periodicTag, {
-              minInterval: preferences.intervalMinutes * 60 * 1000,
-            });
-            return true;
-          } catch {
-            return false;
-          }
-        };
-
-        const requestCheck = () => {
-          activeWorker()?.postMessage({ type: 'N0CT_CHECK_NOTIFICATIONS' });
-        };
-
-        const savePreferences = async (checkImmediately = false) => {
-          try {
-            localStorage.setItem(preferenceKey, JSON.stringify(preferences));
-          } catch {
-            setStatus('Your browser could not save notification preferences.');
-            return;
-          }
-
-          await sendPreferences();
-          const backgroundSync = await registerBackgroundSync();
-          if (!anyChannelEnabled()) {
-            try { localStorage.removeItem(lastCheckKey); } catch {}
-            setStatus('Notifications are turned off.');
-          } else if (Notification.permission !== 'granted') {
-            setStatus('Allow notifications in your browser to receive updates.');
-          } else if (backgroundSync) {
-            setStatus('Background checks are enabled. Your browser controls their exact timing.');
-          } else {
-            setStatus('Updates are checked while this page or installed app is open.');
-          }
-
-          if (checkImmediately && anyChannelEnabled() && Notification.permission === 'granted') {
-            try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
-            requestCheck();
-          }
-        };
-
-        const requestPermissionForSelection = async (input: HTMLInputElement) => {
-          if (input.checked && Notification.permission !== 'granted') {
-            if (Notification.permission === 'denied') {
-              input.checked = false;
-              setStatus('Notifications are blocked in browser settings.');
-              return false;
-            }
-
-            let permission: NotificationPermission;
-            try {
-              permission = await Notification.requestPermission();
-            } catch {
-              input.checked = false;
-              setStatus('The browser could not request notification permission.');
-              return false;
-            }
-
-            if (permission !== 'granted') {
-              input.checked = false;
-              setStatus('Notification permission was not granted.');
-              return false;
-            }
-          }
-          return true;
-        };
-
-        const runForegroundFallback = () => {
-          if (!anyChannelEnabled() || Notification.permission !== 'granted' || document.visibilityState !== 'visible') return;
-          const intervalMs = preferences.intervalMinutes * 60 * 1000;
-          let lastCheck = 0;
-          try { lastCheck = Number(localStorage.getItem(lastCheckKey) || 0); } catch {}
-          if (Date.now() - lastCheck < intervalMs) return;
-          try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
-          requestCheck();
-        };
-
-        updateControls();
-        setControlsDisabled(false);
-        await sendPreferences();
-
-        if (Notification.permission === 'granted' && anyChannelEnabled()) {
-          const backgroundSync = await registerBackgroundSync();
-          runForegroundFallback();
-          setStatus(backgroundSync
-            ? 'Background checks are enabled. Your browser controls their exact timing.'
-            : 'Updates are checked while this page or installed app is open.');
-        } else if (Notification.permission === 'denied') {
-          setStatus('Notifications are blocked in browser settings.');
-        } else {
-          setStatus('Choose a channel to request notification permission.');
-        }
-
-        if (blogInput) {
-          blogInput.addEventListener('change', async () => {
-            if (!await requestPermissionForSelection(blogInput)) return;
-            preferences.blog = blogInput.checked;
-            await savePreferences(true);
-          });
-        }
-
-        if (announcementsInput) {
-          announcementsInput.addEventListener('change', async () => {
-            if (!await requestPermissionForSelection(announcementsInput)) return;
-            preferences.announcements = announcementsInput.checked;
-            await savePreferences(true);
-          });
-        }
-
-        if (intervalSelect) {
-          intervalSelect.addEventListener('change', async () => {
-            const selected = Number(intervalSelect.value);
-            if (!options.pollIntervalsMinutes.includes(selected)) return;
-            preferences.intervalMinutes = selected;
-            await savePreferences(false);
-            if (anyChannelEnabled() && Notification.permission === 'granted') {
-              try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
-            }
-          });
-        }
-
-        fallbackTimer = window.setInterval(runForegroundFallback, 60_000);
-        document.addEventListener('visibilitychange', runForegroundFallback);
-        window.addEventListener('pagehide', () => {
-          window.clearInterval(fallbackTimer);
-          document.removeEventListener('visibilitychange', runForegroundFallback);
-        }, { once: true });
-      })();
+  function syncPanelVisibility() {
+    const standalone = isStandalone();
+    for (const panel of getPanels()) {
+      // Inline preferences are available in a normal browser tab. The compact
+      // header control is only shown when the app is running standalone.
+      panel.hidden = panel.dataset.mode !== 'inline' && !standalone;
     }
   }
+
+  function setControlsDisabled(disabled: boolean) {
+    for (const panel of getPanels()) {
+      panel.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
+        '[data-n0ct-notification-channel], [data-n0ct-notification-interval]',
+      ).forEach((control) => {
+        control.disabled = disabled;
+      });
+    }
+  }
+
+  function setStatus(message: string) {
+    for (const panel of getPanels()) {
+      const status = panel.querySelector<HTMLElement>('[data-n0ct-notification-status]');
+      if (status) status.textContent = message;
+    }
+  }
+
+  function updateControls() {
+    if (!runtime.preferences) return;
+    for (const panel of getPanels()) {
+      const blogInput = panel.querySelector<HTMLInputElement>('[data-n0ct-notification-channel="blog"]');
+      const announcementsInput = panel.querySelector<HTMLInputElement>('[data-n0ct-notification-channel="announcements"]');
+      const intervalSelect = panel.querySelector<HTMLSelectElement>('[data-n0ct-notification-interval]');
+      if (blogInput) blogInput.checked = runtime.preferences.blog;
+      if (announcementsInput) announcementsInput.checked = runtime.preferences.announcements;
+      if (intervalSelect) intervalSelect.value = String(runtime.preferences.intervalMinutes);
+    }
+  }
+
+  function activeWorker() {
+    return runtime.registration?.active
+      ?? runtime.registration?.waiting
+      ?? runtime.registration?.installing;
+  }
+
+  async function getRegistration(): Promise<ServiceWorkerRegistrationWithPeriodicSync | null> {
+    if (!('serviceWorker' in navigator)) return null;
+    if (runtime.registration?.active) return runtime.registration;
+
+    if (!runtime.registrationPromise) {
+      runtime.registrationPromise = new Promise<ServiceWorkerRegistrationWithPeriodicSync | null>((resolve) => {
+        const timeout = window.setTimeout(() => resolve(null), 8000);
+        navigator.serviceWorker.ready.then(
+          (registration) => {
+            window.clearTimeout(timeout);
+            resolve(registration as ServiceWorkerRegistrationWithPeriodicSync);
+          },
+          () => {
+            window.clearTimeout(timeout);
+            resolve(null);
+          },
+        );
+      });
+    }
+
+    const registration = await runtime.registrationPromise;
+    if (registration?.active) runtime.registration = registration;
+    return registration;
+  }
+
+  function sendPreferences() {
+    const worker = activeWorker();
+    if (!worker || !runtime.preferences) return Promise.resolve();
+
+    return new Promise<void>((resolve) => {
+      const channel = new MessageChannel();
+      const timeout = window.setTimeout(() => {
+        channel.port1.close();
+        resolve();
+      }, 1500);
+      channel.port1.onmessage = () => {
+        window.clearTimeout(timeout);
+        channel.port1.close();
+        resolve();
+      };
+      worker.postMessage({
+        type: 'N0CT_NOTIFICATION_PREFERENCES',
+        preferences: runtime.preferences,
+      }, [channel.port2]);
+    });
+  }
+
+  function anyChannelEnabled() {
+    return Boolean(runtime.preferences?.blog || runtime.preferences?.announcements);
+  }
+
+  async function registerBackgroundSync() {
+    if (!runtime.preferences || !runtime.registration) return false;
+    if (!anyChannelEnabled() || Notification.permission !== 'granted') {
+      try { await runtime.registration.periodicSync?.unregister(periodicTag); } catch {}
+      return false;
+    }
+    if (!runtime.registration.periodicSync) return false;
+
+    try {
+      await runtime.registration.periodicSync.register(periodicTag, {
+        minInterval: runtime.preferences.intervalMinutes * 60 * 1000,
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function requestCheck() {
+    activeWorker()?.postMessage({ type: 'N0CT_CHECK_NOTIFICATIONS' });
+  }
+
+  async function savePreferences(checkImmediately = false) {
+    if (!runtime.preferences) return;
+    try {
+      localStorage.setItem(preferenceKey, JSON.stringify(runtime.preferences));
+    } catch {
+      setStatus('Your browser could not save notification preferences.');
+      return;
+    }
+
+    updateControls();
+    await sendPreferences();
+    const backgroundSync = await registerBackgroundSync();
+
+    if (!anyChannelEnabled()) {
+      try { localStorage.removeItem(lastCheckKey); } catch {}
+      setStatus('Notifications are turned off.');
+    } else if (Notification.permission !== 'granted') {
+      setStatus('Allow notifications in your browser to receive updates.');
+    } else if (backgroundSync) {
+      setStatus('Background checks are enabled. Your browser controls their exact timing.');
+    } else {
+      setStatus('Updates are checked while this page or installed app is open.');
+    }
+
+    if (checkImmediately && anyChannelEnabled() && Notification.permission === 'granted') {
+      try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
+      requestCheck();
+    }
+  }
+
+  async function requestPermissionForSelection(input: HTMLInputElement) {
+    if (!input.checked || Notification.permission === 'granted') return true;
+    if (Notification.permission === 'denied') {
+      setStatus('Notifications are blocked in browser settings.');
+      return false;
+    }
+
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') return true;
+      setStatus('Notification permission was not granted.');
+    } catch {
+      setStatus('The browser could not request notification permission.');
+    }
+    return false;
+  }
+
+  function runForegroundFallback() {
+    if (
+      !runtime.preferences
+      || !anyChannelEnabled()
+      || Notification.permission !== 'granted'
+      || document.visibilityState !== 'visible'
+    ) return;
+
+    const intervalMs = runtime.preferences.intervalMinutes * 60 * 1000;
+    let lastCheck = 0;
+    try { lastCheck = Number(localStorage.getItem(lastCheckKey) || 0); } catch {}
+    if (Date.now() - lastCheck < intervalMs) return;
+
+    try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
+    requestCheck();
+  }
+
+  async function initializeNotifications() {
+    const panels = getPanels();
+    if (panels.length === 0) return;
+
+    syncPanelVisibility();
+    const relevantPanels = panels.filter((panel) =>
+      panel.dataset.mode === 'inline' || isStandalone()
+    );
+    if (relevantPanels.length === 0) return;
+
+    const options = JSON.parse(relevantPanels[0].dataset.options || '{}') as NotificationOptions;
+    runtime.options = options;
+    runtime.preferences ??= loadPreferences(options);
+    runtime.preferences.blog = options.blog.enabled && runtime.preferences.blog;
+    runtime.preferences.announcements = options.announcements.enabled && runtime.preferences.announcements;
+    if (
+      options.pollIntervalsMinutes.length > 0
+      && !options.pollIntervalsMinutes.includes(runtime.preferences.intervalMinutes)
+    ) {
+      runtime.preferences.intervalMinutes = options.pollIntervalMinutes;
+    }
+    updateControls();
+
+    if (!('Notification' in window)) {
+      setControlsDisabled(true);
+      setStatus('This browser does not support web notifications.');
+      return;
+    }
+
+    if (!('serviceWorker' in navigator)) {
+      setControlsDisabled(true);
+      setStatus('This browser does not support service workers, so notifications cannot be enabled.');
+      return;
+    }
+
+    if (!options.blog?.enabled && !options.announcements?.enabled) {
+      setControlsDisabled(true);
+      setStatus('The site developer has not enabled any notification channels.');
+      return;
+    }
+
+    setControlsDisabled(true);
+    setStatus('Connecting to the notification service worker…');
+    const registration = await getRegistration();
+
+    // A client-side navigation may have replaced the page while the worker
+    // promise was pending. Re-query the DOM rather than retaining old panels.
+    syncPanelVisibility();
+    if (getPanels().filter((panel) => panel.dataset.mode === 'inline' || isStandalone()).length === 0) return;
+
+    if (!registration) {
+      setControlsDisabled(true);
+      setStatus('No active service worker was found. Use the deployed site and reload after its PWA worker has registered.');
+      return;
+    }
+
+    if (!registration.active) {
+      setControlsDisabled(true);
+      setStatus('The service worker has not activated yet. Reload the page and try again.');
+      return;
+    }
+
+    runtime.registration = registration;
+    updateControls();
+    setControlsDisabled(false);
+    await sendPreferences();
+
+    if (Notification.permission === 'granted' && anyChannelEnabled()) {
+      const backgroundSync = await registerBackgroundSync();
+      runForegroundFallback();
+      setStatus(backgroundSync
+        ? 'Background checks are enabled. Your browser controls their exact timing.'
+        : 'Updates are checked while this page or installed app is open.');
+    } else if (Notification.permission === 'denied') {
+      setStatus('Notifications are blocked in browser settings.');
+    } else {
+      setStatus('Choose a channel to request notification permission.');
+    }
+
+    if (!runtime.fallbackTimer) {
+      runtime.fallbackTimer = window.setInterval(runForegroundFallback, 60_000);
+    }
+  }
+
+  function startInitialization() {
+    if (runtime.initializing) return runtime.initializing;
+    runtime.initializing = initializeNotifications().finally(() => {
+      runtime.initializing = undefined;
+    });
+    return runtime.initializing;
+  }
+
+  if (!runtime.listenersInstalled) {
+    runtime.listenersInstalled = true;
+
+    // Delegate changes so newly rendered panels after client-side navigation
+    // work without attaching duplicate handlers.
+    document.addEventListener('change', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
+      if (!target.closest('[data-n0ct-pwa-notifications]') || !runtime.preferences || !runtime.options) return;
+
+      void (async () => {
+        const channel = target.dataset.n0ctNotificationChannel;
+        if (channel === 'blog' || channel === 'announcements') {
+          if (!await requestPermissionForSelection(target as HTMLInputElement)) {
+            updateControls();
+            return;
+          }
+          runtime.preferences![channel] = (target as HTMLInputElement).checked;
+          await savePreferences(true);
+          return;
+        }
+
+        if (target.matches('[data-n0ct-notification-interval]')) {
+          const selected = Number(target.value);
+          if (!runtime.options!.pollIntervalsMinutes.includes(selected)) {
+            updateControls();
+            return;
+          }
+          runtime.preferences!.intervalMinutes = selected;
+          await savePreferences(false);
+          if (anyChannelEnabled() && Notification.permission === 'granted') {
+            try { localStorage.setItem(lastCheckKey, String(Date.now())); } catch {}
+          }
+        }
+      })();
+    });
+
+    document.addEventListener('astro:page-load', () => {
+      void startInitialization();
+    });
+
+    window.addEventListener('pageshow', () => {
+      void startInitialization();
+    });
+
+    document.addEventListener('visibilitychange', runForegroundFallback);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        runtime.registration = undefined;
+        runtime.registrationPromise = undefined;
+        void startInitialization();
+      });
+    }
+
+    const displayMode = window.matchMedia('(display-mode: standalone)');
+    displayMode.addEventListener?.('change', syncPanelVisibility);
+  }
+
+  syncPanelVisibility();
+  void startInitialization();
 </script>
 
 <style>
