@@ -269,6 +269,12 @@ function addFeatureDependencies(pkg, feature) {
     pkg.resolutions ||= {};
     pkg.resolutions.katex = packageData.overrides.katex;
   }
+  if (feature === 'quiz' && packageData.overrides?.['css-what']) {
+    pkg.overrides ||= {};
+    pkg.overrides['css-what'] = packageData.overrides['css-what'];
+    pkg.resolutions ||= {};
+    pkg.resolutions['css-what'] = packageData.overrides['css-what'];
+  }
   const themePackage = '@n0ctanedev/starlight-n0ct';
   const currentTheme = pkg.dependencies[themePackage];
   if (typeof currentTheme === 'string' && /^(?:\^|~)?1\.1\.\d+$/.test(currentTheme)) {
