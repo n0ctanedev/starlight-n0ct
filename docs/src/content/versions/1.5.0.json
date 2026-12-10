@@ -1,0 +1,75 @@
+{
+  "sidebar": [
+    {
+      "label": "0",
+      "items": [
+        "getting-started",
+        "contributing",
+        "changelog"
+      ]
+    },
+    {
+      "label": "1",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "guides"
+          }
+        }
+      ]
+    },
+    {
+      "label": "2",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "integrations"
+          }
+        }
+      ]
+    },
+    {
+      "label": "3",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "components"
+          }
+        }
+      ]
+    },
+    {
+      "label": "4",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "showcase"
+          }
+        }
+      ]
+    },
+    {
+      "label": "5",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "reference"
+          }
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    "blog/introducing-n0ctane-0-2-0",
+    "blog/offline-visit-behavior",
+    "blog/pwa-announcement-channel",
+    "blog/pwa-notification-test",
+    "blog/pwa-polling-intervals",
+    "blog/pwa-web-push-channel-test",
+    "blog/pwa-web-push-clickthrough-test",
+    "blog/pwa-web-push-live-test",
+    "blog/role-based-colors-for-both-modes",
+    "blog/showcase-your-starlight-docs",
+    "blog/starlight-n0ct-1-0-0"
+  ]
+}

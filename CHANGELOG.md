@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+- Fix `n0ct pwa push setup` so it inspects deployed Worker secrets and generates a fresh matching VAPID key pair when the private key is missing.
+- Add additional demo Blog posts and announcements to test multiple Web Push messages, sender labels, and notification click-through.
+- Snapshot the v1.5.0 documentation before beginning v1.5.1 development.
+
 ## 1.5.0
 
 - Replace best-effort client polling and Periodic Background Sync with server-originated Web Push notifications.

@@ -20,10 +20,11 @@ const config = {
   },
   versioning: {
     versions: [
+      { slug: '1.5.0', label: 'v1.5.0', redirect: 'same-page' },
       { slug: '1.4.0', label: 'v1.4.0', redirect: 'same-page' },
       { slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' },
     ],
-    current: { label: 'v1.5.0', redirect: 'same-page' },
+    current: { label: 'v1.5.1', redirect: 'same-page' },
     exclude: ['blog/**'],
   },
   integrations: {
@@ -72,6 +73,24 @@ const config = {
           startDate: '2026-12-11',
           endDate: '2026-12-18',
           link: { text: 'Read the test post', href: '/blog/pwa-web-push-live-test/' },
+          dismissible: true,
+        },
+        {
+          id: 'pwa-push-test-channels-2026-12-11',
+          variant: 'tip',
+          content: 'PWA TEST: Updates channel check. This separate announcement verifies that multiple announcement IDs are detected and delivered independently.',
+          startDate: '2026-12-11',
+          endDate: '2026-12-18',
+          link: { text: 'Read the channel test', href: '/blog/pwa-web-push-channel-test/' },
+          dismissible: true,
+        },
+        {
+          id: 'pwa-push-test-clickthrough-2026-12-11',
+          variant: 'note',
+          content: 'PWA TEST: Notification click-through check. Open this update from your installed app and confirm it navigates to the linked Blog article.',
+          startDate: '2026-12-11',
+          endDate: '2026-12-18',
+          link: { text: 'Test notification links', href: '/blog/pwa-web-push-clickthrough-test/' },
           dismissible: true,
         },
       ],

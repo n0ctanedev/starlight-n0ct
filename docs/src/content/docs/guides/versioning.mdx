@@ -5,17 +5,19 @@ description: Archive documentation releases and browse historical content.
 
 N0ctane forwards the native starlight-versions configuration. The plugin creates a snapshot when a configured version is missing, then provides a version selector, version-aware navigation, and notices on archived pages.
 
-The demo now presents current documentation as **v1.0.0** and keeps **v0.2.0** as its archived reference.
+The demo presents **v1.5.1** as the current documentation and keeps **v1.5.0**, **v1.4.0**, and **v0.2.0** as archived releases.
 
 ## Configure versions
 
 ~~~js
 versioning: {
   versions: [
+    { slug: '1.5.0', label: 'v1.5.0', redirect: 'same-page' },
+    { slug: '1.4.0', label: 'v1.4.0', redirect: 'same-page' },
     { slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' },
   ],
   current: {
-    label: 'v1.0.0',
+    label: 'v1.5.1',
     redirect: 'same-page',
   },
   exclude: ['blog/**'],
