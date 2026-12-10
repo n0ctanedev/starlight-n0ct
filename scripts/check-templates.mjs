@@ -99,6 +99,15 @@ try {
   await addFeature({ feature: 'blog', directory: starter, blogPath: 'newsroom', install: false });
   await addFeature({ feature: 'versioning', directory: starter, versionSlug: '1.0.0', install: false });
   await addFeature({ feature: 'linksValidator', directory: starter, install: false });
+  await addFeature({ feature: 'pwa', directory: starter, install: false });
+  const pwaConfig = await readFile(join(starter, 'n0ct.config.mjs'), 'utf8');
+  const pwaManifest = JSON.parse(await readFile(join(starter, 'public/manifest.webmanifest'), 'utf8'));
+  assert.match(pwaConfig, /pwa: \{\}/);
+  assert.equal(pwaManifest.display, 'standalone');
+  assert.ok(pwaManifest.icons.some((icon) => icon.sizes === '192x192'));
+  assert.ok(pwaManifest.icons.some((icon) => icon.sizes === '512x512'));
+  assert.ok(await readFile(join(starter, 'public/sw.js'), 'utf8'));
+  assert.ok(await readFile(join(starter, 'public/offline.html'), 'utf8'));
 
   const upgradedConfig = await readFile(join(starter, 'n0ct.config.mjs'), 'utf8');
   assert.match(upgradedConfig, /prefix:\s*"newsroom"/);
@@ -114,7 +123,7 @@ try {
   // v1.2.0 integration through the public add-feature path.
   const legacyConfigPath = join(legacy, 'n0ct.config.mjs');
   let legacyConfig = await readFile(legacyConfigPath, 'utf8');
-  for (const feature of ['quiz', 'codeblocks', 'katex', 'mermaid']) {
+  for (const feature of ['quiz', 'codeblocks', 'katex', 'mermaid', 'pwa']) {
     legacyConfig = legacyConfig.replace(new RegExp('\\n\\s*' + feature + ': \\{\\},'), '');
     legacyConfig = legacyConfig.replace(new RegExp('\\n\\s*' + feature + ': false,'), '');
   }
@@ -157,9 +166,13 @@ try {
   await addFeature({ feature: 'codeblocks', directory: legacy, install: false });
   await addFeature({ feature: 'katex', directory: legacy, install: false });
   await addFeature({ feature: 'mermaid', directory: legacy, install: false });
+  const prePwaPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
+  prePwaPackage.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.2.0';
+  await writeFile(legacyPackagePath, JSON.stringify(prePwaPackage, null, 2) + '\n', 'utf8');
+  await addFeature({ feature: 'pwa', directory: legacy, install: false });
 
   const upgradedLegacyConfig = await readFile(legacyConfigPath, 'utf8');
-  for (const feature of ['quiz', 'codeblocks', 'katex', 'mermaid']) {
+  for (const feature of ['quiz', 'codeblocks', 'katex', 'mermaid', 'pwa']) {
     assert.match(upgradedLegacyConfig, new RegExp(feature + ': \\{\\}'));
   }
   const upgradedLegacyAstro = await readFile(legacyAstroPath, 'utf8');
@@ -167,7 +180,7 @@ try {
   assert.match(upgradedLegacyAstro, /\.\.\.n0ctaneAstro\(n0ctConfig\)/);
 
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
-  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.2.0');
+  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.3.0');
   for (const dependency of [
     'starlight-quiz',
     'starlight-codeblocks',
@@ -185,6 +198,8 @@ try {
   assert.equal(upgradedLegacyPackage.resolutions.katex, '^0.19.1');
   assert.equal(upgradedLegacyPackage.overrides['css-what'], '^8.1.0');
   assert.equal(upgradedLegacyPackage.resolutions['css-what'], '^8.1.0');
+  assert.ok(await readFile(join(legacy, 'public/manifest.webmanifest'), 'utf8'));
+  assert.ok(await readFile(join(legacy, 'public/pwa-192.png')));
 
   // Verify the reverse feature order: versioning first, then Blog.
   await addFeature({ feature: 'versioning', directory: reverseOrder, versionSlug: '2.0.0', install: false });
@@ -199,7 +214,7 @@ try {
   await installAndBuild(blog);
   await installAndBuild(legacy);
 
-  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.2.0 Quiz/Codeblocks/KaTeX/Mermaid upgrades, npm installs, and Astro builds.');
+  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.3.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades, npm installs, and PWA scaffolding, plus Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }

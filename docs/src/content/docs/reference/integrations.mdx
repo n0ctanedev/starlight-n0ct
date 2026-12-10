@@ -21,6 +21,7 @@ Each feature is configured under `integrations` in `n0ct.config.mjs`. Starlight 
 | codeblocks | starlight-codeblocks | Advanced Expressive Code features |
 | katex | remark-math + rehype-katex + mhchem | Math and chemistry expression rendering |
 | mermaid | astro-mermaid | Text-authored Mermaid diagrams |
+| pwa | N0ctane Astro integration + public assets | App manifest, install prompt bridge, offline caching |
 
 Set a key to `false` to disable it. An empty object enables upstream defaults. Use an options object for package-specific configuration.
 
@@ -29,6 +30,7 @@ Set a key to `false` to disable it. An empty object enables upstream defaults. U
 - Codeblocks is enabled by default in N0ctane with its existing notation, line-state, word-diff, shell-copy, and code-tab options. Other features follow upstream defaults; use `integrations.codeblocks.only` to allowlist a smaller set or `integrations.codeblocks: false` to disable the plugin.
 - Quiz is opt-in. Set `integrations.quiz: {}` to register Starlight Quiz.
 - KaTeX and Mermaid are opt-in Astro integrations. Enable them with `integrations.katex: {}` and `integrations.mermaid: {}`; both are registered by `n0ctaneAstro(n0ctConfig)`.
+- PWA is opt-in. Enable `integrations.pwa: {}`; N0ctane adds manifest metadata and production-only service-worker registration through the built-in Starlight integration.
 - The `n0ctaneAstro()` helper must appear before `starlight(n0ctane(...))` in the Astro integrations array. N0ctane's generated templates already include it.
 
 ## Defaults supplied by N0ctane
@@ -45,5 +47,6 @@ Set a key to `false` to disable it. An empty object enables upstream defaults. U
 - [Interactive quizzes](/integrations/quiz/)
 - [Advanced code blocks](/integrations/codeblocks/)
 - [Mermaid diagrams](/integrations/mermaid/)
+- [Progressive Web App support](/integrations/pwa/)
 
 For actual option schemas, see each upstream project's documentation from the [integrations guide](/guides/integrations/).

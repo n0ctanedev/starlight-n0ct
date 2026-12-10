@@ -1,0 +1,73 @@
+---
+title: Progressive Web App
+description: Make a Starlight-N0ct documentation site installable and available offline.
+---
+
+Starlight-N0ct can turn a documentation site into an installable Progressive Web App (PWA). Visitors can install it from a supporting browser and launch it in a standalone app window. The generated service worker also stores static assets and previously visited pages so the site has a useful offline fallback.
+
+## Add it to a project
+
+For an existing N0ctane project, run:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add pwa
+~~~
+
+The project installer also offers PWA as an optional integration when creating a new site.
+
+The command enables this config:
+
+~~~js
+integrations: {
+  pwa: {},
+},
+~~~
+
+It creates the following public files, without replacing files with the same names:
+
+| File | Purpose |
+|---|---|
+| `manifest.webmanifest` | App name, description, launch URL, scope, display mode, colors, and icon metadata |
+| `pwa-192.png`, `pwa-512.png` | Chromium install icons at the required sizes |
+| `sw.js` | Base-path-scoped asset and navigation caching |
+| `offline.html` | Self-contained offline fallback page |
+
+Edit the manifest and icons to match your publication. The default manifest uses relative `./` values for `start_url`, `scope`, and icon paths, so a site deployed under an Astro base path (such as GitHub Pages) does not accidentally point to the domain root.
+
+## Configuration
+
+The defaults can be customized in `n0ct.config.mjs`:
+
+~~~js
+integrations: {
+  pwa: {
+    manifest: 'manifest.webmanifest',
+    serviceWorker: 'sw.js',
+    installButton: true,
+    themeColor: '#0B0D17',
+    appleTouchIcon: 'pwa-192.png',
+  },
+},
+~~~
+
+All paths are relative to Astro's configured `base`. Set `serviceWorker: false` to disable offline caching while keeping the manifest and install metadata. Set `installButton: false` to omit N0ctane's custom install control and leave installation discovery to the browser. `themeColor` sets the browser chrome color, and `appleTouchIcon` selects the Apple touch icon.
+
+The service worker is registered only in production builds. The development server is deliberately left worker-free to avoid stale development assets and cached routes. On navigation, the worker tries the network first and uses a cached page or `offline.html` if the request fails. Static assets are cached as they are requested.
+
+## Browser installation behavior
+
+A web app manifest alone does not force Chrome to show a pop-up. The browser checks its own installability and engagement rules, and the browser controls the timing and presentation of its native install UI. For Chromium, the manifest needs an app name, 192px and 512px icons, a start URL, and a supported app display mode. The site must be served over HTTPS; localhost and loopback addresses are accepted for development.
+
+When Chromium dispatches `beforeinstallprompt`, the N0ctane header's **Install app** button becomes visible. Clicking it opens the browser's native confirmation prompt. Until the event is dispatched, the button stays hidden. This is intentional: the page cannot force the browser to consider the app installable or display the native dialog at an arbitrary time.
+
+The `beforeinstallprompt` event is not supported on iOS. On iPhone and iPad, users install from the browser's Share menu (for example, Safari's **Add to Home Screen** action). Other browsers expose their own install affordances and may not show the N0ctane button.
+
+## Deployment checklist
+
+- Deploy the production site over HTTPS.
+- Confirm `manifest.webmanifest` is reachable at the path shown in the page's `rel="manifest"` link.
+- Check the manifest's app name, 192px/512px icons, `start_url`, `scope`, and `display` values.
+- Confirm `sw.js` is reachable and its registration scope matches the Astro base path.
+- Test a production preview, install from a supported browser, then test a previously visited page with the network disabled.
+
+Useful references: [MDN's installability guide](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable), [MDN web app manifest](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest), and [Astro integration API](https://docs.astro.build/en/reference/integrations-reference/).

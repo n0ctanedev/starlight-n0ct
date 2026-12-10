@@ -73,7 +73,7 @@ The Blog path exclusion is added to the validator when it is enabled after Blog.
 
 ## Add the learning and rendering integrations
 
-Version 1.2.0 adds four features to the existing-project command. Run them from the N0ctane project directory:
+Version 1.2.0 added four features to the existing-project command. Run them from the N0ctane project directory:
 
 ~~~sh
 npx @n0ctanedev/starlight-n0ct add quiz
@@ -92,6 +92,39 @@ When adding one of these features to a project that depends on `@n0ctanedev/star
 For KaTeX and Mermaid, the CLI expects the usual N0ctane Astro config shape: an imported `n0ctConfig`, a `defineConfig({ ... })` call, and a literal `integrations: []` array. If your config is structured differently, the command stops and explains the manual `n0ctaneAstro(n0ctConfig)` change instead of rewriting your custom configuration.
 
 Read the short [integration overview](/integrations/) and the individual [KaTeX](/integrations/katex/), [Quiz](/integrations/quiz/), [Codeblocks](/integrations/codeblocks/), and [Mermaid](/integrations/mermaid/) pages for examples and upstream documentation.
+
+## Add PWA support
+
+Create an installable Progressive Web App for an existing N0ctane site:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add pwa
+~~~
+
+The command enables `integrations.pwa` and creates these files in `public/`:
+
+- `manifest.webmanifest` with the site title, relative start URL/scope, standalone display mode, theme colors, and both install icon sizes.
+- `pwa-192.png` and `pwa-512.png`, the default app icons. Replace them with your own artwork when ready.
+- `sw.js`, a base-path-safe service worker that caches static assets, uses network-first navigation, and falls back to the offline page.
+- `offline.html`, a self-contained fallback that does not depend on a network request.
+
+The command preserves any same-named files already present. Review the generated manifest and customize the name, description, colors, start URL, scope, and icons before deployment. It adds no runtime package dependency. The Starlight integration automatically adds the manifest/meta tags and registers the worker in production builds; the development server does not register a worker.
+
+The optional config controls are:
+
+~~~js
+integrations: {
+  pwa: {
+    manifest: 'manifest.webmanifest',
+    serviceWorker: 'sw.js',
+    installButton: true,
+    themeColor: '#0B0D17',
+    appleTouchIcon: 'pwa-192.png',
+  },
+},
+~~~
+
+Set `serviceWorker: false` to keep the manifest/installability features without offline caching, or `installButton: false` to rely on the browser's own install UI. The custom header button is shown only after a Chromium browser dispatches `beforeinstallprompt`; it is not a forced popup. iOS does not support that event, so users install from the browser's Share menu instead.
 
 ## Package manager and install options
 
@@ -128,5 +161,6 @@ For projects not initialized with N0ctane, first migrate to the N0ctane config a
 | Codeblocks | integrations.codeblocks | No content files | starlight-codeblocks |
 | KaTeX | integrations.katex plus Astro helper | Uses Markdown math and mhchem syntax | remark-math, rehype-katex, katex |
 | Mermaid | integrations.mermaid plus Astro helper | Uses Mermaid fenced blocks | astro-mermaid, mermaid |
+| PWA | integrations.pwa and generated public assets | Manifest, browser install UI, and offline fallback | No extra package dependency |
 
 The commands are safe to rerun for already-enabled features: existing Blog prefixes and integration options are retained. Review the config diff and run a production build after adding features.

@@ -229,6 +229,9 @@ The integrations below can be enabled with an empty object, disabled with false,
 | codeblocks | Advanced code blocks, annotations, focus, line states, and runnable examples |
 | katex | Math typesetting and mhchem chemistry notation |
 | mermaid | Text-authored flowcharts, sequence diagrams, timelines, and more |
+| pwa | Installable app manifest, browser install control, and offline page caching |
+
+PWA support is opt-in. Run `npx @n0ctanedev/starlight-n0ct add pwa` to generate the manifest, install icons, offline fallback, and service worker for an existing N0ctane site. Install prompts are browser-controlled and require a secure HTTPS deployment (localhost is allowed during local testing).
 
 See the [integration guide](https://n0ctanedev.github.io/starlight-n0ct/guides/integrations/) for configuration examples and upstream references.
 
@@ -241,9 +244,10 @@ npx @n0ctanedev/starlight-n0ct add quiz
 npx @n0ctanedev/starlight-n0ct add codeblocks
 npx @n0ctanedev/starlight-n0ct add katex
 npx @n0ctanedev/starlight-n0ct add mermaid
+npx @n0ctanedev/starlight-n0ct add pwa
 ~~~
 
-When the project's N0ctane dependency is on 1.1.x, the add command updates it to `^1.2.0` and installs the required packages. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper.
+When the project's N0ctane dependency is on 1.1.x or 1.2.x, the add command updates it to `^1.3.0` as needed. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper. PWA scaffolding does not add a runtime package dependency.
 
 For manual KaTeX setup, pin the transitive KaTeX dependency to the patched `0.19.1` release. Use `overrides: { katex: '^0.19.1' }` with npm, pnpm, or Bun, or `resolutions: { katex: '^0.19.1' }` with Yarn. The official templates and `n0ct add katex` configure both fields for compatibility.
 

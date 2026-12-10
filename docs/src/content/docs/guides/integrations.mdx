@@ -23,6 +23,7 @@ N0ctane brings together optional Starlight plugins and Astro-side rendering inte
 | codeblocks | Adds advanced code-block features on top of Expressive Code | Starlight plugin |
 | katex | Renders mathematical expressions and mhchem chemistry notation | Astro / Unified Markdown |
 | mermaid | Renders Mermaid diagrams from fenced code blocks | Astro integration |
+| pwa | Adds an installable web app manifest, offline caching, and an optional browser install button | Astro + static public assets |
 
 ## Example configuration
 
@@ -50,6 +51,7 @@ integrations: {
   },
   katex: {},
   mermaid: {},
+  pwa: { installButton: true, themeColor: '#0B0D17' },
 },
 ~~~
 
@@ -83,6 +85,7 @@ Each feature has a short N0ctane overview and a link to its full upstream docume
 - [Interactive quizzes](/integrations/quiz/)
 - [Advanced code blocks](/integrations/codeblocks/)
 - [Mermaid diagrams](/integrations/mermaid/)
+- [Progressive Web App support](/integrations/pwa/)
 
 ## LLM indexes
 
@@ -124,3 +127,7 @@ List/dropdown sidebar topics and Blog route generation can share the same site. 
 - [Codeblocks](https://ewels.github.io/starlight-codeblocks/)
 - [KaTeX](https://katex.org/docs)
 - [Mermaid](https://www.npmjs.com/package/astro-mermaid)
+
+## PWA registration
+
+The PWA integration adds the web app manifest and Apple touch-icon metadata to every Starlight page, then registers the generated service worker in production builds. The `n0ct add pwa` command creates the public manifest, 192px/512px PNG icons, offline page, and worker. You can disable worker caching with `serviceWorker: false`, or hide the custom install button with `installButton: false`. Manifest details such as `start_url`, `scope`, icons, and display mode remain editable in `public/manifest.webmanifest`.

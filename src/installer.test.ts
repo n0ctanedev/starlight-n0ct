@@ -62,7 +62,7 @@ describe('project installer', () => {
     expect(result.project.dependencies['mermaid']).toBeTruthy();
     expect(result.project.overrides.katex).toBe('^0.19.1');
     expect(result.project.resolutions.katex).toBe('^0.19.1');
-    expect(result.project.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.2.0');
+    expect(result.project.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.3.0');
     expect(result.homepage).toContain('Starter');
     expect(result.output).toContain('Template: starter');
 

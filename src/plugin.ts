@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import type { N0ctConfig } from './types.js';
 import { generateN0ctThemeSetCss, resolveN0ctThemeConfig, validateN0ctThemeColors } from './theme-colors.js';
 import { createRemarkCodeFilenamesIntegration } from './remark-code-filenames.js';
+import { createN0ctPwaIntegration } from './pwa.js';
 
 const safeLength = (value: string) => {
   const match = /^(\d+(?:\.\d+)?)(px|rem|em|vw|vh|%)$/.exec(value);
@@ -50,6 +51,12 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
       async 'config:setup'({ astroConfig, addIntegration, addRouteMiddleware, updateConfig, config: starlightConfig, logger }) {
         const projectRoot = fileURLToPath(astroConfig.root);
         const runtimeDir = join(projectRoot, '.astro', 'n0ctane');
+        const pwaConfig = config.integrations?.pwa;
+        const pwaEnabled = pwaConfig !== undefined && pwaConfig !== false;
+        const pwaOptions = pwaEnabled && typeof pwaConfig === 'object' ? pwaConfig : {};
+        const baseValue = astroConfig.base || '/';
+        const basePath = baseValue.endsWith('/') ? baseValue : baseValue + '/';
+        const pwaAssetUrl = (path: string) => basePath + path.replace(/^\/+/, '');
         await mkdir(runtimeDir, { recursive: true });
 
         const themeSet = resolveN0ctThemeConfig(config.theme);
@@ -61,6 +68,7 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
           integrations: {
             kbd: config.integrations?.kbd !== false,
           },
+          pwa: pwaEnabled ? { installButton: pwaOptions.installButton !== false } : false,
           theme: {
             defaultTheme: themeSet.defaultTheme,
             themes: Object.entries(themeSet.themes).map(([id, theme]) => ({
@@ -87,6 +95,28 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
         // Register filename normalization on the configured processor: native
         // Sätteri mdast hooks by default, or Remark for an explicit Unified setup.
         addIntegration(createRemarkCodeFilenamesIntegration());
+
+        if (pwaEnabled) {
+          const manifestPath = pwaAssetUrl(pwaOptions.manifest ?? 'manifest.webmanifest');
+          const appleTouchIcon = pwaAssetUrl(pwaOptions.appleTouchIcon ?? 'pwa-192.png');
+          const themeColor = pwaOptions.themeColor ?? '#0B0D17';
+          updateConfig({
+            head: [
+              ...(starlightConfig.head ?? []),
+              { tag: 'link', attrs: { rel: 'manifest', href: manifestPath } },
+              { tag: 'meta', attrs: { name: 'theme-color', content: themeColor } },
+              { tag: 'meta', attrs: { name: 'apple-mobile-web-app-capable', content: 'yes' } },
+              { tag: 'link', attrs: { rel: 'apple-touch-icon', href: appleTouchIcon } },
+            ],
+          });
+          addIntegration(createN0ctPwaIntegration({
+            serviceWorkerUrl: pwaOptions.serviceWorker === false
+              ? undefined
+              : pwaAssetUrl(pwaOptions.serviceWorker ?? 'sw.js'),
+            scope: basePath,
+            installButton: pwaOptions.installButton !== false,
+          }));
+        }
         // Tailwind v4 is installed as an Astro integration so consumers do not
         // have to repeat the Vite plugin setup in their own astro.config.mjs.
         addIntegration({

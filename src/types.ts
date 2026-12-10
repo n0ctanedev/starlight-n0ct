@@ -40,6 +40,20 @@ export type N0ctNativeSidebarItem =
 
 export type N0ctPluginOptions = false | Record<string, unknown>;
 
+/** Options for the built-in Progressive Web App support. Paths are relative to Astro's configured base path. */
+export interface N0ctPwaConfig {
+  /** Public web app manifest filename. Defaults to `manifest.webmanifest`. */
+  manifest?: string;
+  /** Public service worker filename. Set to `false` to disable offline caching. Defaults to `sw.js`. */
+  serviceWorker?: string | false;
+  /** Show the N0ctane header install button when the browser exposes `beforeinstallprompt`. Defaults to true. */
+  installButton?: boolean;
+  /** Browser UI theme color. Defaults to `#0B0D17`. */
+  themeColor?: string;
+  /** Public icon filename used by Apple touch-icon metadata. Defaults to `pwa-192.png`. */
+  appleTouchIcon?: string;
+}
+
 /** Options accepted by the upstream `starlight-versions` plugin. */
 export interface N0ctVersioningConfig {
   /** Options for the current (unarchived) documentation version. */
@@ -376,6 +390,8 @@ export interface N0ctConfig {
     katex?: N0ctPluginOptions;
     /** Enables Mermaid diagrams through the Astro Mermaid integration. */
     mermaid?: N0ctPluginOptions;
+    /** Enables an installable Progressive Web App with a manifest, offline fallback, and optional install button. */
+    pwa?: false | N0ctPwaConfig;
   };
   /** Footer content rendered by the N0ctane footer component. */
   footer?: {

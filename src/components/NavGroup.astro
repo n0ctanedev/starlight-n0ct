@@ -15,10 +15,11 @@ interface Props {
   showSocial: boolean;
   showVersions: boolean;
   showLanguage: boolean;
+  showPwaInstall: boolean;
   versionChoices: Array<{ label: string; href: string; selected: boolean }>;
 }
 
-const { position, nav, links, showSearch, showSocial, showVersions, showLanguage, versionChoices } = Astro.props;
+const { position, nav, links, showSearch, showSocial, showVersions, showLanguage, showPwaInstall, versionChoices } = Astro.props;
 const defaults: Record<N0ctNavControl, N0ctNavPosition> = {
   brand: 'left',
   search: 'center',
@@ -60,4 +61,18 @@ const isHere = (control: N0ctNavControl) => (nav.placements?.[control] ?? defaul
   )}
 
   {isHere('language') && showLanguage && <div class="noct-language-select print:hidden"><LanguageSelect /></div>}
+
+  {position === 'right' && showPwaInstall && (
+    <button class="noct-pwa-install print:hidden" type="button" data-n0ct-pwa-install hidden>
+      Install app
+    </button>
+  )}
 </div>
+
+
+<style>
+  .noct-pwa-install { min-height:2.15rem; padding:.42rem .78rem; border:1px solid var(--n0ct-border-strong,var(--n0ct-border)); border-radius:.62rem; background:var(--n0ct-surface-elevated); color:var(--n0ct-text-primary); font:inherit; font-size:.78rem; font-weight:650; cursor:pointer; }
+  .noct-pwa-install:hover { border-color:var(--n0ct-text-accent); color:var(--n0ct-text-accent); }
+  .noct-pwa-install:focus-visible { outline:2px solid var(--n0ct-text-accent); outline-offset:3px; }
+  .noct-pwa-install[hidden] { display:none; }
+</style>
