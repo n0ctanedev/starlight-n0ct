@@ -1,9 +1,9 @@
 ---
 ---
-<section class="n0ct-pomodoro-setter" data-pomodoro-setter aria-labelledby="n0ct-pomodoro-setter-title">
+<section class="n0ct-pomodoro-setter" data-pomodoro-setter>
   <header class="n0ct-pomodoro-setter-header">
     <p class="n0ct-pomodoro-setter-eyebrow">N0CTANE / FOCUS</p>
-    <h2 id="n0ct-pomodoro-setter-title">Set a focus session</h2>
+    <h2>Set a focus session</h2>
     <p>Choose how long you want to focus. The timer will stay visible as you move around the site.</p>
   </header>
 
@@ -169,6 +169,7 @@
     window.addEventListener('storage', (event) => {
       if (event.key === storageKey) refreshSetters();
     });
+    window.addEventListener('n0ct:pomodoro-state', refreshSetters);
     document.addEventListener('astro:page-load', refreshSetters);
     refreshSetters();
   }
