@@ -1,9 +1,11 @@
 import type { AstroIntegration } from 'astro';
+import { isSatteriProcessor, satteri } from '@astrojs/markdown-satteri';
 import { isUnifiedProcessor, unified } from '@astrojs/markdown-remark';
 import mermaid from 'astro-mermaid';
 import 'katex/contrib/mhchem';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
+import { satteriKatex, type SatteriKatexOptions } from 'satteri-katex';
 import type { N0ctConfig, N0ctPluginOptions } from './types.js';
 
 function katexIntegration(options: Record<string, unknown>): AstroIntegration {
@@ -17,51 +19,53 @@ function katexIntegration(options: Record<string, unknown>): AstroIntegration {
         };
         const existingProcessor = markdown.processor;
 
-        if (
-          existingProcessor &&
-          !isUnifiedProcessor(existingProcessor) &&
-          existingProcessor.name !== 'satteri'
-        ) {
-          throw new Error(
-            'Starlight-N0ct KaTeX requires Astro’s Unified Markdown processor. A custom Markdown processor is configured; merge remark-math and rehype-katex into it manually or disable integrations.katex.',
-          );
+        // Astro 7 uses Sätteri by default. Keep it in place so MDX imports,
+        // JSX components, and Astro's Rust-based pipeline remain native.
+        // Sätteri parses math itself; satteri-katex renders those math nodes.
+        if (!existingProcessor || isSatteriProcessor(existingProcessor)) {
+          const existingOptions = isSatteriProcessor(existingProcessor)
+            ? existingProcessor.options
+            : {};
+          const processor = satteri({
+            ...existingOptions,
+            features: {
+              ...existingOptions.features,
+              math: true,
+            },
+            mdastPlugins: [
+              ...(existingOptions.mdastPlugins ?? []),
+              satteriKatex(options as SatteriKatexOptions),
+            ],
+          });
+          updateConfig({ markdown: { processor } });
+          return;
         }
 
-        // Astro 7 defaults to Sätteri. KaTeX uses remark/rehype plugins, so
-        // intentionally switch the default processor to Unified when enabled.
-        // Existing Unified processor options are preserved; Sätteri-specific
-        // plugins cannot be carried across and should be migrated manually.
-        const existingOptions = (isUnifiedProcessor(existingProcessor)
-          ? existingProcessor.options
-          : {}) as {
-            remarkPlugins?: unknown[];
-            rehypePlugins?: unknown[];
-            [key: string]: unknown;
-          };
-        const processor = unified({
-          ...existingOptions,
-          remarkRehype: {
-            ...existingRemarkRehype,
-            // Preserve MDX ESM/JSX nodes through remark-rehype so rehype-raw
-            // can handle raw HTML without attempting to compile MDX nodes.
-            passThrough: [
-              ...((existingRemarkRehype as { passThrough?: string[] }).passThrough ?? []),
-              ...mdxNodeTypes,
+        // Preserve projects that explicitly opted into Unified and its plugin
+        // ecosystem. This path is only used when the project already selected
+        // Unified; the default Astro 7 path above never switches processors.
+        if (isUnifiedProcessor(existingProcessor)) {
+          const existingOptions = existingProcessor.options;
+          const processor = unified({
+            ...existingOptions,
+            remarkPlugins: [
+              ...(existingOptions.remarkPlugins ?? []),
+              ...(markdown.remarkPlugins ?? []),
+              remarkMath,
             ],
-          } as never,
-          remarkPlugins: [
-            ...(existingOptions.remarkPlugins ?? []),
-            ...(markdown.remarkPlugins ?? []),
-            remarkMath,
-          ] as never,
-          rehypePlugins: [
-            ...(existingOptions.rehypePlugins ?? []),
-            ...(markdown.rehypePlugins ?? []),
-            [rehypeKatex, options],
-          ] as never,
-        });
+            rehypePlugins: [
+              ...(existingOptions.rehypePlugins ?? []),
+              ...(markdown.rehypePlugins ?? []),
+              [rehypeKatex, options],
+            ],
+          });
+          updateConfig({ markdown: { processor } });
+          return;
+        }
 
-        updateConfig({ markdown: { processor } });
+        throw new Error(
+          'Starlight-N0ct KaTeX supports Astro Sätteri and Unified processors. A custom Markdown processor is configured; add math parsing and KaTeX rendering to it manually or disable integrations.katex.',
+        );
       },
     },
   };
@@ -70,8 +74,8 @@ function katexIntegration(options: Record<string, unknown>): AstroIntegration {
 /**
  * Run related Astro config hooks as one integration. Astro's config hook
  * argument is a snapshot of the user's config, so forwarding the config
- * returned by updateConfig is important: astro-mermaid must see the Unified
- * processor created by KaTeX and add its transforms to that same processor.
+ * returned by updateConfig is important: astro-mermaid must see the processor
+ * created by KaTeX and add its transforms to that same processor.
  */
 function composeAstroIntegrations(integrations: AstroIntegration[]): AstroIntegration {
   return {
@@ -101,8 +105,9 @@ function composeAstroIntegrations(integrations: AstroIntegration[]): AstroIntegr
 
 /**
  * Astro-side integrations used alongside starlight(n0ctane(config)).
- * KaTeX configures Unified first; astro-mermaid then extends that processor.
- * The composed integration must remain before Starlight in astro.config.mjs.
+ * KaTeX extends the current Markdown processor first; astro-mermaid then
+ * extends that same processor. Keep n0ctaneAstro before Starlight in Astro's
+ * integrations array.
  */
 export function createN0ctAstroIntegrations(config: N0ctConfig): AstroIntegration[] {
   const configured = config.integrations ?? {};
