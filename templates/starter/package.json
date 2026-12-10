@@ -36,5 +36,8 @@
   },
   "overrides": {
     "katex": "^0.19.1"
+  },
+  "resolutions": {
+    "katex": "^0.19.1"
   }
 }
