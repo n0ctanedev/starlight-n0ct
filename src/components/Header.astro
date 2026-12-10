@@ -60,9 +60,9 @@ const versionChoices = [
   data-noct-menu-placement={nav.placements?.menuToggle ?? 'right'}
   data-noct-menu-enabled={nav.showMenuToggle !== false}
 >
-  <NavGroup position="left" nav={nav} links={linksByPosition.left} showSearch={showSearch} showSocial={showSocial} showVersions={showVersions} showLanguage={showLanguage} showPwaInstall={showPwaInstall} versionChoices={versionChoices} />
+  <NavGroup position="left" nav={nav} links={linksByPosition.left} showSearch={showSearch} showSocial={showSocial} showVersions={showVersions} showLanguage={showLanguage} showPwaInstall={showPwaInstall} pwaNotifications={pwaNotifications} versionChoices={versionChoices} />
   <NavGroup position="center" nav={nav} links={linksByPosition.center} showSearch={showSearch} showSocial={showSocial} showVersions={showVersions} showLanguage={showLanguage} showPwaInstall={showPwaInstall} versionChoices={versionChoices} />
-  <NavGroup position="right" nav={nav} links={linksByPosition.right} showSearch={showSearch} showSocial={showSocial} showVersions={showVersions} showLanguage={showLanguage} showPwaInstall={showPwaInstall} pwaNotifications={pwaNotifications} versionChoices={versionChoices} />
+  <NavGroup position="right" nav={nav} links={linksByPosition.right} showSearch={showSearch} showSocial={showSocial} showVersions={showVersions} showLanguage={showLanguage} showPwaInstall={showPwaInstall} versionChoices={versionChoices} />
 </div>
 
 <script>
@@ -99,54 +99,4 @@ const versionChoices = [
 
 <style is:global define:vars={{ navHeight: nav.height ?? '3.25rem' }}>
   :root { --sl-nav-height: var(--navHeight); }
-
-  .noct-nav-inner {
-    display: grid;
-    width: 100%;
-    min-width: 0;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--sl-nav-gap);
-  }
-
-  .noct-nav-group {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: var(--sl-nav-gap);
-  }
-
-  .noct-nav-group-left { justify-content: flex-start; }
-  .noct-nav-group-center { justify-content: center; }
-  .noct-nav-group-right { justify-content: flex-end; }
-
-  .noct-nav-brand,
-  .noct-nav-search,
-  .noct-nav-social,
-  .noct-native-theme-select,
-  .noct-language-select {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-  }
-
-  .noct-nav-links {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: var(--sl-nav-gap);
-  }
-
-  .noct-nav-actions { flex-wrap: nowrap; }
-
-  @media (max-width: 50rem) {
-    .noct-nav-inner {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: .5rem;
-    }
-
-    .noct-nav-group-center { display: none; }
-    .noct-nav-group { gap: .45rem; }
-    .noct-nav-group-right { justify-content: flex-end; }
-  }
 </style>

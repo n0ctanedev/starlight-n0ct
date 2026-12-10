@@ -41,8 +41,6 @@ describe('N0ctane PWA integration', () => {
       const manifest = {
         version: 1 as const,
         pollIntervalHours: 6,
-        pollIntervalMinutes: 360,
-        pollIntervalsMinutes: [30, 60, 360, 720, 1440],
         blog: { enabled: true, sender: 'News', feedUrl: 'blog/rss.xml' },
         announcements: { enabled: false, sender: 'Updates', items: [] },
       };

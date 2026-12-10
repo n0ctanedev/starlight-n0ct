@@ -75,7 +75,6 @@ integrations: {
   pwa: {
     notifications: {
       pollIntervalHours: 6,
-      pollIntervalsMinutes: [30, 60, 360, 720, 1440],
       blog: {
         sender: 'News',
         // feedUrl: 'blog/rss.xml', // Optional override.
@@ -106,7 +105,7 @@ The \`sender\` option becomes the notification title, independently for each cha
 
 ### Visitor preferences
 
-The notification bell appears beside the other navbar controls only when the site is opened as an installed standalone PWA. Visitors can use the native HTML checkboxes to enable either channel or both, and choose from the intervals allowed by the developer. The default choices are 30 minutes, 1 hour, 6 hours, 12 hours, and 24 hours. Set `pollIntervalsMinutes` to a different array to offer a different set of choices; values are positive whole minutes up to 1440. Pass an empty array to lock the cadence to `pollIntervalHours` and hide the selector. The existing `pollIntervalHours` option remains the default selection (6 hours when omitted); if it is not in the allowed list, the closest allowed choice is selected. Turning both channels off unregisters the periodic background task where supported.
+The notification bell appears beside the RSS/social controls in the navbar only when the site is opened as an installed standalone PWA. Visitors can use the native HTML checkboxes to enable either channel or both, and choose a polling interval of 1, 3, 6, 12, or 24 hours. Turning both channels off unregisters the periodic background task where supported.
 
 The browser asks for notification permission only after the visitor checks a channel. The first successful check records the current feed items and announcements as a baseline; it does not send a burst of old notifications.
 
