@@ -1,0 +1,49 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "n0ctane-pwa-push",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-10",
+  "vars": {
+    "SITE_URL": "https://n0ctanedev.github.io/starlight-n0ct/",
+    "GITHUB_REPOSITORY": "n0ctanedev/starlight-n0ct",
+    "DEPLOY_WORKFLOW": ".github/workflows/docs.yml",
+    "DEPLOY_BRANCH": "main",
+    "VAPID_PUBLIC_KEY": "",
+    "VAPID_SUBJECT": "mailto:n0ctanedev@gmail.com"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SUBSCRIPTIONS",
+      "id": "c8cec4324da441869a4d9d25078f1534"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "PUSH_QUEUE",
+        "queue": "n0ctane-pwa-push-deliveries"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "n0ctane-pwa-push-deliveries",
+        "max_batch_size": 20,
+        "max_batch_timeout": 1,
+        "max_retries": 5,
+        "dead_letter_queue": "n0ctane-pwa-push-dead-letter"
+      }
+    ]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  }
+}
