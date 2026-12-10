@@ -55,7 +55,7 @@ function composeAstroIntegrations(integrations: AstroIntegration[]): AstroIntegr
     name: 'starlight-n0ct-astro-integrations',
     hooks: {
       'astro:config:setup': async (options) => {
-        let currentConfig = options.config;
+        let currentConfig = options.updateConfig({});
         const updateConfig = (newConfig: Parameters<typeof options.updateConfig>[0]) => {
           currentConfig = options.updateConfig(newConfig);
           return currentConfig;
