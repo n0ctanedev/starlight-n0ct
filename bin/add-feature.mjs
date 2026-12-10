@@ -266,6 +266,8 @@ function addFeatureDependencies(pkg, feature) {
   if (feature === 'katex' && packageData.overrides?.katex) {
     pkg.overrides ||= {};
     pkg.overrides.katex = packageData.overrides.katex;
+    pkg.resolutions ||= {};
+    pkg.resolutions.katex = packageData.overrides.katex;
   }
   const themePackage = '@n0ctanedev/starlight-n0ct';
   const currentTheme = pkg.dependencies[themePackage];
