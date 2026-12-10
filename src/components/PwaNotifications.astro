@@ -561,6 +561,10 @@ const formatInterval = (minutes: number) => {
     inset-inline-end: 0;
     box-sizing: border-box;
     width: min(19rem, calc(100vw - 2rem));
+    max-inline-size: calc(100vw - 2rem);
+    max-block-size: min(32rem, calc(100dvh - var(--sl-nav-height, 3.25rem) - 1.25rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: .85rem;
     border: 1px solid var(--n0ct-border-strong, var(--n0ct-border));
     border-radius: .75rem;
@@ -694,6 +698,24 @@ const formatInterval = (minutes: number) => {
   }
 
   @media (max-width: 34rem) {
+    /* Keep the installed-app popover inside the visual viewport on phones.
+       The header can be wider than the available content area when its
+       controls wrap, so anchor the sheet to the viewport instead of the icon. */
+    .n0ct-pwa-notifications:not(.n0ct-pwa-notifications-inline) .n0ct-pwa-notifications-panel {
+      position: fixed;
+      inset-block-start: calc(var(--sl-nav-height, 3.25rem) + .5rem);
+      inset-inline-start: max(.75rem, env(safe-area-inset-left));
+      inset-inline-end: max(.75rem, env(safe-area-inset-right));
+      width: auto;
+      max-inline-size: none;
+      max-block-size: calc(
+        100dvh
+        - var(--sl-nav-height, 3.25rem)
+        - 1.25rem
+        - env(safe-area-inset-bottom)
+      );
+    }
+
     .n0ct-pwa-notifications-inline > summary {
       align-items: flex-start;
       flex-direction: column;
