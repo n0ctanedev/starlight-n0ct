@@ -33,6 +33,7 @@ export default defineConfig({
     '@astrojs/markdown-satteri',
     'satteri',
     'satteri-katex',
+    'katex',
     '@astrojs/starlight',
     '@astrojs/starlight/types',
     '@tailwindcss/vite',
