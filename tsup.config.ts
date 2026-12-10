@@ -35,6 +35,7 @@ export default defineConfig({
     'astro-icon',
     'astro-icon/components',
     'starlight-codeblocks',
+    'starlight-quiz',
     // Keep the upstream route middleware as a runtime import so its virtual
     // config modules are resolved by Astro's Vite build.
     'starlight-sidebar-topics/middleware',
