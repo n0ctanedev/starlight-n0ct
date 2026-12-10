@@ -1,0 +1,39 @@
+---
+title: Mermaid diagrams
+description: Create flowcharts, sequence diagrams, and more from fenced text blocks.
+topic: integrations
+---
+
+N0ctane bundles [astro-mermaid](https://www.npmjs.com/package/astro-mermaid), an Astro integration that renders Mermaid diagrams and supports light/dark theme switching. Mermaid is enabled by default in generated projects.
+
+## Write a diagram
+
+Use a fenced code block with the `mermaid` language:
+
+~~~mermaid
+flowchart LR
+  A[Write Markdown] --> B[Astro build]
+  B --> C[Rendered diagram]
+~~~
+
+Mermaid supports flowcharts, sequence diagrams, class diagrams, state diagrams, Gantt charts, ER diagrams, timelines, and more.
+
+## Configuration
+
+The Astro integration is registered by `n0ctaneAstro(n0ctConfig)`. Configure the underlying `astro-mermaid` options with `integrations.mermaid`:
+
+~~~js
+integrations: {
+  mermaid: {
+    theme: 'default',
+  },
+},
+~~~
+
+Keep `...n0ctaneAstro(n0ctConfig)` before Starlight in your Astro integrations array. This ordering lets Mermaid register its Markdown handling before Starlight initializes.
+
+## Full documentation
+
+- [Astro Mermaid package and configuration](https://www.npmjs.com/package/astro-mermaid)
+- [Starlight Mermaid demo](https://starlight-mermaid-demo.netlify.app/)
+- [Mermaid syntax reference](https://mermaid.js.org/intro/)
