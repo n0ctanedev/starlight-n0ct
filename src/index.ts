@@ -101,7 +101,7 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
       : (hasGlobalKbdPicker ? 'KbdThemeSelect' : 'ThemeSelect')),
     // Keep the snapshot's native Starlight header composition; customize only its title and theme control.
     SiteTitle: component(hasBlogHeaderStart ? 'BlogSiteTitle' : 'SiteTitle'),
-    Footer: component('Footer'),
+    Footer: component(config.integrations?.quiz && config.integrations.quiz !== false ? 'QuizFooter' : 'Footer'),
     Sidebar: component(config.versioning ? 'VersionedSidebar' : 'Sidebar'),
   };
   // starlight-versions and starlight-llm-actions both override PageTitle.
