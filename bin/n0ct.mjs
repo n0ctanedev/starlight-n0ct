@@ -26,7 +26,7 @@ Usage:
 Features:
   blog, versioning, basePath, announcement, kbd, llmsTxt,
   scrollToTop, llmActions, sidebarSwipe, linksValidator, imageZoom,
-  quiz, codeblocks, katex, mermaid
+  quiz, codeblocks, katex, mermaid, pwa
 
 Options:
   --yes, -y              Use recommended defaults without prompts
@@ -329,6 +329,7 @@ async function promptForAnswers(defaults, enabledByDefault, yes, requestedTempla
       { value: 'codeblocks', label: 'Advanced code blocks', description: 'Enable annotations, line states, code tabs, runnable examples, and more.' },
       { value: 'katex', label: 'KaTeX + mhchem', description: 'Render inline/block equations and chemical notation in Markdown and MDX.' },
       { value: 'mermaid', label: 'Mermaid diagrams', description: 'Render flowcharts, sequence diagrams, and other diagrams from fenced code blocks.' },
+      { value: 'pwa', label: 'Installable PWA', description: 'Add an installable app manifest, install icons, an offline page, and a scoped service worker.' },
     ];
     const selectedPlugins = await runList({
       title: template === 'blog'
@@ -413,6 +414,7 @@ function createN0ctConfig(answers) {
     codeblocks: enabled.has('codeblocks') ? {} : false,
     katex: enabled.has('katex') ? {} : false,
     mermaid: enabled.has('mermaid') ? {} : false,
+    pwa: enabled.has('pwa') ? {} : false,
   };
 
   const n0ctaneColors = {
@@ -716,6 +718,9 @@ async function main() {
     'utf8',
   );
   await writeFile(join(target, 'n0ct.config.mjs'), createN0ctConfig(answers), 'utf8');
+  if (answers.enabledIntegrations.includes('pwa')) {
+    await addFeature({ feature: 'pwa', directory: target, install: false });
+  }
   await writeFile(
     join(target, '.env'),
     `SITE_URL=${answers.siteUrl}\nBASE_PATH=${answers.basePath}\n`,

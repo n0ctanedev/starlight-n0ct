@@ -68,6 +68,7 @@ const config = {
     codeblocks: {},
     katex: {},
     mermaid: {},
+    pwa: false,
   },
   starlight: {
     logo: {

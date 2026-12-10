@@ -17,7 +17,7 @@ import type { N0ctConfig, N0ctPluginOptions } from './types.js';
 // Starlight `plugins` list, not the Astro `integrations` list.
 type PluginFactory = (options?: Record<string, unknown>) => StarlightPlugin;
 
-type StarlightIntegrationName = Exclude<keyof NonNullable<N0ctConfig['integrations']>, 'codeblocks' | 'katex' | 'mermaid'>;
+type StarlightIntegrationName = Exclude<keyof NonNullable<N0ctConfig['integrations']>, 'codeblocks' | 'katex' | 'mermaid' | 'pwa'>;
 
 const factories: Record<StarlightIntegrationName, PluginFactory> = {
   basePath: starlightBasePath as PluginFactory,

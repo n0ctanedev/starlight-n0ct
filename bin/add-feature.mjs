@@ -4,10 +4,11 @@ import { dirname, join, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { scaffoldPwaAssets } from './pwa-assets.mjs';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageData = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
-const integrationNames = ['basePath', 'announcement', 'kbd', 'llmsTxt', 'scrollToTop', 'llmActions', 'sidebarSwipe', 'linksValidator', 'imageZoom', 'quiz', 'codeblocks', 'katex', 'mermaid'];
+const integrationNames = ['basePath', 'announcement', 'kbd', 'llmsTxt', 'scrollToTop', 'llmActions', 'sidebarSwipe', 'linksValidator', 'imageZoom', 'quiz', 'codeblocks', 'katex', 'mermaid', 'pwa'];
 
 function skipString(text, start) {
   const quote = text[start];
@@ -277,7 +278,7 @@ function addFeatureDependencies(pkg, feature) {
   }
   const themePackage = '@n0ctanedev/starlight-n0ct';
   const currentTheme = pkg.dependencies[themePackage];
-  if (typeof currentTheme === 'string' && /^(?:\^|~)?1\.1\.\d+$/.test(currentTheme)) {
+  if (typeof currentTheme === 'string' && /^(?:\^|~)?1\.(?:1|2)\.\d+$/.test(currentTheme)) {
     pkg.dependencies[themePackage] = '^' + packageData.version;
   }
 }
@@ -355,6 +356,19 @@ async function ask(question, fallback) {
   } finally {
     terminal.close();
   }
+}
+
+function configStringValue(source, key) {
+  const property = getProperty(source, rootObject(source), key);
+  if (!property) return undefined;
+  const raw = source.slice(property.start, property.end).trim();
+  if (raw.startsWith('"')) {
+    try { return JSON.parse(raw); } catch { return undefined; }
+  }
+  if (raw.startsWith("'") && raw.endsWith("'")) {
+    return raw.slice(1, -1).replace(/\\'/g, "'").replace(/\\\\/g, '\\');
+  }
+  return undefined;
 }
 
 function validateBlogPath(input) {
@@ -476,10 +490,18 @@ export async function addFeature(options) {
     }
   }
 
+  if (feature === 'pwa') {
+    const appName = configStringValue(config, 'title') || pkg.name || 'Documentation';
+    const appDescription = configStringValue(config, 'description') || 'Documentation powered by N0ctane.';
+    const result = await scaffoldPwaAssets(directory, { name: appName, description: appDescription });
+    if (result.created.length) console.log('Created PWA files: ' + result.created.join(', '));
+    if (result.preserved.length) console.log('Kept existing PWA files unchanged: ' + result.preserved.join(', '));
+  }
+
   if (feature === 'katex' || feature === 'mermaid') {
     await updateAstroConfig(directory);
   }
-  if (['quiz', 'codeblocks', 'katex', 'mermaid'].includes(feature)) {
+  if (['quiz', 'codeblocks', 'katex', 'mermaid', 'pwa'].includes(feature)) {
     addFeatureDependencies(pkg, feature);
   }
   await writeFile(configPath, config, 'utf8');

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Add opt-in Progressive Web App support with a base-path-aware web app manifest, PNG install icons, scoped service worker, and offline fallback page.
+- Add a Chromium install button that appears only after the browser reports the site is installable, while preserving native browser install behavior on unsupported platforms.
+- Extend the interactive project installer and `n0ct add pwa` to scaffold PWA files in new and existing N0ctane projects without overwriting existing custom assets.
+- Add PWA integration documentation, CLI guidance, and automated scaffold/lifecycle coverage.
+
+
 ## 1.2.0
 
 - Add KaTeX math rendering with the mhchem extension for chemical formulae, reactions, and ions.
