@@ -60,6 +60,14 @@ describe('N0ctane configuration expansion', () => {
     expect(enabled.plugins?.some((plugin) => plugin.name === 'starlight-quiz')).toBe(true);
   });
 
+  it('composes the Quiz mobile progress widget with the N0ctane footer', () => {
+    const withoutQuiz = n0ctane({ title: 'Docs', integrations: { blog: false } });
+    const withQuiz = n0ctane({ title: 'Docs', integrations: { blog: false, quiz: {} } });
+
+    expect(withoutQuiz.components?.Footer).toContain('/components/Footer.astro');
+    expect(withQuiz.components?.Footer).toContain('/components/QuizFooter.astro');
+  });
+
   it('keeps Codeblocks enabled by default and allows its explicit disable switch', () => {
     const enabled = n0ctane({ title: 'Docs', integrations: { blog: false } });
     const disabled = n0ctane({ title: 'Docs', integrations: { blog: false, codeblocks: false } });
