@@ -8,7 +8,7 @@
     "GITHUB_REPOSITORY": "n0ctanedev/starlight-n0ct",
     "DEPLOY_WORKFLOW": ".github/workflows/docs.yml",
     "DEPLOY_BRANCH": "main",
-    "VAPID_PUBLIC_KEY": "BLuzjZRlleML05vZCY6088-U8X0MhaI4JxM_mBgCrC1ffKR0IwSSonsevPXYcEpafJFNqTFdRI1O6Q_Lgj1yZuY",
+    "VAPID_PUBLIC_KEY": "BEEmMLbx8cVrRfy8gxsZwW1d-f5EGDXsx5KEKmS27jOMN55Gt83D6dCK-FkIc6TBp5HUorARvEUgjcLq2Lfw5pg",
     "VAPID_SUBJECT": "mailto:n0ctanedev@gmail.com"
   },
   "kv_namespaces": [
