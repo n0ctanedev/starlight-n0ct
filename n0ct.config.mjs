@@ -55,6 +55,8 @@ const config = {
     codeblocks: {},
     katex: {},
     mermaid: {},
+    // Enable installability and offline support for the published documentation site.
+    pwa: {},
   },
   icons: {
     iconDir: './src/icons',
