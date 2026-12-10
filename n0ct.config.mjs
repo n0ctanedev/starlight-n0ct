@@ -26,7 +26,7 @@ const config = {
   integrations: {
     basePath: {},
     announcement: {
-      announcements: [{ id: 'n0ctane-v100-release', content: 'Starlight-N0ct v1.2.0 is here — explore KaTeX + mhchem, interactive quizzes, Mermaid diagrams, and advanced code blocks.' }],
+      announcements: [{ id: 'n0ctane-v120-release', content: 'Starlight-N0ct v1.2.0 is here — explore KaTeX + mhchem, interactive quizzes, Mermaid diagrams, and advanced code blocks.' }],
     },
     // The keyboard layout selector appears in the header only when explicitly enabled.
     kbd: { globalPicker: true },
