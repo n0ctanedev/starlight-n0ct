@@ -10,8 +10,8 @@ function katexIntegration(options: Record<string, unknown>): AstroIntegration {
   return {
     name: 'starlight-n0ct-katex',
     hooks: {
-      'astro:config:setup': ({ astroConfig, updateConfig }) => {
-        const markdown = astroConfig.markdown as typeof astroConfig.markdown & {
+      'astro:config:setup': ({ config, updateConfig }) => {
+        const markdown = config.markdown as typeof config.markdown & {
           remarkPlugins?: unknown[];
           rehypePlugins?: unknown[];
         };
@@ -45,9 +45,41 @@ function katexIntegration(options: Record<string, unknown>): AstroIntegration {
 }
 
 /**
+ * Run related Astro config hooks as one integration. Astro's config hook
+ * argument is a snapshot of the user's config, so forwarding the config
+ * returned by updateConfig is important: astro-mermaid must see the Unified
+ * processor created by KaTeX and add its transforms to that same processor.
+ */
+function composeAstroIntegrations(integrations: AstroIntegration[]): AstroIntegration {
+  return {
+    name: 'starlight-n0ct-astro-integrations',
+    hooks: {
+      'astro:config:setup': async (options) => {
+        let currentConfig = options.config;
+        const updateConfig = (newConfig: Parameters<typeof options.updateConfig>[0]) => {
+          currentConfig = options.updateConfig(newConfig);
+          return currentConfig;
+        };
+
+        for (const integration of integrations) {
+          const setup = integration.hooks?.['astro:config:setup'];
+          if (setup) {
+            await setup({
+              ...options,
+              config: currentConfig,
+              updateConfig,
+            });
+          }
+        }
+      },
+    },
+  };
+}
+
+/**
  * Astro-side integrations used alongside starlight(n0ctane(config)).
- * KaTeX sets up Unified first; astro-mermaid then detects that processor and
- * adds its Mermaid transforms to the same pipeline. Keep both before Starlight.
+ * KaTeX configures Unified first; astro-mermaid then extends that processor.
+ * The composed integration must remain before Starlight in astro.config.mjs.
  */
 export function createN0ctAstroIntegrations(config: N0ctConfig): AstroIntegration[] {
   const configured = config.integrations ?? {};
@@ -67,7 +99,7 @@ export function createN0ctAstroIntegrations(config: N0ctConfig): AstroIntegratio
     integrations.push(mermaid(options as Parameters<typeof mermaid>[0]));
   }
 
-  return integrations;
+  return integrations.length ? [composeAstroIntegrations(integrations)] : [];
 }
 
 export type N0ctAstroIntegrationOptions = N0ctPluginOptions;
