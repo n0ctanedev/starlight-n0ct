@@ -21,6 +21,8 @@ integrations: {
 
 The N0ctane Astro integration registers the Markdown processor and loads the KaTeX stylesheet. Add `n0ctaneAstro(n0ctConfig)` before `starlight(n0ctane(n0ctConfig))` in the Astro integrations array. The official N0ctane templates already do this.
 
+Astro 7's default Sätteri processor is switched to Unified when KaTeX is enabled, because `remark-math` and `rehype-katex` use the Unified plugin pipeline. Existing Unified processor options and the standard Astro `remarkPlugins`/`rehypePlugins` arrays are preserved. If your site relies on custom Sätteri-only plugins, migrate those to Unified or disable KaTeX for that site.
+
 ## Dependency pin
 
 `rehype-katex` may resolve a nested KaTeX version through its dependency range. Pin the project to the patched KaTeX `0.19.1` release:
