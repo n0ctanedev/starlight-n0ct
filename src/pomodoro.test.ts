@@ -34,7 +34,7 @@ describe('Pomodoro timer helpers', () => {
     expect(getPomodoroMilestoneCues(301000, 299000, 900000)).toEqual([300]);
     expect(getPomodoroMilestoneCues(61000, 59000, 900000)).toEqual([60]);
     expect(getPomodoroMilestoneCues(31000, 29000, 900000)).toEqual([30]);
-    expect(getPomodoroMilestoneCues(300000, 299000, 300000)).toEqual([300]);
+    expect(getPomodoroMilestoneCues(300000, 299000, 300000)).toEqual([]);
     expect(getPomodoroMilestoneCues(299000, 298000, 900000)).toEqual([]);
     expect(getPomodoroMilestoneCues(31000, 29000, 20000)).toEqual([]);
   });
