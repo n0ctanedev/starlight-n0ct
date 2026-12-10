@@ -46,6 +46,10 @@ const config = {
     linksValidator: false,
     blog: false,
     imageZoom: {},
+    quiz: {},
+    codeblocks: {},
+    katex: {},
+    mermaid: {},
   },
   starlight: {
     logo: {
