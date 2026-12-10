@@ -53,6 +53,8 @@ export function createN0ctIntegrations(config: N0ctConfig['integrations'] = {}):
     .flatMap(([name, factory]) => {
       const configured = config[name] as N0ctPluginOptions | undefined;
       if (configured === false) return [];
+      // Quiz is opt-in for projects that predate this feature.
+      if (name === 'quiz' && configured === undefined) return [];
       const options = { ...(configured ?? {}) };
 
       // N0ctane owns ThemeSelect and conditionally renders KbdPicker itself.
