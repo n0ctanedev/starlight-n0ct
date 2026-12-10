@@ -13,6 +13,7 @@ declare module 'starlight-quiz' {
       showCorrect: boolean;
       shuffle: boolean;
       confetti: boolean;
+      autoNumber: boolean;
     }>;
   }
 
