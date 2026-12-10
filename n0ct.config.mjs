@@ -19,7 +19,10 @@ const config = {
     ],
   },
   versioning: {
-    versions: [{ slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' }],
+    versions: [
+      { slug: '1.4.0', label: 'v1.4.0', redirect: 'same-page' },
+      { slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' },
+    ],
     current: { label: 'v1.4.0', redirect: 'same-page' },
     exclude: ['blog/**'],
   },

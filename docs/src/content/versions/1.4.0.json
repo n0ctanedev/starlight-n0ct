@@ -1,0 +1,63 @@
+{
+  "sidebar": [
+    {
+      "label": "0",
+      "items": [
+        "getting-started",
+        "contributing",
+        "changelog"
+      ]
+    },
+    {
+      "label": "1",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "guides"
+          }
+        }
+      ]
+    },
+    {
+      "label": "2",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "integrations"
+          }
+        }
+      ]
+    },
+    {
+      "label": "3",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "components"
+          }
+        }
+      ]
+    },
+    {
+      "label": "4",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "showcase"
+          }
+        }
+      ]
+    },
+    {
+      "label": "5",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "reference"
+          }
+        }
+      ]
+    }
+  ],
+  "excluded": []
+}
