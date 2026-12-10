@@ -87,7 +87,7 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
   const defaultCss = fileURLToPath(new URL('./styles/theme.css', import.meta.url));
   const interfaceCss = fileURLToPath(new URL('./styles/interface.css', import.meta.url));
   const componentsCss = fileURLToPath(new URL('./styles/components.css', import.meta.url));
-  const katexCss = config.integrations?.katex && config.integrations.katex !== false
+  const katexCss = config.integrations?.katex
     ? fileURLToPath(import.meta.resolve('katex/dist/katex.min.css'))
     : undefined;
   const component = (name: string) => fileURLToPath(new URL(`./components/${name}.astro`, import.meta.url));
@@ -101,7 +101,7 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
       : (hasGlobalKbdPicker ? 'KbdThemeSelect' : 'ThemeSelect')),
     // Keep the snapshot's native Starlight header composition; customize only its title and theme control.
     SiteTitle: component(hasBlogHeaderStart ? 'BlogSiteTitle' : 'SiteTitle'),
-    Footer: component(config.integrations?.quiz && config.integrations.quiz !== false ? 'QuizFooter' : 'Footer'),
+    Footer: component(config.integrations?.quiz ? 'QuizFooter' : 'Footer'),
     Sidebar: component(config.versioning ? 'VersionedSidebar' : 'Sidebar'),
   };
   // starlight-versions and starlight-llm-actions both override PageTitle.
