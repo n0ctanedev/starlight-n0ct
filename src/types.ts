@@ -44,8 +44,13 @@ export type N0ctPluginOptions = false | Record<string, unknown>;
 export interface N0ctPwaNotificationsConfig {
   /** Disable the notification controls and polling entirely. Defaults to true when this object is present. */
   enabled?: boolean;
-  /** Default polling cadence in hours. Visitors can choose 1, 3, 6, 12, or 24 hours. Defaults to 6. */
+  /** Default polling cadence in hours. Defaults to 6; when choices are configured, the closest allowed choice is used. */
   pollIntervalHours?: number;
+  /**
+   * Polling intervals visitors may choose, in minutes. Defaults to [30, 60, 360, 720, 1440].
+   * Pass an empty array to lock visitors to the pollIntervalHours default and hide the selector.
+   */
+  pollIntervalsMinutes?: number[];
   /** Subscribe to the configured Blog RSS feed. Omit or set false to hide this channel. */
   blog?: false | true | {
     enabled?: boolean;
