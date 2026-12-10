@@ -1,0 +1,54 @@
+---
+title: KaTeX + mhchem
+description: Render mathematical expressions and chemistry notation in Markdown and MDX.
+topic: integrations
+---
+
+N0ctane adds [KaTeX](https://katex.org/) rendering to Markdown and MDX through Astro's Unified processor. The [mhchem extension](https://mhchem.github.io/MathJax-mhchem/) adds chemistry commands such as `\\ce{H2O}`.
+
+## Configuration
+
+KaTeX is enabled by default in N0ctane projects. Configure its native `rehype-katex` options through `integrations.katex`, or set it to `false` to disable it.
+
+~~~js
+integrations: {
+  katex: {
+    throwOnError: false,
+    strict: 'warn',
+  },
+},
+~~~
+
+The N0ctane Astro integration registers the Markdown processor and loads the KaTeX stylesheet. Add `n0ctaneAstro(n0ctConfig)` before `starlight(n0ctane(n0ctConfig))` in the Astro integrations array. The official N0ctane templates already do this.
+
+## Mathematical expressions
+
+Use single dollar signs for inline expressions:
+
+The quadratic formula is $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$.
+
+Use double dollar signs for a display equation:
+
+$$
+\\int_{0}^{\\infty} e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}
+$$
+
+## Chemical notation
+
+The mhchem extension provides the `\\ce` command:
+
+$$
+\\ce{2H2 + O2 -> 2H2O}
+$$
+
+It also handles ions and equilibrium notation:
+
+$$
+\\ce{Ag+ + Cl- -> AgCl v}
+$$
+
+## Full documentation
+
+- [KaTeX documentation](https://katex.org/docs)
+- [rehype-katex options](https://github.com/remarkjs/remark-math/tree/main/packages/rehype-katex)
+- [mhchem syntax reference](https://mhchem.github.io/MathJax-mhchem/)
