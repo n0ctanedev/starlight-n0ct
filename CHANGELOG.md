@@ -3,7 +3,7 @@
 ## 1.5.0
 
 - Replace best-effort client polling and Periodic Background Sync with server-originated Web Push notifications.
-- Add a Cloudflare Worker backend that validates GitHub deployment webhooks, tracks published Blog/announcement content in KV, and sends encrypted VAPID Web Push.
+- Add a Cloudflare Worker backend that validates GitHub deployment webhooks, tracks published Blog/announcement content in KV, queues fan-out deliveries with retries, and sends encrypted VAPID Web Push.
 - Add n0ct pwa push setup to scaffold and deploy the Worker, provision KV, generate secrets, configure the site endpoint, and register the GitHub webhook when GitHub CLI is available.
 - Add automatic Cloudflare Worker redeployment workflow and a complete PWA Web Push setup guide using Starlight Steps.
 - Remove visitor-configurable polling intervals and request notification permission after PWA installation/first standalone launch.

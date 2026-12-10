@@ -8,7 +8,7 @@ The complete package changelog is maintained in the repository's [CHANGELOG.md](
 ## v1.5.0 — Event-driven PWA Web Push
 
 - Replace client-side polling and Periodic Background Sync with encrypted server-originated Web Push.
-- Add a Cloudflare Worker that receives signed GitHub deployment webhooks, detects newly published Blog and announcement content, and sends notifications to subscribed devices.
+- Add a Cloudflare Worker that receives signed GitHub deployment webhooks, detects newly published Blog and announcement content, queues push fan-out with retries, and sends notifications to subscribed devices.
 - Add n0ct pwa push setup to deploy the Worker, provision KV, generate secrets, configure the site, and register the webhook.
 - Remove the configurable polling interval and request notification permission after PWA installation/first standalone launch.
 - Add complete Cloudflare, GitHub webhook, CLI, and deployment automation documentation.
