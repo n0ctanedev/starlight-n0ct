@@ -141,7 +141,7 @@ try {
     'remark-math',
   ]) delete legacyPackage.dependencies[dependency];
   if (legacyPackage.overrides) delete legacyPackage.overrides.katex;
-  await writeFile(legacyPackagePath, JSON.stringify(legacyPackage, null, 2) + '\\n', 'utf8');
+  await writeFile(legacyPackagePath, JSON.stringify(legacyPackage, null, 2) + '\n', 'utf8');
 
   await addFeature({ feature: 'quiz', directory: legacy, install: false });
   await addFeature({ feature: 'codeblocks', directory: legacy, install: false });
@@ -154,7 +154,7 @@ try {
   }
   const upgradedLegacyAstro = await readFile(legacyAstroPath, 'utf8');
   assert.match(upgradedLegacyAstro, /n0ctaneAstro/);
-  assert.match(upgradedLegacyAstro, /\\.\\.\\.n0ctaneAstro\\(n0ctConfig\\)/);
+  assert.match(upgradedLegacyAstro, /\.\.\.n0ctaneAstro\(n0ctConfig\)/);
 
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
   assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.2.0');
