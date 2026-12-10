@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeN0ctConfig, topicToSidebar } from './config.js';
-import { n0ctane } from './index.js';
+import { n0ctane, n0ctaneAstro } from './index.js';
 import { getBlogRouteExclusions } from './sidebar-topics.js';
 
 describe('N0ctane configuration expansion', () => {
@@ -50,6 +50,37 @@ describe('N0ctane configuration expansion', () => {
   it('keeps Expressive Code built-in copy controls enabled by default', () => {
     const config = n0ctane({ title: 'Docs', integrations: { blog: false } });
     expect(config.expressiveCode).not.toMatchObject({ frames: { showCopyToClipboardButton: false } });
+  });
+
+  it('keeps Quiz opt-in for projects that do not declare the integration', () => {
+    const existing = n0ctane({ title: 'Docs', integrations: { blog: false } });
+    const enabled = n0ctane({ title: 'Docs', integrations: { blog: false, quiz: {} } });
+
+    expect(existing.plugins?.some((plugin) => plugin.name === 'starlight-quiz')).toBe(false);
+    expect(enabled.plugins?.some((plugin) => plugin.name === 'starlight-quiz')).toBe(true);
+  });
+
+  it('keeps Codeblocks enabled by default and allows its explicit disable switch', () => {
+    const enabled = n0ctane({ title: 'Docs', integrations: { blog: false } });
+    const disabled = n0ctane({ title: 'Docs', integrations: { blog: false, codeblocks: false } });
+
+    expect(enabled.plugins?.some((plugin) => plugin.name === 'starlight-codeblocks')).toBe(true);
+    expect(disabled.plugins?.some((plugin) => plugin.name === 'starlight-codeblocks')).toBe(false);
+  });
+
+  it('registers KaTeX and Mermaid together through the Astro integration helper', () => {
+    const enabled = n0ctaneAstro({
+      title: 'Docs',
+      integrations: { katex: {}, mermaid: {} },
+    });
+    const disabled = n0ctaneAstro({
+      title: 'Docs',
+      integrations: { katex: false, mermaid: false },
+    });
+
+    expect(enabled.map((integration) => integration.name)).toEqual(['starlight-n0ct-astro-integrations']);
+    expect(disabled).toHaveLength(0);
+    expect(n0ctaneAstro({ title: 'Docs' })).toHaveLength(0);
   });
 
   it('shows the keyboard layout picker only when globalPicker is explicitly enabled', () => {
