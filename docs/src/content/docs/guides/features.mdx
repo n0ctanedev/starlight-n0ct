@@ -71,6 +71,28 @@ npx @n0ctanedev/starlight-n0ct add linksValidator
 
 The Blog path exclusion is added to the validator when it is enabled after Blog. The same exclusion is included when the link validator is already enabled before Blog is added.
 
+## Add the learning and rendering integrations
+
+Version 1.2.0 adds four features to the existing-project command. Run them from the N0ctane project directory:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add quiz
+npx @n0ctanedev/starlight-n0ct add codeblocks
+npx @n0ctanedev/starlight-n0ct add katex
+npx @n0ctanedev/starlight-n0ct add mermaid
+~~~
+
+- **Quiz** installs and enables `starlight-quiz` in N0ctane's Starlight plugin pipeline.
+- **Codeblocks** installs/updates `starlight-codeblocks` and preserves N0ctane's existing option bundle. It is already enabled by default in a fresh N0ctane project; use this command to restore it or upgrade its options.
+- **KaTeX** installs the Unified Markdown processor, `remark-math`, `rehype-katex`, and KaTeX with the mhchem extension. It adds the `n0ctaneAstro(n0ctConfig)` helper to the Astro integrations array.
+- **Mermaid** installs `astro-mermaid` and `mermaid`, then adds the same Astro helper so the diagram renderer is registered before Starlight.
+
+When adding one of these features to a project that depends on `@n0ctanedev/starlight-n0ct@1.1.0`, the command updates that dependency to `^1.2.0` so the new config keys are recognized. For KaTeX, it also pins the transitive KaTeX dependency through npm-compatible `overrides` and Yarn `resolutions`. The package manager then installs the updated dependencies.
+
+For KaTeX and Mermaid, the CLI expects the usual N0ctane Astro config shape: an imported `n0ctConfig`, a `defineConfig({ ... })` call, and a literal `integrations: []` array. If your config is structured differently, the command stops and explains the manual `n0ctaneAstro(n0ctConfig)` change instead of rewriting your custom configuration.
+
+Read the short [integration overview](/integrations/) and the individual [KaTeX](/integrations/katex/), [Quiz](/integrations/quiz/), [Codeblocks](/integrations/codeblocks/), and [Mermaid](/integrations/mermaid/) pages for examples and upstream documentation.
+
 ## Package manager and install options
 
 The command detects npm, pnpm, yarn, or bun from the project's lockfile. Override the detection with --pm:
@@ -102,5 +124,9 @@ For projects not initialized with N0ctane, first migrate to the N0ctane config a
 | Blog | integrations.blog, sidebar.topicOptions.exclude | Adds a first post under the chosen path; adds Blog schema | starlight-blog, starlight-sidebar-topics |
 | Versioning | versioning, including Blog exclusions | Adds the versions collection loader | starlight-versions |
 | Optional integration | integrations plus the integration key | No content files | Uses the bundled integration |
+| Quiz | integrations.quiz | No content files | starlight-quiz |
+| Codeblocks | integrations.codeblocks | No content files | starlight-codeblocks |
+| KaTeX | integrations.katex plus Astro helper | Uses Markdown math and mhchem syntax | remark-math, rehype-katex, katex |
+| Mermaid | integrations.mermaid plus Astro helper | Uses Mermaid fenced blocks | astro-mermaid, mermaid |
 
 The commands are safe to rerun for already-enabled features: existing Blog prefixes and integration options are retained. Review the config diff and run a production build after adding features.

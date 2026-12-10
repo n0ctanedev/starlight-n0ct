@@ -12,6 +12,7 @@ const config = {
     topics: [
       { label: 'Start here', id: 'start', icon: 'lucide:rocket', link: '/getting-started/', items: ['getting-started', 'contributing', 'changelog'] },
       { label: 'Guides', id: 'guides', icon: 'lucide:book-open', link: '/guides' },
+      { label: 'Integrations', id: 'integrations', icon: 'lucide:blocks', link: '/integrations' },
       { label: 'Components', id: 'components', icon: 'lucide:blocks', link: '/components' },
       { label: 'Showcase', id: 'showcase', icon: 'lucide:sparkles', link: '/showcase' },
       { label: 'Reference', id: 'reference', icon: 'lucide:library', link: '/reference' },
@@ -19,13 +20,13 @@ const config = {
   },
   versioning: {
     versions: [{ slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' }],
-    current: { label: 'v1.0.0', redirect: 'same-page' },
+    current: { label: 'v1.2.0', redirect: 'same-page' },
     exclude: ['blog/**'],
   },
   integrations: {
     basePath: {},
     announcement: {
-      announcements: [{ id: 'n0ctane-v100-release', content: 'Starlight-N0ct v1.0.0 is here — explore the theme system, component library, keyboard-first installer, and Blog + Docs template.' }],
+      announcements: [{ id: 'n0ctane-v120-release', content: 'Starlight-N0ct v1.2.0 is here — explore KaTeX + mhchem, interactive quizzes, Mermaid diagrams, and advanced code blocks.' }],
     },
     // The keyboard layout selector appears in the header only when explicitly enabled.
     kbd: { globalPicker: true },
@@ -50,6 +51,10 @@ const config = {
       },
     },
     imageZoom: {},
+    quiz: {},
+    codeblocks: {},
+    katex: {},
+    mermaid: {},
   },
   icons: {
     iconDir: './src/icons',

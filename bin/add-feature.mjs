@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageData = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
-const integrationNames = ['basePath', 'announcement', 'kbd', 'llmsTxt', 'scrollToTop', 'llmActions', 'sidebarSwipe', 'linksValidator', 'imageZoom'];
+const integrationNames = ['basePath', 'announcement', 'kbd', 'llmsTxt', 'scrollToTop', 'llmActions', 'sidebarSwipe', 'linksValidator', 'imageZoom', 'quiz', 'codeblocks', 'katex', 'mermaid'];
 
 function skipString(text, start) {
   const quote = text[start];
@@ -204,6 +204,84 @@ function addImport(text, statement, moduleName) {
   return text.slice(0, position) + '\n' + statement + text.slice(position);
 }
 
+function addN0ctaneAstroImport(text) {
+  const moduleName = '@n0ctanedev/starlight-n0ct';
+  const pattern = /import\s+\{([^}]+)\}\s+from\s+(['"])@n0ctanedev\/starlight-n0ct\2;?/m;
+  const match = pattern.exec(text);
+  if (match) {
+    const names = match[1].split(',').map((name) => name.trim()).filter(Boolean);
+    if (names.includes('n0ctaneAstro')) return text;
+    names.push('n0ctaneAstro');
+    return text.slice(0, match.index) +
+      match[0].replace(match[1], ' ' + names.join(', ') + ' ') +
+      text.slice(match.index + match[0].length);
+  }
+  if (text.includes('n0ctaneAstro')) return text;
+  return addImport(text, "import { n0ctaneAstro } from '" + moduleName + "';", moduleName);
+}
+
+function ensureN0ctaneAstroFeatures(text) {
+  if (text.includes('...n0ctaneAstro(n0ctConfig)')) return text;
+  if (!/\bn0ctConfig\b/.test(text)) {
+    throw new Error('Could not find the standard n0ctConfig import in astro.config. Add n0ctaneAstro(n0ctConfig) to the Astro integrations array manually.');
+  }
+
+  text = addN0ctaneAstroImport(text);
+  const defineConfig = /defineConfig\s*\(\s*\{/.exec(text);
+  if (!defineConfig) {
+    throw new Error('Could not find defineConfig({ ... }) in astro.config. Add ...n0ctaneAstro(n0ctConfig) before starlight(...) manually.');
+  }
+  const root = text.indexOf('{', defineConfig.index);
+  const integrations = getProperty(text, root, 'integrations');
+  if (!integrations || text[integrations.start] !== '[') {
+    throw new Error('Could not safely locate a literal integrations: [...] array in astro.config. Add ...n0ctaneAstro(n0ctConfig) before starlight(...) manually.');
+  }
+  return text.slice(0, integrations.start + 1) +
+    '\n    ...n0ctaneAstro(n0ctConfig),' +
+    text.slice(integrations.start + 1);
+}
+
+async function updateAstroConfig(directory) {
+  const candidates = ['astro.config.mjs', 'astro.config.js', 'astro.config.ts'];
+  const path = candidates.map((name) => join(directory, name)).find(existsSync);
+  if (!path) throw new Error('Could not find astro.config.mjs, astro.config.js, or astro.config.ts. Add ...n0ctaneAstro(n0ctConfig) to the Astro integrations array manually.');
+  const text = await readFile(path, 'utf8');
+  const updated = ensureN0ctaneAstroFeatures(text);
+  await writeFile(path, updated, 'utf8');
+}
+
+function addFeatureDependencies(pkg, feature) {
+  const dependencies = {
+    quiz: ['starlight-quiz'],
+    codeblocks: ['starlight-codeblocks'],
+    katex: ['@astrojs/markdown-remark', '@astrojs/markdown-satteri', 'katex', 'rehype-katex', 'remark-math', 'satteri', 'satteri-katex'],
+    mermaid: ['astro-mermaid', 'mermaid'],
+  }[feature] ?? [];
+  pkg.dependencies ||= {};
+  for (const dependency of dependencies) {
+    if (packageData.dependencies[dependency]) {
+      pkg.dependencies[dependency] = packageData.dependencies[dependency];
+    }
+  }
+  if (feature === 'katex' && packageData.overrides?.katex) {
+    pkg.overrides ||= {};
+    pkg.overrides.katex = packageData.overrides.katex;
+    pkg.resolutions ||= {};
+    pkg.resolutions.katex = packageData.overrides.katex;
+  }
+  if (feature === 'quiz' && packageData.overrides?.['css-what']) {
+    pkg.overrides ||= {};
+    pkg.overrides['css-what'] = packageData.overrides['css-what'];
+    pkg.resolutions ||= {};
+    pkg.resolutions['css-what'] = packageData.overrides['css-what'];
+  }
+  const themePackage = '@n0ctanedev/starlight-n0ct';
+  const currentTheme = pkg.dependencies[themePackage];
+  if (typeof currentTheme === 'string' && /^(?:\^|~)?1\.1\.\d+$/.test(currentTheme)) {
+    pkg.dependencies[themePackage] = '^' + packageData.version;
+  }
+}
+
 async function updateContentConfig(directory, options) {
   const candidates = ['src/content.config.ts', 'src/content.config.js', 'src/content.config.mjs'];
   let path = candidates.map((name) => join(directory, name)).find(existsSync);
@@ -398,6 +476,12 @@ export async function addFeature(options) {
     }
   }
 
+  if (feature === 'katex' || feature === 'mermaid') {
+    await updateAstroConfig(directory);
+  }
+  if (['quiz', 'codeblocks', 'katex', 'mermaid'].includes(feature)) {
+    addFeatureDependencies(pkg, feature);
+  }
   await writeFile(configPath, config, 'utf8');
   await writeFile(packagePath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
   if (options.install === false) {

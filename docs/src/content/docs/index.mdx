@@ -1,10 +1,10 @@
 ---
 title: Starlight-N0ct
-description: A complete design system for Astro Starlight, with named themes, reusable components, expressive code blocks, and a keyboard-first installer.
+description: A complete Astro Starlight design system with named themes, reusable components, math and chemistry rendering, quizzes, diagrams, and expressive code blocks.
 template: splash
 hero:
   title: Documentation, with a point of view.
-  tagline: A cohesive design system for Astro Starlight — named color themes, expressive code, reusable components, and a keyboard-first installer.
+  tagline: A cohesive design system for Astro Starlight — named color themes, reusable components, mathematical notation, interactive content, diagrams, and expressive code.
   image:
     alt: N0ctane logo
     html: '<img data-n0ct-themed-logo data-n0ct-logo-fallback="/logos/n0ctane-dark.svg" src="/logos/n0ctane-dark.svg" alt="N0ctane logo" width="400" height="400" style="display:block;width:100%;height:auto;object-fit:contain" />'
@@ -30,7 +30,18 @@ Starlight-N0ct brings the visual layer and the practical tooling into one place.
   <DocCard title="Named themes" eyebrow="Visual system" description="Switch between distinct palettes, each with independently tuned dark and light modes." href="/reference/theme/" />
   <DocCard title="Expressive code" eyebrow="Reading experience" description="Consistent code colors, terminal and editor frames, tabs, copy controls, and diffs." href="/components/code-frames/" />
   <DocCard title="Reusable components" eyebrow="Content" description="Callouts, link cards, grids, file trees, keyboard keys, and step-by-step guides." href="/components/" />
-  <DocCard title="Integrated workflows" eyebrow="Built in" description="Optional blog, versioning, keyboard helpers, page actions, image zoom, and validation." href="/guides/integrations/" />
+  <DocCard title="Integrated workflows" eyebrow="Built in" description="Optional publishing, AI, navigation, media, mathematics, quiz, and diagram workflows." href="/guides/integrations/" />
+</DocGrid>
+
+## Technical content, built in
+
+Starlight-N0ct 1.2.0 adds a stronger authoring toolkit for technical and educational documentation.
+
+<DocGrid columns={2}>
+  <DocCard title="Math & chemistry" eyebrow="KaTeX + mhchem" description="Render equations, reaction arrows, ions, and chemical formulae." href="/integrations/katex/" />
+  <DocCard title="Interactive quizzes" eyebrow="Starlight Quiz" description="Add self-marking questions, progress tracking, and results to MDX pages." href="/integrations/quiz/" />
+  <DocCard title="Diagrams" eyebrow="Mermaid" description="Create flowcharts, sequence diagrams, timelines, and more from text." href="/integrations/mermaid/" />
+  <DocCard title="Advanced code" eyebrow="Codeblocks" description="Annotate, focus, compare, and run code examples with richer controls." href="/integrations/codeblocks/" />
 </DocGrid>
 
 ## Make the theme yours

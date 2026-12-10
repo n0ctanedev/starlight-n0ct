@@ -1,6 +1,7 @@
 import { defineConfig } from 'tsup';
 
 const bundledStarlightPlugins = [
+  'starlight-quiz',
   'starlight-base-path',
   'starlight-announcement',
   'starlight-blog',
@@ -28,6 +29,11 @@ export default defineConfig({
   noExternal: bundledStarlightPlugins,
 
   external: [
+    '@astrojs/markdown-remark',
+    '@astrojs/markdown-satteri',
+    'satteri',
+    'satteri-katex',
+    'katex',
     '@astrojs/starlight',
     '@astrojs/starlight/types',
     '@tailwindcss/vite',

@@ -157,6 +157,14 @@ function runAudit(target) {
   if (errors.size > 0 || foundAdvisories.size === 0) {
     console.error(`[audit] ${target.label}: unapproved vulnerability findings`);
     for (const error of errors) console.error(`  - ${error}`);
+    for (const [packageName, vulnerability] of Object.entries(vulnerabilities)) {
+      if (packageName !== 'css-what') continue;
+      console.error(`  Dependency details for ${packageName}:`);
+      console.error(`    range: ${vulnerability.range ?? 'unknown'}`);
+      console.error(`    nodes: ${JSON.stringify(vulnerability.nodes ?? [])}`);
+      console.error(`    fixAvailable: ${JSON.stringify(vulnerability.fixAvailable ?? null)}`);
+      console.error(`    via: ${JSON.stringify(vulnerability.via ?? [])}`);
+    }
     process.exitCode = 1;
     return;
   }

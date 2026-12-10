@@ -1,0 +1,8 @@
+---
+import N0ctFooter from './Footer.astro';
+import { QuizProgress } from 'starlight-quiz/components';
+---
+
+<!-- Compose the mobile progress widget from starlight-quiz/overrides/Footer.astro with the N0ctane footer. -->
+<QuizProgress class="sl-quiz-progress--mobile lg:sl-hidden" showHeading={false} />
+<N0ctFooter><slot /></N0ctFooter>

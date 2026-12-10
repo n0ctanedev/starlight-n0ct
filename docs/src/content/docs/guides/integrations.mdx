@@ -1,24 +1,28 @@
 ---
 title: Integrations
-description: Enable and configure the Starlight plugins bundled with N0ctane.
+description: Enable and configure the Starlight plugins and Astro integrations bundled with N0ctane.
 ---
 
-N0ctane bundles ten optional integrations. Enable an integration with an options object, disable it with false, or pass the upstream package's native options. Documentation versioning uses the separate root-level versioning option.
+N0ctane brings together optional Starlight plugins and Astro-side rendering integrations. Set a feature to an options object to enable it, or to `false` to disable it. Most options are forwarded to the upstream package.
 
 ## Available integrations
 
-| Key | What it does | Upstream package |
+| Key | What it adds | Integration layer |
 |---|---|---|
-| basePath | Prefixes root-relative links using Astro's configured base path | starlight-base-path |
-| announcement | Adds an announcement banner | starlight-announcement |
-| kbd | Adds keyboard shortcut notation and keycap support | starlight-kbd |
-| llmsTxt | Generates LLM-friendly documentation index files | starlight-llms-txt |
-| scrollToTop | Adds a floating scroll-to-top control | starlight-scroll-to-top |
-| llmActions | Adds copy/view Markdown, PDF, and open-in-LLM page actions | starlight-llm-actions |
-| sidebarSwipe | Adds touch-swipe sidebar navigation | starlight-sidebar-swipe |
-| linksValidator | Checks internal links during builds | starlight-links-validator |
-| blog | Adds posts, tags, author pages, RSS, and reading metrics | starlight-blog |
-| imageZoom | Adds an accessible image zoom viewer | starlight-image-zoom |
+| basePath | Prefixes root-relative links using Astro's configured base path | Starlight plugin |
+| announcement | Adds an announcement banner | Starlight plugin |
+| kbd | Adds keyboard shortcut notation and keycap support | Starlight plugin |
+| llmsTxt | Generates LLM-friendly documentation index files | Starlight plugin |
+| scrollToTop | Adds a floating scroll-to-top control | Starlight plugin |
+| llmActions | Adds copy/view Markdown, PDF, and open-in-LLM page actions | Starlight plugin |
+| sidebarSwipe | Adds touch-swipe sidebar navigation | Starlight plugin |
+| linksValidator | Checks internal links during builds | Starlight plugin |
+| blog | Adds posts, tags, author pages, RSS, and reading metrics | Starlight plugin |
+| imageZoom | Adds an accessible image zoom viewer | Starlight plugin |
+| quiz | Adds interactive quizzes and aggregate progress tracking | Starlight plugin |
+| codeblocks | Adds advanced code-block features on top of Expressive Code | Starlight plugin |
+| katex | Renders mathematical expressions and mhchem chemistry notation | Astro / Unified Markdown |
+| mermaid | Renders Mermaid diagrams from fenced code blocks | Astro integration |
 
 ## Example configuration
 
@@ -37,10 +41,48 @@ integrations: {
     metrics: { readingTime: true, words: 'rounded' },
   },
   imageZoom: {},
+  quiz: {},
+  codeblocks: {
+    focus: { style: 'dim' },
+    annotations: { style: 'outline' },
+    expandable: { lines: 20 },
+    runnable: false,
+  },
+  katex: {},
+  mermaid: {},
 },
 ~~~
 
-The option objects are forwarded to each upstream package, except where N0ctane supplies safe defaults or composes a component to avoid conflicts.
+Codeblocks is already enabled in N0ctane projects with its existing notation, line-state, word-diff, shell-copy, and code-tab options. The upstream defaults enable its other features unless you provide `integrations.codeblocks.only` to select a smaller set. Use `integrations.codeblocks` to customize it, or set it to `false` to disable it. Quiz, KaTeX, and Mermaid are opt-in: add an options object to enable each one.
+
+## Astro-side integrations
+
+KaTeX and Mermaid must also be registered in Astro's integration pipeline. Use the exported `n0ctaneAstro()` helper before Starlight:
+
+~~~js
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import n0ctConfig from './n0ct.config.mjs';
+import { n0ctane, n0ctaneAstro } from '@n0ctanedev/starlight-n0ct';
+
+export default defineConfig({
+  integrations: [
+    ...n0ctaneAstro(n0ctConfig),
+    starlight(n0ctane(n0ctConfig)),
+  ],
+});
+~~~
+
+The official starter templates already include this setup. N0ctane composes the setup hooks: it creates the Unified processor with math support, then lets `astro-mermaid` append its diagram transforms to the same processor. Keep the helper before Starlight in your Astro integrations array.
+
+## Upstream configuration
+
+Each feature has a short N0ctane overview and a link to its full upstream documentation:
+
+- [KaTeX + mhchem](/integrations/katex/)
+- [Interactive quizzes](/integrations/quiz/)
+- [Advanced code blocks](/integrations/codeblocks/)
+- [Mermaid diagrams](/integrations/mermaid/)
 
 ## LLM indexes
 
@@ -61,11 +103,11 @@ When kbd is enabled and no custom types are supplied, N0ctane adds macOS, Window
 
 ## Blog schema
 
-The Blog integration reads metadata from the docs content collection. Merge blogSchema into docsSchema in your content configuration. Both generated templates already do this. The post-init command performs this update for the standard N0ctane content schema, creates an initial post with sidebar.hidden enabled, and adds route exclusions for topic navigation and link validation. The docs starter includes the schema extension so Blog can be enabled later. Run npx @n0ctanedev/starlight-n0ct add blog to enable it in an existing project; the command asks for its path and installs the required schema dependencies.
+The Blog integration reads metadata from the docs content collection. Merge blogSchema into docsSchema in your content configuration. Both generated templates already do this. The post-init command performs this update, creates an initial post with sidebar.hidden enabled, and adds route exclusions for topic navigation and link validation. Run `npx @n0ctanedev/starlight-n0ct add blog` to enable it in an existing project.
 
 ## Sidebar and versioning interactions
 
-List/dropdown sidebar topics and Blog route generation can share the same site. Blog-generated routes should remain excluded from topic routing where needed. Documentation versioning is configured separately and should generally exclude blog routes so posts keep stable URLs. Adding Blog or versioning with n0ct add keeps this exclusion in place regardless of which feature is enabled first. See the [existing-project feature guide](/guides/features/).
+List/dropdown sidebar topics and Blog route generation can share the same site. Blog-generated routes should remain excluded from topic routing where needed. Documentation versioning is configured separately and should generally exclude blog routes so posts keep stable URLs. Adding Blog or versioning with `n0ct add` keeps this exclusion in place regardless of which feature is enabled first. See the [existing-project feature guide](/guides/features/).
 
 ## Upstream documentation
 
@@ -78,3 +120,7 @@ List/dropdown sidebar topics and Blog route generation can share the same site. 
 - [Links validator](https://github.com/HiDeoo/starlight-links-validator)
 - [Blog](https://github.com/HiDeoo/starlight-blog)
 - [Image zoom](https://github.com/HiDeoo/starlight-image-zoom)
+- [Quiz](https://ewels.github.io/starlight-quiz/)
+- [Codeblocks](https://ewels.github.io/starlight-codeblocks/)
+- [KaTeX](https://katex.org/docs)
+- [Mermaid](https://www.npmjs.com/package/astro-mermaid)

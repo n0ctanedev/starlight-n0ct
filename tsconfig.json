@@ -51,7 +51,8 @@
       "starlight-versions": [
         "./src/type-shims/starlight-versions.d.ts"
       ]
-    }
+    },
+    "allowImportingTsExtensions": true
   },
   "include": [
     "src/**/*.ts",

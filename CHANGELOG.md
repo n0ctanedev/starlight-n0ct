@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+- Add KaTeX math rendering with the mhchem extension for chemical formulae, reactions, and ions.
+- Add Starlight Quiz for interactive questions, page progress tracking, and quiz results.
+- Add the Starlight Codeblocks configuration surface while preserving N0ctane's existing curated code-block defaults.
+- Add Mermaid diagrams through the Astro Mermaid integration, with a shared Astro config hook so Mermaid and KaTeX can compose on the same Unified Markdown processor.
+- Expose `n0ctaneAstro(n0ctConfig)` for the Astro-side integrations and include it in both project templates.
+- Extend the interactive installer and `n0ct add` to configure Quiz, Codeblocks, KaTeX, and Mermaid in existing N0ctane projects. Upgrading from a 1.1.x dependency updates the N0ctane package to `^1.2.0`.
+- Add dedicated integration guides, upstream documentation links, and a live showcase for equations, chemistry notation, quizzes, diagrams, and advanced code examples.
+- Pin KaTeX to the patched `0.19.1` release through package overrides.
+
 ## 1.0.0
 
 First stable release of N0ctane for Astro Starlight.

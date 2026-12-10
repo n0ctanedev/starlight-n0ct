@@ -25,7 +25,8 @@ Usage:
 
 Features:
   blog, versioning, basePath, announcement, kbd, llmsTxt,
-  scrollToTop, llmActions, sidebarSwipe, linksValidator, imageZoom
+  scrollToTop, llmActions, sidebarSwipe, linksValidator, imageZoom,
+  quiz, codeblocks, katex, mermaid
 
 Options:
   --yes, -y              Use recommended defaults without prompts
@@ -324,6 +325,10 @@ async function promptForAnswers(defaults, enabledByDefault, yes, requestedTempla
       { value: 'linksValidator', label: 'Link validator', description: 'Check local documentation links during production builds.' },
       { value: 'blog', label: 'Blog', description: 'Add posts, tags, author pages, RSS, and reading-time metadata.' },
       { value: 'imageZoom', label: 'Image zoom', description: 'Open documentation images in an accessible zoom viewer.' },
+      { value: 'quiz', label: 'Interactive quizzes', description: 'Add self-marking quizzes, progress tracking, and results to MDX pages.' },
+      { value: 'codeblocks', label: 'Advanced code blocks', description: 'Enable annotations, line states, code tabs, runnable examples, and more.' },
+      { value: 'katex', label: 'KaTeX + mhchem', description: 'Render inline/block equations and chemical notation in Markdown and MDX.' },
+      { value: 'mermaid', label: 'Mermaid diagrams', description: 'Render flowcharts, sequence diagrams, and other diagrams from fenced code blocks.' },
     ];
     const selectedPlugins = await runList({
       title: template === 'blog'
@@ -404,6 +409,10 @@ function createN0ctConfig(answers) {
         }
       : false,
     imageZoom: enabled.has('imageZoom') ? {} : false,
+    quiz: enabled.has('quiz') ? {} : false,
+    codeblocks: enabled.has('codeblocks') ? {} : false,
+    katex: enabled.has('katex') ? {} : false,
+    mermaid: enabled.has('mermaid') ? {} : false,
   };
 
   const n0ctaneColors = {
@@ -521,6 +530,7 @@ function packageVersions() {
   const lucideVersion = themePackage.dependencies?.['@iconify-json/lucide']
     ?? themePackage.peerDependencies?.['@iconify-json/lucide']
     ?? '^1.2.155';
+  const dependency = (name, fallback) => themePackage.dependencies?.[name] ?? fallback;
 
   return {
     astro: astroVersion,
@@ -532,6 +542,14 @@ function packageVersions() {
     'starlight-sidebar-topics': topicsVersion,
     // The content config registers docsVersionsLoader so versioning can be enabled later.
     'starlight-versions': versionsVersion,
+    'starlight-quiz': dependency('starlight-quiz', '^1.0.3'),
+    'starlight-codeblocks': dependency('starlight-codeblocks', '^1.4.1'),
+    '@astrojs/markdown-remark': dependency('@astrojs/markdown-remark', '^7.4.12'),
+    'astro-mermaid': dependency('astro-mermaid', '^2.2.0'),
+    mermaid: dependency('mermaid', '^12.2.0'),
+    katex: dependency('katex', '^0.19.1'),
+    'rehype-katex': dependency('rehype-katex', '^7.0.1'),
+    'remark-math': dependency('remark-math', '^6.0.0'),
     vite: viteVersion,
   };
 }
@@ -619,6 +637,10 @@ async function main() {
     'scrollToTop',
     'sidebarSwipe',
     'imageZoom',
+    'quiz',
+    'codeblocks',
+    'katex',
+    'mermaid',
   ];
 
   const answers = await promptForAnswers(defaults, recommendedIntegrations, options.yes, options.template, options.blogPath);
@@ -655,6 +677,13 @@ async function main() {
     },
     engines: { node: '>=22.22.0' },
     allowScripts: { esbuild: true },
+    overrides: {
+      ...(themePackage.overrides?.esbuild ? { esbuild: themePackage.overrides.esbuild } : {}),
+      ...(themePackage.overrides?.katex ? { katex: themePackage.overrides.katex } : {}),
+    },
+    resolutions: {
+      ...(themePackage.overrides?.katex ? { katex: themePackage.overrides.katex } : {}),
+    },
     dependencies: Object.fromEntries(
       Object.entries(packageVersions()).filter(([name]) => name !== 'vite'),
     ),

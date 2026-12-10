@@ -12,6 +12,7 @@ import DocGrid from '@n0ctanedev/starlight-n0ct/components/docs/DocGrid.astro';
 import FileTree from '@n0ctanedev/starlight-n0ct/components/docs/FileTree.astro';
 import Kbd from '@n0ctanedev/starlight-n0ct/components/docs/Kbd.astro';
 import Steps from '@n0ctanedev/starlight-n0ct/components/docs/Steps.astro';
+import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 The live demo is a real Starlight site built with this package. These examples are rendered by the same components and theme tokens available to package consumers.
 
@@ -84,10 +85,60 @@ print(title)
 
 :::
 
+## Mathematical and chemical notation
+
+Inline math: $E = mc^2$.
+
+Display math:
+
+$
+\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
+$
+
+mhchem chemistry notation:
+
+$
+\ce{2H2 + O2 -> 2H2O}
+$
+
+## Mermaid diagrams
+
+```mermaid
+flowchart LR
+  A[Write a Mermaid block] --> B[Build with Astro]
+  B --> C[Render the diagram]
+```
+
+## Interactive quizzes
+
+<Quiz>
+Which of these are included in Starlight-N0ct 1.2.0?
+
+- [x] KaTeX + mhchem
+- [x] Interactive quizzes
+- [x] Mermaid diagrams
+- [ ] A built-in database engine
+
+The first three are documented on the new Integrations pages.
+</Quiz>
+
+<QuizResults />
+
+## Advanced code blocks
+
+Focus attributes highlight the lines that matter in a longer example:
+
+```ts focus={2-3} title="src/square.ts"
+export function square(value: number) {
+  const result = value * value;
+  return result;
+}
+```
+
 ## Theme and appearance
 
 Switch between named palettes and Dark/Light in the site header. Then visit the [theme playground](/reference/theme/#live-theme-playground) to edit the palette and inspect the preview.
 
 ## Enabled integrations
 
-The demo enables Blog, LLM page actions, llms.txt generation, image zoom, keyboard hints, swipe navigation, link validation, announcements, and scroll-to-top. Documentation versioning is enabled with v1.0.0 current and v0.2.0 archived.
+The demo enables Blog, Quiz, KaTeX + mhchem, Codeblocks, Mermaid, LLM page actions, llms.txt generation, image zoom, keyboard hints, swipe navigation, link validation, announcements, and scroll-to-top. Documentation versioning is enabled with v1.2.0 current and v0.2.0 archived.

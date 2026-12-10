@@ -4,7 +4,7 @@
 
 **A full-featured visual system, component kit, and project installer for Astro Starlight.**
 
-A carefully tuned docs experience with named themes, genuinely independent light and dark palettes, beautiful code frames, reusable components, and optional Starlight integrations.
+A carefully tuned docs experience with named themes, genuinely independent light and dark palettes, beautiful code frames, reusable components, and an authoring toolkit for mathematics, chemistry, quizzes, and diagrams.
 
 [![npm version](https://img.shields.io/npm/v/@n0ctanedev/starlight-n0ct?label=npm&color=cb4bdb)](https://www.npmjs.com/package/@n0ctanedev/starlight-n0ct)
 [![npm downloads](https://img.shields.io/npm/dm/@n0ctanedev/starlight-n0ct?label=downloads&color=8657e8)](https://www.npmjs.com/package/@n0ctanedev/starlight-n0ct)
@@ -44,6 +44,7 @@ Starlight-N0ct (N0ctane) gives Astro Starlight a coherent visual language withou
 - **A real design-token system.** Palette colors resolve into surfaces, text, borders, focus states, semantic colors, code colors, gradients, shadows, and Tailwind utilities.
 - **Code frames that feel native.** Expressive Code retains copy controls, titles, terminal frames, syntax highlighting, line focus, diffs, and interactive code tabs.
 - **Reusable documentation components.** Callouts, link cards, grids, file trees, keyboard keycaps, and step lists share the active theme.
+- **Technical authoring tools.** Render mathematics and chemistry with KaTeX + mhchem, add interactive quizzes, build Mermaid diagrams, and enrich code examples with Codeblocks.
 - **Useful integrations.** Enable blog, image zoom, LLM page actions, Markdown indexes, keyboard helpers, swipe navigation, link validation, announcements, and scroll-to-top.
 - **A project installer.** Generate a documentation site or a blog + documentation site, choose integrations with a keyboard menu, and install with npm, pnpm, yarn, or bun.
 
@@ -113,6 +114,10 @@ const config = {
     blog: false,
     llmsTxt: {},
     scrollToTop: {},
+    quiz: {},
+    codeblocks: {},
+    katex: {},
+    mermaid: {},
   },
 
   theme: {
@@ -154,10 +159,11 @@ Connect it in astro.config.mjs:
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import n0ctConfig from './n0ct.config.mjs';
-import { n0ctane } from '@n0ctanedev/starlight-n0ct';
+import { n0ctane, n0ctaneAstro } from '@n0ctanedev/starlight-n0ct';
 
 export default defineConfig({
   integrations: [
+    ...n0ctaneAstro(n0ctConfig),
     starlight(n0ctane(n0ctConfig)),
   ],
 });
@@ -219,8 +225,28 @@ The integrations below can be enabled with an empty object, disabled with false,
 | linksValidator | Build-time internal link checks |
 | blog | Posts, author pages, tags, RSS, and reading metrics |
 | imageZoom | Accessible image zoom |
+| quiz | Interactive MDX quizzes, page progress, and results |
+| codeblocks | Advanced code blocks, annotations, focus, line states, and runnable examples |
+| katex | Math typesetting and mhchem chemistry notation |
+| mermaid | Text-authored flowcharts, sequence diagrams, timelines, and more |
 
 See the [integration guide](https://n0ctanedev.github.io/starlight-n0ct/guides/integrations/) for configuration examples and upstream references.
+
+Codeblocks remains enabled by default with N0ctane's existing notation, line-state, word-diff, shell-copy, and code-tab options. Other Codeblocks features follow the upstream defaults unless you use its `only` option to select a smaller set. Quiz, KaTeX, and Mermaid are opt-in; enable each with an options object. KaTeX and Mermaid are Astro-side integrations, so keep `...n0ctaneAstro(n0ctConfig)` before Starlight in the Astro integrations array. The generated templates already include this helper.
+
+To add or upgrade these features in an existing N0ctane project:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add quiz
+npx @n0ctanedev/starlight-n0ct add codeblocks
+npx @n0ctanedev/starlight-n0ct add katex
+npx @n0ctanedev/starlight-n0ct add mermaid
+~~~
+
+When the project's N0ctane dependency is on 1.1.x, the add command updates it to `^1.2.0` and installs the required packages. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper.
+
+For manual KaTeX setup, pin the transitive KaTeX dependency to the patched `0.19.1` release. Use `overrides: { katex: '^0.19.1' }` with npm, pnpm, or Bun, or `resolutions: { katex: '^0.19.1' }` with Yarn. The official templates and `n0ct add katex` configure both fields for compatibility.
+
 
 ## Requirements
 

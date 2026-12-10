@@ -2,6 +2,7 @@ import type { StarlightUserConfig } from '@astrojs/starlight/types';
 import codeblocks from 'starlight-codeblocks';
 import { fileURLToPath } from 'node:url';
 import { createN0ctIntegrations, createN0ctVersioning } from './integrations.js';
+import { createN0ctAstroIntegrations } from './astro-integrations.js';
 import { normalizeN0ctConfig } from './config.js';
 import { createN0ctanePlugin } from './plugin.js';
 import { createN0ctSidebarTopics } from './sidebar-topics.js';
@@ -24,6 +25,7 @@ export type {
 export { normalizeN0ctConfig, topicToSidebar } from './config.js';
 export { createN0ctIntegrations, createN0ctVersioning } from './integrations.js';
 export { createN0ctSidebarTopics } from './sidebar-topics.js';
+export { createN0ctAstroIntegrations } from './astro-integrations.js';
 export { resolveN0ctThemeColors, resolveN0ctThemeConfig, generateN0ctThemeCss, generateN0ctThemeSetCss, validateN0ctThemeColors } from './theme-colors.js';
 export type {
   N0ctThemeColors,
@@ -85,6 +87,9 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
   const defaultCss = fileURLToPath(new URL('./styles/theme.css', import.meta.url));
   const interfaceCss = fileURLToPath(new URL('./styles/interface.css', import.meta.url));
   const componentsCss = fileURLToPath(new URL('./styles/components.css', import.meta.url));
+  const katexCss = config.integrations?.katex
+    ? fileURLToPath(import.meta.resolve('katex/dist/katex.min.css'))
+    : undefined;
   const component = (name: string) => fileURLToPath(new URL(`./components/${name}.astro`, import.meta.url));
   const themeComponents: Record<string, string> = {
     // Blog and Versions both override ThemeSelect. The composed N0ctane
@@ -96,7 +101,7 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
       : (hasGlobalKbdPicker ? 'KbdThemeSelect' : 'ThemeSelect')),
     // Keep the snapshot's native Starlight header composition; customize only its title and theme control.
     SiteTitle: component(hasBlogHeaderStart ? 'BlogSiteTitle' : 'SiteTitle'),
-    Footer: component('Footer'),
+    Footer: component(config.integrations?.quiz ? 'QuizFooter' : 'Footer'),
     Sidebar: component(config.versioning ? 'VersionedSidebar' : 'Sidebar'),
   };
   // starlight-versions and starlight-llm-actions both override PageTitle.
@@ -104,6 +109,18 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
   if (config.integrations?.llmActions !== false) {
     themeComponents.PageTitle = component(config.versioning ? 'VersionedPageTitle' : 'PageTitle');
   }
+
+  const codeblocksOptions = config.integrations?.codeblocks && typeof config.integrations.codeblocks === 'object'
+    ? config.integrations.codeblocks
+    : {};
+  const defaultCodeblocksOptions = Object.hasOwn(codeblocksOptions, 'only') ? {} : {
+    notation: {},
+    lineStates: {},
+    wordDiff: {},
+    shellCopy: {},
+    codeTabs: { control: 'tabs' },
+  };
+  const enableCodeblocks = config.integrations?.codeblocks !== false && advanced.expressiveCode !== false;
 
   const advancedExpressiveCode = typeof advanced.expressiveCode === 'object' && advanced.expressiveCode !== null
     ? advanced.expressiveCode
@@ -184,18 +201,15 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
     ...(!usesSidebarTopicsPlugin
       ? { sidebar: advancedSidebar ?? (normalizedSidebar as StarlightUserConfig['sidebar']) }
       : {}),
-    customCss: [defaultCss, interfaceCss, componentsCss, ...(advanced.customCss ?? [])],
+    customCss: [defaultCss, interfaceCss, componentsCss, ...(katexCss ? [katexCss] : []), ...(advanced.customCss ?? [])],
     components: { ...themeComponents, ...(advanced.components ?? {}) },
     expressiveCode,
     plugins: [
       // Register before plugins that might configure or replace Expressive Code.
-      ...(advanced.expressiveCode === false ? [] : [codeblocks({
-        notation: {},
-        lineStates: {},
-        wordDiff: {},
-        shellCopy: {},
-        codeTabs: { control: 'tabs' },
-      })]),
+      ...(enableCodeblocks ? [codeblocks({
+        ...defaultCodeblocksOptions,
+        ...codeblocksOptions,
+      } as Parameters<typeof codeblocks>[0])] : []),
       // Establish N0ctane's topic sidebar before versioning snapshots it.
       ...createN0ctSidebarTopics(config.sidebar, config.integrations),
       createN0ctanePlugin(config),
@@ -208,6 +222,11 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
       ...(advancedPlugins ?? []),
     ],
   };
+}
+
+/** Return the Astro integrations required by the enabled KaTeX and Mermaid features. */
+export function n0ctaneAstro(config: N0ctaneOptions): import('astro').AstroIntegration[] {
+  return createN0ctAstroIntegrations(config);
 }
 
 /** Identity helper for JS and TS config files with editor type inference. */

@@ -368,6 +368,14 @@ export interface N0ctConfig {
     blog?: N0ctPluginOptions;
     /** Enables image zoom for supported documentation images. */
     imageZoom?: N0ctPluginOptions;
+    /** Adds interactive quizzes to MDX pages through starlight-quiz. */
+    quiz?: N0ctPluginOptions;
+    /** Configures the N0ctane code-block feature set. Enabled by default. */
+    codeblocks?: N0ctPluginOptions;
+    /** Enables compile-time KaTeX rendering, including the mhchem extension. */
+    katex?: N0ctPluginOptions;
+    /** Enables Mermaid diagrams through the Astro Mermaid integration. */
+    mermaid?: N0ctPluginOptions;
   };
   /** Footer content rendered by the N0ctane footer component. */
   footer?: {
