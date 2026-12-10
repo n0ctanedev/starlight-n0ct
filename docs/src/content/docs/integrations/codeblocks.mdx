@@ -22,6 +22,17 @@ integrations: {
 },
 ~~~
 
+To replace the curated preset with a specific feature set, use the upstream `only` option. Features not listed are disabled:
+
+~~~js
+integrations: {
+  codeblocks: {
+    only: ['focus', 'lineStates', 'codeTabs', 'splitDiff'],
+    focus: { style: 'dim' },
+  },
+},
+~~~
+
 The `codeblocks: false` setting disables the plugin. It is also omitted when advanced Starlight configuration explicitly sets `starlight.expressiveCode: false`.
 
 ## Quick examples
