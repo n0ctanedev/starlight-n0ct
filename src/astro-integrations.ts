@@ -38,8 +38,25 @@ function katexIntegration(options: Record<string, unknown>): AstroIntegration {
             rehypePlugins?: unknown[];
             [key: string]: unknown;
           };
+        const mdxNodeTypes = [
+          'mdxFlowExpression',
+          'mdxJsxFlowElement',
+          'mdxJsxTextElement',
+          'mdxTextExpression',
+          'mdxjsEsm',
+        ];
+        const existingRemarkRehype = existingOptions.remarkRehype ?? {};
         const processor = unified({
           ...existingOptions,
+          remarkRehype: {
+            ...existingRemarkRehype,
+            // Preserve MDX ESM/JSX nodes through remark-rehype so rehype-raw
+            // can handle raw HTML without attempting to compile MDX nodes.
+            passThrough: [
+              ...((existingRemarkRehype as { passThrough?: string[] }).passThrough ?? []),
+              ...mdxNodeTypes,
+            ],
+          } as never,
           remarkPlugins: [
             ...(existingOptions.remarkPlugins ?? []),
             ...(markdown.remarkPlugins ?? []),
