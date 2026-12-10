@@ -178,7 +178,12 @@
 
     const showFinishedDialog = () => {
       const dialog = getElement<HTMLDialogElement>('[data-pomodoro-finished]');
-      if (dialog && !dialog.open) dialog.showModal();
+      if (!dialog) return;
+      if (!dialog.dataset.pomodoroCancelGuard) {
+        dialog.dataset.pomodoroCancelGuard = 'true';
+        dialog.addEventListener('cancel', (event) => event.preventDefault());
+      }
+      if (!dialog.open) dialog.showModal();
     };
 
     const render = () => {
@@ -257,10 +262,7 @@
     };
 
     const tick = () => {
-      if (!timer || timer.status !== 'running') {
-        render();
-        return;
-      }
+      if (!timer || timer.status !== 'running') return;
       const remaining = remainingMilliseconds();
       if (remaining <= 0) {
         completeTimer();
