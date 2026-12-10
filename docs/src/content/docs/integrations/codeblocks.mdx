@@ -4,11 +4,11 @@ description: Enrich code examples with annotations, focus, diffs, tabs, and runn
 topic: integrations
 ---
 
-[Starlight Codeblocks](https://ewels.github.io/starlight-codeblocks/) extends Expressive Code with features that make technical examples easier to explain. N0ctane already bundles it and enables a curated default set; you do not need to add another plugin to your Astro configuration.
+[Starlight Codeblocks](https://ewels.github.io/starlight-codeblocks/) extends Expressive Code with features that make technical examples easier to explain. N0ctane already bundles and registers it; you do not need to add another plugin to your Astro configuration.
 
 ## Default N0ctane features
 
-The default preset enables comment notation, line states, word-level diffs, smart shell copying, and code tabs. Other Codeblocks features can be configured through `integrations.codeblocks`. Set a feature to `false` to switch it off, or pass its native options object:
+N0ctane preserves its existing options for comment notation, line states, word-level diffs, smart shell copying, and code tabs. Other Codeblocks features follow the upstream defaults and can be customized through `integrations.codeblocks`. Set a feature to `false` to switch it off, or pass its native options object:
 
 ~~~js
 integrations: {
@@ -22,7 +22,7 @@ integrations: {
 },
 ~~~
 
-To replace the curated preset with a specific feature set, use the upstream `only` option. Features not listed are disabled:
+To restrict Codeblocks to a specific feature set, use the upstream `only` option. Features not listed are disabled:
 
 ~~~js
 integrations: {
@@ -34,6 +34,8 @@ integrations: {
 ~~~
 
 The `codeblocks: false` setting disables the plugin. It is also omitted when advanced Starlight configuration explicitly sets `starlight.expressiveCode: false`.
+
+To add or refresh Codeblocks in an existing N0ctane project, run `npx @n0ctanedev/starlight-n0ct add codeblocks`.
 
 ## Quick examples
 
@@ -52,7 +54,7 @@ Mark a line with a diagnostic comment:
 const port = process.env.PORT ?? 3000; // [!code warning]
 ~~~
 
-Set individual options to `false` to disable a feature. The upstream plugin enables features by default; N0ctane keeps its existing curated preset unless you customize it. See the upstream feature pages for the complete syntax and behavior.
+Set individual options to `false` to disable a feature. The `only` option is useful when you want an allowlist rather than the upstream default feature set. See the upstream feature pages for the complete syntax and behavior.
 
 ## Full documentation
 
