@@ -132,13 +132,15 @@
   },
   "overrides": {
     "esbuild": "^0.28.2",
-    "katex": "^0.19.1"
+    "katex": "^0.19.1",
+    "css-what": "^8.1.0"
   },
   "bin": {
     "n0ct": "bin/n0ct.mjs",
     "starlight-n0ct": "bin/n0ct.mjs"
   },
   "resolutions": {
-    "katex": "^0.19.1"
+    "katex": "^0.19.1",
+    "css-what": "^8.1.0"
   }
 }
