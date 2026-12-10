@@ -110,7 +110,8 @@ try {
   assert.match(generatedWorker, /importScripts\(['"]\.\/n0ctane-notifications-sw\.js['"]\)/);
   const generatedNotificationWorker = await readFile(join(starter, 'public/n0ctane-notifications-sw.js'), 'utf8');
   assert.match(generatedNotificationWorker, /addEventListener\(['"]push['"]/);
-  assert.match(generatedNotificationWorker, /N0CT_NOTIFICATION_PREFERENCES/);
+  assert.match(generatedNotificationWorker, /addEventListener\(['"]notificationclick['"]/);
+  assert.doesNotMatch(generatedNotificationWorker, /periodicsync|N0CT_NOTIFICATION_PREFERENCES|pollInterval/);
   assert.ok(await readFile(join(starter, 'public/offline.html'), 'utf8'));
 
   const upgradedConfig = await readFile(join(starter, 'n0ct.config.mjs'), 'utf8');
@@ -186,7 +187,7 @@ try {
   assert.match(upgradedLegacyAstro, /\.\.\.n0ctaneAstro\(n0ctConfig\)/);
 
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
-  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.4.0');
+  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.5.0');
   for (const dependency of [
     'starlight-quiz',
     'starlight-codeblocks',
@@ -220,7 +221,7 @@ try {
   await installAndBuild(blog);
   await installAndBuild(legacy);
 
-  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.4.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades, npm installs, and PWA scaffolding, plus Astro builds.');
+  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.5.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades, npm installs, and PWA scaffolding, plus Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }
