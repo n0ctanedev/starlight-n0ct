@@ -250,10 +250,10 @@ const safePresets = presets.filter((preset) =>
 
   @media (max-width: 30rem) {
     .n0ct-pomodoro-setter { padding: .75rem; }
-    .n0ct-pomodoro-setter-actions { align-items: stretch; flex-direction: column; }
-    .n0ct-pomodoro-setter-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .n0ct-pomodoro-setter-presets button { padding-inline: .35rem; }
-    .n0ct-pomodoro-start { width: 100%; }
+    .n0ct-pomodoro-setter-actions { align-items: center; flex-direction: row; gap: .4rem; }
+    .n0ct-pomodoro-setter-presets { display: grid; flex: 1 1 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+    .n0ct-pomodoro-setter-presets button { min-width: 0; padding-inline: .25rem; font-size: .7rem; }
+    .n0ct-pomodoro-start { min-width: 6.25rem; width: auto; padding-inline: .5rem; font-size: .72rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
