@@ -188,7 +188,33 @@ export async function setupPwaPush({ directory = '.' } = {}) {
     if (!namespaceId) throw new Error('Could not read the KV namespace ID from Wrangler output: ' + namespaceResult.stdout + namespaceResult.stderr);
   }
 
-  if (!publicKey) {
+  // A public key in wrangler.jsonc does not prove that its matching private
+  // key is present in the deployed Worker. Inspect secret names before deciding
+  // whether the existing VAPID pair can be reused.
+  const configuredWorkerName = existingConfig?.name || workerName;
+  let existingSecretNames = [];
+  try {
+    const secretList = await run(
+      'npx',
+      ['wrangler', 'secret', 'list', '--name', configuredWorkerName, '--format', 'json'],
+      workerDirectory,
+      '',
+    );
+    const parsedSecrets = JSON.parse(secretList.stdout);
+    if (!Array.isArray(parsedSecrets)) throw new Error('Wrangler returned an unexpected secret-list response.');
+    existingSecretNames = parsedSecrets
+      .filter((secret) => secret && typeof secret.name === 'string')
+      .map((secret) => secret.name);
+  } catch (error) {
+    if (/not found|does not exist|not yet been deployed|10007/i.test(error.message)) {
+      console.log('No deployed Worker secrets were found; a fresh VAPID pair will be generated.');
+    } else {
+      throw new Error('Could not inspect existing Worker secrets safely. Refusing to guess whether the VAPID private key exists. ' + error.message);
+    }
+  }
+
+  if (!publicKey || !existingSecretNames.includes('VAPID_PRIVATE_KEY')) {
+    console.log('Generating a new VAPID key pair because the matching private key is not configured in Cloudflare.');
     const vapid = generateVapidPair();
     publicKey = vapid.publicKey;
     privateKey = vapid.privateKey;
