@@ -206,7 +206,7 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
       ...(enableCodeblocks ? [codeblocks({
         ...defaultCodeblocksOptions,
         ...codeblocksOptions,
-      })] : []),
+      } as Parameters<typeof codeblocks>[0])] : []),
       // Establish N0ctane's topic sidebar before versioning snapshots it.
       ...createN0ctSidebarTopics(config.sidebar, config.integrations),
       createN0ctanePlugin(config),
