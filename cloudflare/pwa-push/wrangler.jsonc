@@ -8,7 +8,7 @@
     "GITHUB_REPOSITORY": "n0ctanedev/starlight-n0ct",
     "DEPLOY_WORKFLOW": ".github/workflows/docs.yml",
     "DEPLOY_BRANCH": "main",
-    "VAPID_PUBLIC_KEY": "",
+    "VAPID_PUBLIC_KEY": "BLuzjZRlleML05vZCY6088-U8X0MhaI4JxM_mBgCrC1ffKR0IwSSonsevPXYcEpafJFNqTFdRI1O6Q_Lgj1yZuY",
     "VAPID_SUBJECT": "mailto:n0ctanedev@gmail.com"
   },
   "kv_namespaces": [
@@ -33,17 +33,5 @@
         "dead_letter_queue": "n0ctane-pwa-push-dead-letter"
       }
     ]
-  },
-  "observability": {
-    "enabled": true,
-    "logs": {
-      "enabled": true,
-      "invocation_logs": true,
-      "head_sampling_rate": 1
-    },
-    "traces": {
-      "enabled": true,
-      "head_sampling_rate": 0.1
-    }
   }
 }
