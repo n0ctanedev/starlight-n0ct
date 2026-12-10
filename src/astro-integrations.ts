@@ -38,14 +38,6 @@ function katexIntegration(options: Record<string, unknown>): AstroIntegration {
             rehypePlugins?: unknown[];
             [key: string]: unknown;
           };
-        const mdxNodeTypes = [
-          'mdxFlowExpression',
-          'mdxJsxFlowElement',
-          'mdxJsxTextElement',
-          'mdxTextExpression',
-          'mdxjsEsm',
-        ];
-        const existingRemarkRehype = existingOptions.remarkRehype ?? {};
         const processor = unified({
           ...existingOptions,
           remarkRehype: {
