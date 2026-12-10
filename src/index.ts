@@ -110,7 +110,7 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
   const codeblocksOptions = config.integrations?.codeblocks && typeof config.integrations.codeblocks === 'object'
     ? config.integrations.codeblocks
     : {};
-  const defaultCodeblocksOptions = Object.hasOwn(codeblocksOptions, 'only') ? {} : {
+  const defaultCodeblocksOptions = {
     notation: {},
     lineStates: {},
     wordDiff: {},
