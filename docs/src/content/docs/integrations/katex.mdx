@@ -21,6 +21,23 @@ integrations: {
 
 The N0ctane Astro integration registers the Markdown processor and loads the KaTeX stylesheet. Add `n0ctaneAstro(n0ctConfig)` before `starlight(n0ctane(n0ctConfig))` in the Astro integrations array. The official N0ctane templates already do this.
 
+## Dependency pin
+
+`rehype-katex` may resolve a nested KaTeX version through its dependency range. Pin the project to the patched KaTeX `0.19.1` release:
+
+~~~json
+{
+  "overrides": {
+    "katex": "^0.19.1"
+  },
+  "resolutions": {
+    "katex": "^0.19.1"
+  }
+}
+~~~
+
+Use `overrides` with npm, pnpm, and Bun; Yarn uses `resolutions`. The N0ctane templates and `n0ct add katex` configure these automatically.
+
 ## Mathematical expressions
 
 Use single dollar signs for inline expressions:
