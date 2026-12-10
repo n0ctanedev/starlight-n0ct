@@ -254,7 +254,7 @@ function addFeatureDependencies(pkg, feature) {
   const dependencies = {
     quiz: ['starlight-quiz'],
     codeblocks: ['starlight-codeblocks'],
-    katex: ['@astrojs/markdown-remark', 'katex', 'rehype-katex', 'remark-math'],
+    katex: ['@astrojs/markdown-remark', '@astrojs/markdown-satteri', 'katex', 'rehype-katex', 'remark-math', 'satteri', 'satteri-katex'],
     mermaid: ['astro-mermaid', 'mermaid'],
   }[feature] ?? [];
   pkg.dependencies ||= {};
