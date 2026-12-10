@@ -83,11 +83,11 @@ npx @n0ctanedev/starlight-n0ct add mermaid
 ~~~
 
 - **Quiz** installs and enables `starlight-quiz` in N0ctane's Starlight plugin pipeline.
-- **Codeblocks** installs/updates `starlight-codeblocks` and enables its curated preset. It is already enabled by default in a fresh N0ctane project; use this command to restore it or upgrade its options.
+- **Codeblocks** installs/updates `starlight-codeblocks` and preserves N0ctane's existing option bundle. It is already enabled by default in a fresh N0ctane project; use this command to restore it or upgrade its options.
 - **KaTeX** installs the Unified Markdown processor, `remark-math`, `rehype-katex`, and KaTeX with the mhchem extension. It adds the `n0ctaneAstro(n0ctConfig)` helper to the Astro integrations array.
 - **Mermaid** installs `astro-mermaid` and `mermaid`, then adds the same Astro helper so the diagram renderer is registered before Starlight.
 
-When adding one of these features to a project that depends on `@n0ctanedev/starlight-n0ct@1.1.0`, the command updates that dependency to `^1.2.0` so the new config keys are recognized. The package manager then installs the updated dependencies.
+When adding one of these features to a project that depends on `@n0ctanedev/starlight-n0ct@1.1.0`, the command updates that dependency to `^1.2.0` so the new config keys are recognized. For KaTeX, it also pins the transitive KaTeX dependency through npm-compatible `overrides` and Yarn `resolutions`. The package manager then installs the updated dependencies.
 
 For KaTeX and Mermaid, the CLI expects the usual N0ctane Astro config shape: an imported `n0ctConfig`, a `defineConfig({ ... })` call, and a literal `integrations: []` array. If your config is structured differently, the command stops and explains the manual `n0ctaneAstro(n0ctConfig)` change instead of rewriting your custom configuration.
 
