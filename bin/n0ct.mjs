@@ -543,7 +543,7 @@ function packageVersions() {
     // The content config registers docsVersionsLoader so versioning can be enabled later.
     'starlight-versions': versionsVersion,
     'starlight-quiz': dependency('starlight-quiz', '^1.0.3'),
-    'starlight-codeblocks': dependency('starlight-codeblocks', '^1.5.0'),
+    'starlight-codeblocks': dependency('starlight-codeblocks', '^1.4.1'),
     '@astrojs/markdown-remark': dependency('@astrojs/markdown-remark', '^7.4.12'),
     'astro-mermaid': dependency('astro-mermaid', '^2.2.0'),
     mermaid: dependency('mermaid', '^12.2.0'),
