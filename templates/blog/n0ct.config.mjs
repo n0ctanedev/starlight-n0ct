@@ -64,6 +64,10 @@ const config = {
       },
     },
     imageZoom: {},
+    quiz: {},
+    codeblocks: {},
+    katex: {},
+    mermaid: {},
   },
   starlight: {
     logo: {
