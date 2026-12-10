@@ -8,7 +8,7 @@ N0ctane adds [KaTeX](https://katex.org/) rendering to Markdown and MDX through A
 
 ## Configuration
 
-KaTeX is enabled by default in N0ctane projects. Configure its native `rehype-katex` options through `integrations.katex`, or set it to `false` to disable it.
+KaTeX is opt-in. Set `integrations.katex` to an options object to enable it, or to `false` to keep it disabled.
 
 ~~~js
 integrations: {
