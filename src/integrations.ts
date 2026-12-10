@@ -7,6 +7,7 @@ import llmsTxt from 'starlight-llms-txt';
 import linksValidator from 'starlight-links-validator';
 import scrollToTop from 'starlight-scroll-to-top';
 import sidebarSwipe from 'starlight-sidebar-swipe';
+import starlightQuiz from 'starlight-quiz';
 import { starlightBasePath } from 'starlight-base-path';
 import starlightVersions from 'starlight-versions';
 import type { StarlightPlugin } from '@astrojs/starlight/types';
@@ -16,7 +17,9 @@ import type { N0ctConfig, N0ctPluginOptions } from './types.js';
 // Starlight `plugins` list, not the Astro `integrations` list.
 type PluginFactory = (options?: Record<string, unknown>) => StarlightPlugin;
 
-const factories: Record<keyof NonNullable<N0ctConfig['integrations']>, PluginFactory> = {
+type StarlightIntegrationName = Exclude<keyof NonNullable<N0ctConfig['integrations']>, 'codeblocks' | 'katex' | 'mermaid'>;
+
+const factories: Record<StarlightIntegrationName, PluginFactory> = {
   basePath: starlightBasePath as PluginFactory,
   announcement: announcement as PluginFactory,
   kbd: kbd as PluginFactory,
@@ -27,6 +30,7 @@ const factories: Record<keyof NonNullable<N0ctConfig['integrations']>, PluginFac
   linksValidator: linksValidator as PluginFactory,
   blog: blog as PluginFactory,
   imageZoom: imageZoom as PluginFactory,
+  quiz: starlightQuiz as PluginFactory,
 };
 
 const defaultKeyboardTypes = [
