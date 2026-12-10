@@ -31,7 +31,7 @@ const config = {
         {
           id: 'n0ctane-v140-release',
           variant: 'tip',
-          content: 'Starlight-N0ct v1.4.0 is here — embed the PomodoroSetter on any page, then keep the active timer visible while browsing.',
+          content: 'Starlight-N0ct v1.4.0 brings stronger documentation integrations, PWA notifications, and refinements to the authoring experience.',
         },
         {
           id: 'n0ctane-v130-release',

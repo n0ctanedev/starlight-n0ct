@@ -5,7 +5,6 @@ import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 import SiteTitle from 'virtual:starlight/components/SiteTitle';
 import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
 import NavItem from './NavItem.astro';
-import Pomodoro from './Pomodoro.astro';
 import PwaNotifications from './PwaNotifications.astro';
 import type { N0ctNavbarConfig, N0ctNavControl, N0ctNavPosition, N0ctNavbarLink } from '../types.js';
 
@@ -72,7 +71,6 @@ const isHere = (control: N0ctNavControl) => (nav.placements?.[control] ?? defaul
 
   {isHere('language') && showLanguage && <div class="noct-language-select print:hidden"><LanguageSelect /></div>}
 
-  {position === 'right' && <Pomodoro />}
 
   {position === 'right' && showPwaInstall && (
     <button class="noct-pwa-install print:hidden" type="button" data-n0ct-pwa-install hidden>
