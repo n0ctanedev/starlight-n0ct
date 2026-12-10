@@ -199,6 +199,7 @@ export async function setupPwaPush({ directory = '.' } = {}) {
     console.log('Creating the Cloudflare Queue for reliable push fan-out...');
     try {
       await run('npx', ['wrangler', 'queues', 'create', queueName], workerDirectory, '');
+      await run('npx', ['wrangler', 'queues', 'create', 'n0ctane-pwa-push-dead-letter'], workerDirectory, '');
     } catch (error) {
       if (!/already exists|already been created/i.test(error.message)) throw error;
     }
