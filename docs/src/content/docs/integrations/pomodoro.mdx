@@ -1,0 +1,40 @@
+---
+title: Focus timer
+description: Use the built-in site-wide Pomodoro timer, configure durations, and understand its sound and completion behavior.
+sidebar:
+  label: Focus timer
+topic: integrations
+---
+
+The N0ctane header includes a built-in focus timer. It is available on every page without an additional dependency or configuration entry.
+
+## Start a session
+
+1. Select **Focus timer** in the site header.
+2. Enter a duration in hours, minutes, and seconds. Hours support values up to 99; minutes and seconds range from 0 to 59.
+3. Choose a quick preset (5, 25, or 50 minutes) to fill the fields, or enter your own duration.
+4. Select **Start timer**.
+
+A duration greater than zero is required. Starting a new session replaces the current timer.
+
+## Floating progress bar
+
+While the timer is running or paused, a floating bar appears at the bottom of the viewport with 10dvw of horizontal space on each side on larger screens. It contains a progress indicator, the remaining time, and controls:
+
+- **Pause / Resume** temporarily stops or continues the countdown.
+- **Adjust** opens the duration editor. Starting from it replaces the current session.
+- **Reset** clears the active session.
+
+The time uses a compact display: MM:SS below one hour, and HH:MM:SS when at least one hour remains. The zero-hour field is omitted.
+
+## Sound and completion
+
+The last five seconds each produce a short beep. At zero, the timer plays a deeper completion tone and opens a modal **Time’s up** screen. The dialog uses the browser’s modal layer, so the page behind it is dimmed and cannot be interacted with until the visitor dismisses the dialog or starts a new session.
+
+Sound is generated with the Web Audio API and is initialized from the user’s Start action. Browsers that block audio or do not expose Web Audio may not play the tones; the visual countdown and completion dialog still work.
+
+## Session persistence
+
+The timer stores its deadline and status in local storage. It therefore remains accurate across Starlight client-side navigation and page reloads in the same browser profile. A paused timer stores its remaining duration. The timer is local to that browser and does not synchronize across devices.
+
+The control is mounted by N0ctane’s built-in header. Projects that replace the Starlight Header component through advanced configuration also replace the location where this control is rendered.

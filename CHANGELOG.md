@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0
+
+- Add a site-wide Pomodoro timer to the N0ctane header with custom hour, minute, and second durations plus quick presets.
+- Add a persistent floating progress bar with pause, resume, adjust, and reset controls.
+- Add final-five-second countdown beeps, a stronger completion tone, and a modal Time’s up overlay that blocks interaction with the page behind it.
+- Preserve timer deadlines across client-side navigation and reloads in the same browser profile.
+- Add a live timer showcase, usage guide, and a stacked 1.2.0 / 1.3.0 / 1.4.0 release announcement set.
+- Update starter templates and the existing-project feature updater to target package version 1.4.0.
+
+
 ## 1.3.0
 
 - Add opt-in Progressive Web App support with a base-path-aware web app manifest, PNG install icons, scoped service worker, and offline fallback page.

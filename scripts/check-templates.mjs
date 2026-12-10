@@ -166,8 +166,10 @@ try {
   await addFeature({ feature: 'codeblocks', directory: legacy, install: false });
   await addFeature({ feature: 'katex', directory: legacy, install: false });
   await addFeature({ feature: 'mermaid', directory: legacy, install: false });
+  // PWA support shipped in 1.3.0; adding a later feature to a 1.3.x project
+  // should advance the installed theme dependency to the current package version.
   const prePwaPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
-  prePwaPackage.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.2.0';
+  prePwaPackage.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.3.0';
   await writeFile(legacyPackagePath, JSON.stringify(prePwaPackage, null, 2) + '\n', 'utf8');
   await addFeature({ feature: 'pwa', directory: legacy, install: false });
 
@@ -180,7 +182,7 @@ try {
   assert.match(upgradedLegacyAstro, /\.\.\.n0ctaneAstro\(n0ctConfig\)/);
 
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
-  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.3.0');
+  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.4.0');
   for (const dependency of [
     'starlight-quiz',
     'starlight-codeblocks',
@@ -214,7 +216,7 @@ try {
   await installAndBuild(blog);
   await installAndBuild(legacy);
 
-  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.3.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades, npm installs, and PWA scaffolding, plus Astro builds.');
+  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.4.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades, npm installs, and PWA scaffolding, plus Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }

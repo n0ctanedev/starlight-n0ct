@@ -278,7 +278,7 @@ function addFeatureDependencies(pkg, feature) {
   }
   const themePackage = '@n0ctanedev/starlight-n0ct';
   const currentTheme = pkg.dependencies[themePackage];
-  if (typeof currentTheme === 'string' && /^(?:\^|~)?1\.(?:1|2)\.\d+$/.test(currentTheme)) {
+  if (typeof currentTheme === 'string' && /^(?:\^|~)?1\.(?:1|2|3)\.\d+$/.test(currentTheme)) {
     pkg.dependencies[themePackage] = '^' + packageData.version;
   }
 }
