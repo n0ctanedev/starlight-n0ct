@@ -1,0 +1,20 @@
+---
+title: Choosing a PWA polling interval
+description: What the curated notification intervals mean and why browsers control the final schedule.
+date: 2026-12-09
+authors: [team]
+tags: [PWA, Notifications, Web]
+excerpt: A practical explanation of minimum polling intervals, background sync, and foreground checks.
+---
+
+The N0ctane notification settings let the site developer choose which polling intervals visitors may select. The demo offers five options: 30 minutes, 1 hour, 6 hours, 12 hours, and 24 hours.
+
+The visitor's choice is a requested minimum interval, not a promise that a notification will arrive at that exact time. When a browser supports Periodic Background Sync, it decides when the service worker is allowed to run. The browser can delay or skip a scheduled check based on its own support and resource policies.
+
+When background sync is unavailable, N0ctane checks while the page or installed app is visible. It cannot continue polling after the app has been closed.
+
+## Try the settings
+
+Open the [PWA integration guide](/integrations/pwa/) and change **Check for updates**. The selection is saved in the browser and shared with the installed app.
+
+The developer can replace the curated list with any positive whole-minute values up to 24 hours. An empty list locks the visitor to the configured default cadence and removes the interval selector.
