@@ -26,7 +26,7 @@ Set a key to `false` to disable it. An empty object enables upstream defaults. U
 
 ## Registration behavior
 
-- Codeblocks is enabled by default in N0ctane. Its curated preset includes comment notation, line states, word-level diffs, smart shell copying, and code tabs. Set `integrations.codeblocks: false` to disable it.
+- Codeblocks is enabled by default in N0ctane with its existing notation, line-state, word-diff, shell-copy, and code-tab options. Other features follow upstream defaults; use `integrations.codeblocks.only` to allowlist a smaller set or `integrations.codeblocks: false` to disable the plugin.
 - Quiz is opt-in. Set `integrations.quiz: {}` to register Starlight Quiz.
 - KaTeX and Mermaid are opt-in Astro integrations. Enable them with `integrations.katex: {}` and `integrations.mermaid: {}`; both are registered by `n0ctaneAstro(n0ctConfig)`.
 - The `n0ctaneAstro()` helper must appear before `starlight(n0ctane(...))` in the Astro integrations array. N0ctane's generated templates already include it.
