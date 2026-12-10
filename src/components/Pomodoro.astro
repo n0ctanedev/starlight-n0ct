@@ -167,6 +167,7 @@
       timer = null;
       lastCountdownSecond = -1;
       persistTimer(null);
+      window.dispatchEvent(new Event('n0ct:pomodoro-state'));
       render();
       getElement<HTMLDialogElement>('[data-pomodoro-finished]')?.close();
     };
@@ -175,6 +176,7 @@
       if (!timer || timer.status === 'complete') return;
       timer = { status: 'complete', durationMs: timer.durationMs, remainingMs: 0 };
       persistTimer(timer);
+      window.dispatchEvent(new Event('n0ct:pomodoro-state'));
       render();
       if (playSound) playCompletionBeep();
       getElement<HTMLDialogElement>('[data-pomodoro-finished]')?.querySelector<HTMLButtonElement>('[data-pomodoro-action="dismiss"]')?.focus();
@@ -206,6 +208,7 @@
         getAudioContext();
       }
       persistTimer(timer);
+      window.dispatchEvent(new Event('n0ct:pomodoro-state'));
       render();
     };
 
@@ -234,6 +237,13 @@
     window.addEventListener('storage', (event) => {
       if (event.key === storageKey) applyExternalTimer();
     });
+
+    // A reload suspends Web Audio until the visitor interacts with the page again.
+    const resumeAudioOnInteraction = () => {
+      if (timer?.status === 'running') getAudioContext();
+    };
+    document.addEventListener('pointerdown', resumeAudioOnInteraction);
+    document.addEventListener('keydown', resumeAudioOnInteraction);
 
     document.addEventListener('astro:page-load', render);
     if (timer?.status === 'running' && remainingMilliseconds() <= 0) completeTimer(false);
