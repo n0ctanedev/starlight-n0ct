@@ -1,0 +1,23 @@
+---
+title: Testing PWA update notifications
+description: A demo article for testing the opt-in Blog RSS notification channel.
+date: 2026-12-10
+authors: [team]
+tags: [PWA, Notifications, Demo]
+excerpt: This post gives the demo site a fresh RSS item for checking installed-app notifications.
+---
+
+This is a **notification test post** for the N0ctane demo site.
+
+The Blog notification channel watches the site's RSS feed. When a new item is published after a visitor has enabled the channel and completed its initial baseline check, the installed app can notify them about it.
+
+To test the flow:
+
+1. Install the demo site as a Progressive Web App using a supported browser.
+2. Open the installed app and open the notification preferences from the header.
+3. Enable **News** and grant notification permission.
+4. Keep the app installed. A newly published Blog entry after the baseline check should be eligible for a notification on a later poll.
+
+The browser controls background polling, so the selected interval is a minimum requested cadence rather than an exact delivery time. For a first-time subscriber, existing feed items are recorded as the baseline and are not sent as a backlog of notifications.
+
+This article is intentionally part of the demo content so the RSS channel has a clear, reproducible test target.

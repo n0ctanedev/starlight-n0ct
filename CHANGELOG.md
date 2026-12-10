@@ -3,7 +3,7 @@
 ## 1.4.0
 
 - Add an embeddable PomodoroSetter component with custom hour, minute, and second durations plus quick presets.
-- Replace the Pomodoro setter with a compact, heading-free two-row layout, three uniform time inputs, configurable per-instance presets, and a Start Timer action.
+- Replace the Pomodoro setter with a compact, heading-free layout: three small time inputs and a normal Start Timer button on the first row, with smaller configurable presets beneath.
 - Add a centered bottom timer HUD with a symmetric center-anchored progress bar, padded MM:SS / HH:MM:SS readout, and Reset plus Pause/Resume controls.
 - Add warning beeps at 5 minutes, 1 minute, and 30 seconds, a per-second 10-to-1 countdown, and a completion overlay with a tone that stops on close.
 - Preserve timer deadlines across client-side navigation and reloads in the same browser profile.

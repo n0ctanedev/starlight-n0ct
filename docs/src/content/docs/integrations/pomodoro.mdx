@@ -18,7 +18,7 @@ import PomodoroSetter from '@n0ctanedev/starlight-n0ct/components/PomodoroSetter
 <PomodoroSetter />
 ~~~
 
-The setter contains exactly two rows: three matching number inputs for hours, minutes, and seconds, then quick presets with a **Start Timer** action. It has no component heading or extra preview panel.
+The compact setter has no heading or preview panel. Its first row keeps the three small, evenly sized time inputs and the normal **Start Timer** button aligned together. A second, slimmer row contains the quick presets.
 
 ## Customize presets
 
@@ -34,13 +34,13 @@ Each setter can provide its own presets. The value is a duration in seconds:
 />
 ~~~
 
-When the presets prop is omitted, the defaults are 5, 25, and 50 minutes. Pass an empty array to hide the preset choices while keeping the two-row layout and start action.
+When the presets prop is omitted, the defaults are 5, 25, and 50 minutes. Pass an empty array to hide the preset row while keeping the input row and start action.
 
 Starting a session replaces the previous active or paused timer immediately. A duration must be greater than zero; hours accept 0–99, while minutes and seconds accept 0–59.
 
 ## Bottom timer HUD
 
-An active timer appears in a centered HUD attached to the bottom of the viewport, inset by 3rem on wider screens. Its remaining-time bar starts full and contracts symmetrically from both ends toward the center as the timer runs down.
+An active timer appears in a compact centered HUD attached to the bottom of the viewport, inset by 2rem on wider screens. Its remaining-time bar starts full and contracts symmetrically from both ends toward the center as the timer runs down.
 
 The remaining time is padded as minutes and seconds (05:08, 00:35). The hour field is shown only when needed (01:05:08). The left control resets the timer and dissolves the HUD; the right control pauses or resumes it.
 
@@ -54,4 +54,4 @@ The short beep is the 0.3-second CC0 1.0 sound from [Slap Alert](https://slapale
 
 The timer stores its deadline and status in local storage. It therefore remains accurate across client-side navigation and reloads in the same browser profile. Paused sessions store their remaining duration. The timer is local to that browser and does not synchronize across devices.
 
-The active timer HUD is mounted in N0ctane's global navigation group. Projects that replace the Starlight Header component through advanced configuration also replace the location where the runtime is rendered.
+The active timer HUD is mounted by N0ctane's custom Starlight Header, so it remains available while visitors navigate between documentation pages. Projects that replace the Starlight Header through advanced configuration must also render the N0ctane header/runtime for the global timer to appear.
