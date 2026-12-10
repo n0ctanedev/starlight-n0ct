@@ -198,7 +198,7 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
     ...(!usesSidebarTopicsPlugin
       ? { sidebar: advancedSidebar ?? (normalizedSidebar as StarlightUserConfig['sidebar']) }
       : {}),
-    customCss: [defaultCss, interfaceCss, componentsCss, ...(config.integrations?.katex === false ? [] : ['katex/dist/katex.min.css']), ...(advanced.customCss ?? [])],
+    customCss: [defaultCss, interfaceCss, componentsCss, ...(config.integrations?.katex && config.integrations.katex !== false ? ['katex/dist/katex.min.css'] : []), ...(advanced.customCss ?? [])],
     components: { ...themeComponents, ...(advanced.components ?? {}) },
     expressiveCode,
     plugins: [
