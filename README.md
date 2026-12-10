@@ -206,6 +206,7 @@ The package includes reusable MDX/Astro components:
 | Kbd | Themed keyboard keycap |
 | Steps | Starlight's accessible numbered step list with N0ctane styling |
 | Step | Lightweight list-item helper for composed step content |
+| PomodoroSetter | Embeddable focus-session setter; its active progress bar and completion overlay remain visible site-wide |
 
 Detailed examples, component props, and CSS hooks are in the [component documentation](https://n0ctanedev.github.io/starlight-n0ct/components/).
 
@@ -247,7 +248,7 @@ npx @n0ctanedev/starlight-n0ct add mermaid
 npx @n0ctanedev/starlight-n0ct add pwa
 ~~~
 
-When the project's N0ctane dependency is on 1.1.x or 1.2.x, the add command updates it to `^1.3.0` as needed. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper. PWA scaffolding does not add a runtime package dependency.
+When the project's N0ctane dependency is on 1.1.x, 1.2.x, or 1.3.x, the add command updates it to `^1.4.0` as needed. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper. PWA scaffolding does not add a runtime package dependency.
 
 For manual KaTeX setup, pin the transitive KaTeX dependency to the patched `0.19.1` release. Use `overrides: { katex: '^0.19.1' }` with npm, pnpm, or Bun, or `resolutions: { katex: '^0.19.1' }` with Yarn. The official templates and `n0ct add katex` configure both fields for compatibility.
 

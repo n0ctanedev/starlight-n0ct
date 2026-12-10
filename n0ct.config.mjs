@@ -20,13 +20,28 @@ const config = {
   },
   versioning: {
     versions: [{ slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' }],
-    current: { label: 'v1.2.0', redirect: 'same-page' },
+    current: { label: 'v1.4.0', redirect: 'same-page' },
     exclude: ['blog/**'],
   },
   integrations: {
     basePath: {},
     announcement: {
-      announcements: [{ id: 'n0ctane-v120-release', content: 'Starlight-N0ct v1.2.0 is here — explore KaTeX + mhchem, interactive quizzes, Mermaid diagrams, and advanced code blocks.' }],
+      displayMode: 'stack',
+      announcements: [
+        {
+          id: 'n0ctane-v140-release',
+          variant: 'tip',
+          content: 'Starlight-N0ct v1.4.0 is here — embed the PomodoroSetter on any page, then keep the active timer visible while browsing.',
+        },
+        {
+          id: 'n0ctane-v130-release',
+          content: 'Starlight-N0ct v1.3.0 adds installable PWA support, offline caching, and browser install controls.',
+        },
+        {
+          id: 'n0ctane-v120-release',
+          content: 'Starlight-N0ct v1.2.0 adds KaTeX + mhchem, interactive quizzes, Mermaid diagrams, and advanced code blocks.',
+        },
+      ],
     },
     // The keyboard layout selector appears in the header only when explicitly enabled.
     kbd: { globalPicker: true },

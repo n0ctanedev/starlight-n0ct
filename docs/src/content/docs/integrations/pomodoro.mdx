@@ -1,0 +1,48 @@
+---
+title: Focus timer
+description: Embed the focus-session setter in a page and use the site-wide countdown, sound cues, and completion overlay.
+sidebar:
+  label: Focus timer
+topic: integrations
+---
+
+The focus timer has two parts: an embeddable **setter component** that authors place where they want visitors to start a session, and a lightweight site-wide runtime that displays an active session while the visitor browses the documentation.
+
+## Add the setter to a page
+
+Import the component in any MDX page and place it where the timer controls should appear:
+
+~~~mdx
+import PomodoroSetter from '@n0ctanedev/starlight-n0ct/components/PomodoroSetter.astro';
+
+<PomodoroSetter />
+~~~
+
+The setter is not added to the site navigation. You can place it on a dedicated focus page, a study guide, or multiple pages.
+
+## Configure a session
+
+Enter a duration in hours, minutes, and seconds. Hours support values up to 99; minutes and seconds range from 0 to 59. The quick presets fill the fields with 5, 25, or 50 minutes. A duration greater than zero is required.
+
+When a session is started, the setter stores its deadline and the global timer UI appears. If another session is already running or paused, the browser asks you to confirm before resetting it and starting the new duration. Declining keeps the current session unchanged.
+
+## Floating progress bar
+
+While a session is running or paused, a floating bar appears at the bottom of the viewport with 10dvw of horizontal space on each side on larger screens. The bar remains visible across page navigation and contains a progress indicator, remaining time, and controls:
+
+- **Pause / Resume** temporarily stops or continues the countdown.
+- **Reset** clears the active session.
+
+The time uses MM:SS below one hour, and HH:MM:SS when at least one hour remains. The zero-hour field is omitted.
+
+## Sound and completion
+
+The last five seconds each produce a short beep. At zero, the timer plays a deeper completion tone and opens a modal **Time’s up** screen. The native modal dialog dims the rest of the page and makes background content inert, so only the completion dialog can be interacted with until it is dismissed.
+
+Sound is generated with the Web Audio API and initialized from the user's Start action. Browsers that block audio or do not expose Web Audio may not play the tones; the visual countdown and completion dialog still work.
+
+## Session persistence
+
+The timer stores its deadline and status in local storage. It therefore remains accurate across client-side navigation and page reloads in the same browser profile. A paused timer stores its remaining duration. The timer is local to that browser and does not synchronize across devices.
+
+The active timer UI is mounted in N0ctane's global header. Projects that replace the Starlight Header component through advanced configuration also replace the location where the active timer runtime is rendered.

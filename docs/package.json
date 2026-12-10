@@ -32,7 +32,7 @@
   "allowScripts": {
     "esbuild": true
   },
-  "version": "1.2.0",
+  "version": "1.4.0",
   "engines": {
     "node": ">=22.22.0"
   },

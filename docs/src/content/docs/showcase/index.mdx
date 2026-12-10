@@ -13,6 +13,7 @@ import FileTree from '@n0ctanedev/starlight-n0ct/components/docs/FileTree.astro'
 import Kbd from '@n0ctanedev/starlight-n0ct/components/docs/Kbd.astro';
 import Steps from '@n0ctanedev/starlight-n0ct/components/docs/Steps.astro';
 import { Quiz, QuizResults } from 'starlight-quiz/components';
+import PomodoroSetter from '@n0ctanedev/starlight-n0ct/components/PomodoroSetter.astro';
 
 The live demo is a real Starlight site built with this package. These examples are rendered by the same components and theme tokens available to package consumers.
 
@@ -124,6 +125,16 @@ The first three are documented on the new Integrations pages.
 
 <QuizResults />
 
+## Embeddable focus timer
+
+Place the setter wherever it makes sense in your documentation. This example is live: start a short session and navigate to another page to see the persistent bottom timer.
+
+<PomodoroSetter />
+
+The running bar is global; the setter itself is only rendered where you place the component. The final five seconds beep, then the completion dialog blocks the rest of the page until dismissed.
+
+[Read the focus timer guide](/integrations/pomodoro/).
+
 ## Advanced code blocks
 
 Focus attributes highlight the lines that matter in a longer example:
@@ -141,4 +152,4 @@ Switch between named palettes and Dark/Light in the site header. Then visit the 
 
 ## Enabled integrations
 
-The demo enables Blog, Quiz, KaTeX + mhchem, Codeblocks, Mermaid, LLM page actions, llms.txt generation, image zoom, keyboard hints, swipe navigation, link validation, announcements, and scroll-to-top. Documentation versioning is enabled with v1.2.0 current and v0.2.0 archived.
+The demo enables Blog, Quiz, KaTeX + mhchem, Codeblocks, Mermaid, LLM page actions, llms.txt generation, image zoom, keyboard hints, swipe navigation, link validation, announcements, and scroll-to-top. Documentation versioning is enabled with v1.4.0 current and v0.2.0 archived.
