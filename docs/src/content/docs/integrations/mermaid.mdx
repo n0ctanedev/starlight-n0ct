@@ -30,7 +30,7 @@ integrations: {
 },
 ~~~
 
-Keep `...n0ctaneAstro(n0ctConfig)` before Starlight in your Astro integrations array. This ordering lets Mermaid register its Markdown handling before Starlight initializes.
+Keep `...n0ctaneAstro(n0ctConfig)` before Starlight in your Astro integrations array. N0ctane composes KaTeX and Mermaid setup hooks so Mermaid extends the Unified processor after the math plugins are installed.
 
 ## Full documentation
 
