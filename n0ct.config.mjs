@@ -41,6 +41,27 @@ const config = {
           id: 'n0ctane-v120-release',
           content: 'Starlight-N0ct v1.2.0 adds KaTeX + mhchem, interactive quizzes, Mermaid diagrams, and advanced code blocks.',
         },
+        {
+          id: 'demo-notification-note',
+          variant: 'note',
+          content: 'Demo notice: <strong>rich announcement content</strong> is being tested alongside PWA notification delivery.',
+          link: { text: 'Explore PWA settings', href: '/integrations/pwa/' },
+          dismissible: true,
+        },
+        {
+          id: 'demo-notification-caution',
+          variant: 'caution',
+          content: 'Scheduled demo notice: this banner tests announcement date windows and the Updates notification channel.',
+          startDate: '2026-12-11',
+          endDate: '2027-01-31',
+          dismissible: false,
+        },
+        {
+          id: 'demo-notification-danger',
+          variant: 'danger',
+          content: 'Demo-only danger style check. This is a visual test banner, not an active security warning.',
+          dismissible: true,
+        },
       ],
     },
     // The keyboard layout selector appears in the header only when explicitly enabled.
@@ -61,6 +82,7 @@ const config = {
         team: {
           name: 'N0ctane._.Dev',
           title: 'Creator and maintainer',
+          picture: 'https://avatars.githubusercontent.com/u/190913700?v=4',
           url: 'https://github.com/n0ctanedev',
         },
       },

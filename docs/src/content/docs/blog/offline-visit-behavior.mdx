@@ -1,0 +1,23 @@
+---
+title: What happens during an offline visit?
+description: A short tour of the demo site's service-worker caching behavior.
+date: 2026-12-08
+authors: [team]
+tags: [PWA, Offline, Demo]
+excerpt: See how the demo keeps previously visited pages and static assets available when the network drops.
+---
+
+A Progressive Web App should fail gracefully when the network is unavailable. The N0ctane demo uses one service worker for offline page caching and notification handling.
+
+During installation, the worker caches the offline fallback page and attempts to cache the app's root page. When a visitor opens a page, the worker tries the network first and stores successful navigation responses. If the request fails, it can return the previously cached page or the offline fallback.
+
+Static assets such as scripts, styles, images, fonts, and workers use a cache-first strategy. That keeps previously downloaded resources available without requiring a fresh network request.
+
+## A simple test
+
+1. Visit a few pages while online.
+2. Close and reopen the installed app.
+3. Disable the network.
+4. Revisit one of the pages you already opened, then try a page that has not been cached.
+
+The exact result depends on what the browser has stored. This demo is intended to make that behavior easy to inspect, not to claim that every page is automatically available offline.
