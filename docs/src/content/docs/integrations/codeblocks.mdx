@@ -1,0 +1,61 @@
+---
+title: Advanced code blocks
+description: Enrich code examples with annotations, focus, diffs, tabs, and runnable snippets.
+topic: integrations
+---
+
+[Starlight Codeblocks](https://ewels.github.io/starlight-codeblocks/) extends Expressive Code with features that make technical examples easier to explain. N0ctane already bundles it and enables a curated default set; you do not need to add another plugin to your Astro configuration.
+
+## Default N0ctane features
+
+The default preset enables comment notation, line states, word-level diffs, smart shell copying, and code tabs. Other Codeblocks features can be enabled through `integrations.codeblocks`.
+
+~~~js
+integrations: {
+  codeblocks: {
+    focus: {},
+    annotations: {},
+    footnotes: {},
+    splitDiff: {},
+    expandable: {},
+    runnable: {},
+  },
+},
+~~~
+
+To select a specific feature set, use the upstream `only` option:
+
+~~~js
+integrations: {
+  codeblocks: {
+    only: ['focus', 'lineStates', 'codeTabs', 'splitDiff'],
+  },
+},
+~~~
+
+The `codeblocks: false` setting disables the plugin. It is also omitted when advanced Starlight configuration explicitly sets `starlight.expressiveCode: false`.
+
+## Quick examples
+
+Focus a small range in a longer example:
+
+~~~ts title="src/math.ts" focus={2-3}
+export function square(value: number) {
+  const result = value * value;
+  return result;
+}
+~~~
+
+Mark a line with a diagnostic comment:
+
+~~~js
+const port = process.env.PORT ?? 3000; // [!code warning]
+~~~
+
+See the upstream feature pages for the complete syntax and behavior.
+
+## Full documentation
+
+- [Starlight Codeblocks documentation](https://ewels.github.io/starlight-codeblocks/)
+- [Features](https://ewels.github.io/starlight-codeblocks/features/)
+- [Configuration reference](https://ewels.github.io/starlight-codeblocks/configuration/)
