@@ -1,6 +1,6 @@
 {
   "name": "@n0ctanedev/starlight-n0ct",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A polished theme, component system, and project installer for Astro Starlight",
   "type": "module",
   "license": "MIT",
@@ -82,7 +82,7 @@
     "starlight-announcement": "^2.0.0",
     "starlight-base-path": "^0.2.1",
     "starlight-blog": "^0.30.2",
-    "starlight-codeblocks": "^1.4.1",
+    "starlight-codeblocks": "^1.5.0",
     "starlight-image-zoom": "^0.16.2",
     "starlight-kbd": "^0.4.0",
     "starlight-links-validator": "^0.27.0",
@@ -93,7 +93,14 @@
     "starlight-sidebar-topics": "^0.9.0",
     "starlight-sidebar-topics-dropdown": "^0.7.0",
     "starlight-versions": "^0.10.2",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "@astrojs/markdown-remark": "^7.4.12",
+    "astro-mermaid": "^2.2.0",
+    "katex": "^0.19.1",
+    "mermaid": "^12.2.0",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "starlight-quiz": "^1.0.3"
   },
   "peerDependencies": {
     "@astrojs/starlight": ">=0.42.0 <1.0.0",
@@ -121,7 +128,8 @@
     "esbuild": true
   },
   "overrides": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "katex": "^0.19.1"
   },
   "bin": {
     "n0ct": "bin/n0ct.mjs",
