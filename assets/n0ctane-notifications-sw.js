@@ -253,7 +253,10 @@ self.addEventListener('message', (event) => {
       await n0ctWriteNotificationState('preferences', {
         blog: value.blog === true,
         announcements: value.announcements === true,
-        intervalHours: Math.min(24, Math.max(1, Number(value.intervalHours) || 6)),
+        intervalMinutes: Math.min(
+          1440,
+          Math.max(1, Math.floor(Number(value.intervalMinutes ?? (Number(value.intervalHours) * 60)) || 360)),
+        ),
       });
       event.ports?.[0]?.postMessage({ ok: true });
     })());
