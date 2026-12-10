@@ -31,7 +31,7 @@
     "mermaid": "^12.2.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
-    "starlight-codeblocks": "^1.4.1",
+    "starlight-codeblocks": "^1.5.0",
     "starlight-quiz": "^1.0.3"
   },
   "overrides": {
