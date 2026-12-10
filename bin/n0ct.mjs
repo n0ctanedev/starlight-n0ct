@@ -681,6 +681,9 @@ async function main() {
       ...(themePackage.overrides?.esbuild ? { esbuild: themePackage.overrides.esbuild } : {}),
       ...(themePackage.overrides?.katex ? { katex: themePackage.overrides.katex } : {}),
     },
+    resolutions: {
+      ...(themePackage.overrides?.katex ? { katex: themePackage.overrides.katex } : {}),
+    },
     dependencies: Object.fromEntries(
       Object.entries(packageVersions()).filter(([name]) => name !== 'vite'),
     ),
