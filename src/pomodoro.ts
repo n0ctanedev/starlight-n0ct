@@ -23,7 +23,7 @@ export function getPomodoroMilestoneCues(previousRemainingMs: number, remainingM
   if (![previousRemainingMs, remainingMs, durationMs].every(Number.isFinite) || durationMs <= 0) return [];
   return [300, 60, 30].filter((seconds) => {
     const thresholdMs = seconds * 1000;
-    return durationMs >= thresholdMs && previousRemainingMs >= thresholdMs && remainingMs < thresholdMs;
+    return durationMs > thresholdMs && previousRemainingMs > thresholdMs && remainingMs <= thresholdMs;
   });
 }
 export function getPomodoroCountdownSecond(remainingMs: number): number | null {
