@@ -65,6 +65,15 @@ const config = {
           content: 'Demo-only danger style check. This is a visual test banner, not an active security warning.',
           dismissible: true,
         },
+        {
+          id: 'pwa-push-test-2026-12-11',
+          variant: 'note',
+          content: 'TEST: N0ctane Web Push is being tested. This temporary announcement checks whether published Updates can trigger a notification on subscribed PWAs.',
+          startDate: '2026-12-11',
+          endDate: '2026-12-18',
+          link: { text: 'Read the test post', href: '/blog/pwa-web-push-live-test/' },
+          dismissible: true,
+        },
       ],
     },
     // The keyboard layout selector appears in the header only when explicitly enabled.
