@@ -1,19 +1,26 @@
 # Changelog
 
+## 1.5.0
+
+- Replace best-effort client polling and Periodic Background Sync with server-originated Web Push notifications.
+- Add a Cloudflare Worker backend that validates GitHub deployment webhooks, tracks published Blog/announcement content in KV, and sends encrypted VAPID Web Push.
+- Add n0ct pwa push setup to scaffold and deploy the Worker, provision KV, generate secrets, configure the site endpoint, and register the GitHub webhook when GitHub CLI is available.
+- Add automatic Cloudflare Worker redeployment workflow and a complete PWA Web Push setup guide using Starlight Steps.
+- Remove visitor-configurable polling intervals and request notification permission after PWA installation/first standalone launch.
+- Snapshot the v1.4.0 documentation before beginning v1.5.0 development.
+
 ## 1.4.0
 
 - Refresh the 1.2.0 / 1.3.0 / 1.4.0 release announcement set and documentation showcase.
 - Update starter templates and the existing-project feature updater to target package version 1.4.0.
 - Add opt-in PWA notifications for Blog RSS and hardcoded announcements, with configurable sender labels, visitor channel preferences, and a developer-defined polling interval.
 
-
 ## 1.3.0
 
 - Add opt-in Progressive Web App support with a base-path-aware web app manifest, PNG install icons, scoped service worker, and offline fallback page.
 - Add a Chromium install button that appears only after the browser reports the site is installable, while preserving native browser install behavior on unsupported platforms.
-- Extend the interactive project installer and `n0ct add pwa` to scaffold PWA files in new and existing N0ctane projects without overwriting existing custom assets.
+- Extend the interactive project installer and n0ct add pwa to scaffold PWA files in new and existing N0ctane projects without overwriting existing custom assets.
 - Add PWA integration documentation, CLI guidance, and automated scaffold/lifecycle coverage.
-
 
 ## 1.2.0
 
@@ -21,10 +28,10 @@
 - Add Starlight Quiz for interactive questions, page progress tracking, and quiz results.
 - Add the Starlight Codeblocks configuration surface while preserving N0ctane's existing curated code-block defaults.
 - Add Mermaid diagrams through the Astro Mermaid integration, with a shared Astro config hook so Mermaid and KaTeX can compose on the same Unified Markdown processor.
-- Expose `n0ctaneAstro(n0ctConfig)` for the Astro-side integrations and include it in both project templates.
-- Extend the interactive installer and `n0ct add` to configure Quiz, Codeblocks, KaTeX, and Mermaid in existing N0ctane projects. Upgrading from a 1.1.x dependency updates the N0ctane package to `^1.2.0`.
+- Expose n0ctaneAstro(n0ctConfig) for the Astro-side integrations and include it in both project templates.
+- Extend the interactive installer and n0ct add to configure Quiz, Codeblocks, KaTeX, and Mermaid in existing N0ctane projects. Upgrading from a 1.1.x dependency updates the N0ctane package to ^1.2.0.
 - Add dedicated integration guides, upstream documentation links, and a live showcase for equations, chemistry notation, quizzes, diagrams, and advanced code examples.
-- Pin KaTeX to the patched `0.19.1` release through package overrides.
+- Pin KaTeX to the patched 0.19.1 release through package overrides.
 
 ## 1.0.0
 
@@ -40,8 +47,8 @@ First stable release of N0ctane for Astro Starlight.
 
 ## 0.2.0
 
-- Add stable mode-qualified color tokens such as `--n0ct-dark-base` and `--n0ct-light-surface`.
-- Add independent dark and light syntax palettes through `theme.colors.*.codePalette`, sharing the resolver with UI colors.
+- Add stable mode-qualified color tokens such as --n0ct-dark-base and --n0ct-light-surface.
+- Add independent dark and light syntax palettes through theme.colors.*.codePalette, sharing the resolver with UI colors.
 - Improve default light/dark documentation contrast, badges, heading accents, and code-frame styling.
 - Remove the standalone Command component in favor of standard Expressive Code fences.
 - Restore macOS-style terminal title-bar dots, remove the extra copy button, and clean up duplicate code-frame outlines.
@@ -71,16 +78,16 @@ First stable release of N0ctane for Astro Starlight.
 - Correct sidebar topic expansion to emit only native Starlight group/link shapes.
 - Keep theme cycling compatible with Starlight 0.43's ThemeProvider.
 - Preserve native Starlight sidebar group restore markers and reject duplicate version paths.
-- Update package and repository metadata to `@n0ctanedev/starlight-n0ct`.
+- Update package and repository metadata to @n0ctanedev/starlight-n0ct.
 
 ## 0.1.1
 
-- Rename the package to `@n0ctanedev/starlight-n0ct`.
-- Align GitHub metadata and demo deployment with `n0ctanedev/starlight-n0ct`.
+- Rename the package to @n0ctanedev/starlight-n0ct.
+- Align GitHub metadata and demo deployment with n0ctanedev/starlight-n0ct.
 - Fix strict TypeScript checking of upstream plugin source exports with isolated plugin type shims.
 - Type the generated Starlight config and Expressive Code options explicitly.
 - Improve normalized sidebar typing and config validation.
-- Approve the esbuild install script through npm's project `allowScripts` policy.
+- Approve the esbuild install script through npm's project allowScripts policy.
 - Bundle the Lucide Iconify collection as a runtime dependency and enable it by default.
 
 ## 0.1.0
@@ -89,6 +96,5 @@ First stable release of N0ctane for Astro Starlight.
 - Add Space Grotesk and Space Mono typography.
 - Add neon purple/blue theme tokens and reduced-motion support.
 - Add Starlight component overrides, version selector, icon-aware sidebar and custom callout.
-- Add concise `n0ct.config.mjs` expansion and nine configurable Starlight plugins.
+- Add concise n0ct.config.mjs expansion and nine configurable Starlight plugins.
 - Add demo documentation and GitHub workflows.
-

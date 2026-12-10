@@ -5,6 +5,14 @@ description: Release history for Starlight-N0ct.
 
 The complete package changelog is maintained in the repository's [CHANGELOG.md](https://github.com/n0ctanedev/starlight-n0ct/blob/main/CHANGELOG.md).
 
+## v1.5.0 — Event-driven PWA Web Push
+
+- Replace client-side polling and Periodic Background Sync with encrypted server-originated Web Push.
+- Add a Cloudflare Worker that receives signed GitHub deployment webhooks, detects newly published Blog and announcement content, and sends notifications to subscribed devices.
+- Add n0ct pwa push setup to deploy the Worker, provision KV, generate secrets, configure the site, and register the webhook.
+- Remove the configurable polling interval and request notification permission after PWA installation/first standalone launch.
+- Add complete Cloudflare, GitHub webhook, CLI, and deployment automation documentation.
+
 ## v1.4.0 — PWA notifications and demo improvements
 
 - Add opt-in PWA notifications for Blog RSS and hardcoded announcements, with customizable sender labels, visitor channel preferences, and configurable polling intervals.
@@ -22,7 +30,7 @@ The complete package changelog is maintained in the repository's [CHANGELOG.md](
 - Add interactive quizzes with Starlight Quiz, including page progress and results.
 - Expose Codeblocks configuration while keeping N0ctane's curated code-block preset enabled by default.
 - Add Mermaid diagrams through an Astro integration that composes with KaTeX's Unified Markdown processor.
-- Extend the installer and `n0ct add` to upgrade existing N0ctane 1.1.x projects.
+- Extend the installer and n0ct add to upgrade existing N0ctane 1.1.x projects.
 - Add dedicated guides and working examples for all four features.
 
 ## v1.0.0 — First stable release
@@ -32,9 +40,3 @@ The complete package changelog is maintained in the repository's [CHANGELOG.md](
 - Added keyboard-driven project and integration selectors to the installer.
 - Added the Blog + Documentation template alongside the documentation starter.
 - Added themed favicons, palette-specific brand gradients, and a refreshed homepage and README.
-- Composed LLM Page Actions with Starlight Versions so page actions and archived-version notices coexist.
-
-## Previous releases
-
-- v0.2.0 — Role-based color tokens, independent syntax palettes, improved code frames, and a richer demo.
-- v0.1.4 and earlier — Package setup, compatibility improvements, sidebar work, and the original theme foundations.

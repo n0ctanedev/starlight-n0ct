@@ -1,13 +1,16 @@
 ---
 title: Progressive Web App
-description: Make a Starlight-N0ct documentation site installable, available offline, and able to notify visitors about new content.
+description: Install Starlight-N0ct as a PWA and deliver server-originated notifications through Cloudflare Workers and GitHub deployment webhooks.
 ---
 
+import { Steps } from '@astrojs/starlight/components';
 import PwaNotificationSettings from '../../../components/PwaNotificationSettings.astro';
 
-Starlight-N0ct can turn a documentation site into an installable Progressive Web App (PWA). Visitors can install it from a supporting browser and launch it in a standalone app window. The service worker stores static assets and previously visited pages for offline use. Optional notifications can check a Blog RSS feed and the site's hardcoded announcements.
+Starlight-N0ct can turn a documentation site into an installable Progressive Web App (PWA). The service worker caches previously visited pages for offline use and receives encrypted Web Push messages from a Cloudflare Worker.
 
-## Add it to a project
+**Notifications are event-driven.** A successful GitHub deployment workflow sends a webhook to Cloudflare. The Worker reads the newly published notification manifest and Blog RSS feed, detects new entries, and pushes notifications to subscribed devices. The browser does not poll for content, and the PWA does not need to be open.
+
+## Add PWA support
 
 For an existing N0ctane project, run:
 
@@ -15,131 +18,160 @@ For an existing N0ctane project, run:
 npx @n0ctanedev/starlight-n0ct add pwa
 ~~~
 
-The project installer also offers PWA as an optional integration when creating a new site. The \`n0ct add pwa\` command adds the notification helper next to the existing service worker and imports it automatically.
+The installer adds the PWA manifest, install icons, offline page, service worker, and notification handler without overwriting existing public files. New projects can select **Installable PWA** in the interactive installer.
 
-The command enables this config:
-
-~~~js
-integrations: {
-  pwa: {},
-},
-~~~
-
-It creates the following public files, without replacing files with the same names:
+The generated public files are:
 
 | File | Purpose |
 |---|---|
-| \`manifest.webmanifest\` | App name, description, launch URL, scope, display mode, colors, and icon metadata |
-| \`pwa-192.png\`, \`pwa-512.png\` | Chromium install icons at the required sizes |
-| \`sw.js\` | Base-path-scoped asset and navigation caching |
-| \`n0ctane-notifications-sw.js\` | Optional RSS and announcement polling handlers imported by the same service worker |
-| \`offline.html\` | Self-contained offline fallback page |
+| manifest.webmanifest | App name, launch URL, scope, display mode, colors, and icons |
+| pwa-192.png, pwa-512.png | Install icons |
+| sw.js | Base-path-aware offline caching and service-worker entry point |
+| n0ctane-notifications-sw.js | Web Push event and notification-click handlers |
+| offline.html | Self-contained offline fallback |
 
-Edit the manifest and icons to match your publication. The default manifest uses relative \`./\` values for \`start_url\`, \`scope\`, and icon paths, so a site deployed under an Astro base path (such as GitHub Pages) does not accidentally point to the domain root.
+The notification handler is imported by the existing service worker; it does not register a second worker.
 
-## Configuration
+## Configure notification channels
 
-The PWA defaults can be customized in \`n0ct.config.mjs\`:
-
-~~~js
-integrations: {
-  pwa: {
-    manifest: 'manifest.webmanifest',
-    serviceWorker: 'sw.js',
-    installButton: true,
-    themeColor: '#0B0D17',
-    appleTouchIcon: 'pwa-192.png',
-  },
-},
-~~~
-
-All paths are relative to Astro's configured \`base\`. Set \`serviceWorker: false\` to disable offline caching while keeping the manifest and install metadata. Notifications require a service worker. Set \`installButton: false\` to omit N0ctane's custom install control and leave installation discovery to the browser.
-
-## PWA notifications
-
-Notifications are opt-in for both the developer and each visitor. Add the channels you want to offer:
+Enable the channels you want to offer:
 
 ~~~js
 integrations: {
-  blog: {
-    prefix: 'blog',
-  },
+  blog: { prefix: 'blog' },
   announcement: {
     announcements: [
       {
-        id: 'release-1-4',
+        id: 'release-1-5',
         variant: 'tip',
-        content: 'A new release is available.',
-        link: { text: 'Read the notes', href: '/changelog/' },
+        content: 'Starlight-N0ct v1.5.0 is now available.',
+        link: { text: 'Read the changelog', href: '/changelog/' },
       },
     ],
   },
   pwa: {
     notifications: {
-      pollIntervalHours: 6,
-      pollIntervalsMinutes: [30, 60, 360, 720, 1440],
-      blog: {
-        sender: 'News',
-        // feedUrl: 'blog/rss.xml', // Optional override.
-      },
-      announcements: {
-        sender: 'Updates',
-      },
+      // Filled automatically by n0ct pwa push setup.
+      push: { endpoint: 'https://YOUR-WORKER.workers.dev' },
+      blog: { sender: 'News' },
+      announcements: { sender: 'Updates' },
     },
   },
 },
 ~~~
 
-A channel appears only when it is configured. Set \`blog: false\` or \`announcements: false\` to remove a channel, or use an options object with \`enabled: false\` to keep its settings in config while hiding it. When omitted, channels are disabled. The top-level \`notifications: false\` (or \`enabled: false\`) disables the notification feature entirely.
+The push.endpoint is the public URL of your Cloudflare Worker. The CLI writes it into n0ct.config.mjs after deployment. Do not put VAPID private keys or GitHub webhook secrets in this file.
 
-### Blog channel
+- **Blog** reads the RSS feed generated by starlight-blog. Its default path is derived from the Blog prefix and ends in /rss.xml. You can override it with feedUrl.
+- **Announcements** are compiled from integrations.announcement.announcements into n0ct-notifications.json during the site build. Scheduled startDate and endDate values are respected.
+- **Sender labels** become the notification title. The Blog title or announcement content is used as the notification body.
+- Set either channel to false, or use enabled: false, to hide it. Set notifications: false or enabled: false to disable notifications entirely.
 
-The Blog channel reads the RSS feed generated by \`starlight-blog\`. Its default URL is derived from the Blog \`prefix\` and ends in \`/rss.xml\`; \`feedUrl\` can override it. A custom external feed must allow cross-origin requests from your site. The notification body is the feed item's title.
+## Deploy the Cloudflare backend
 
-### Announcement channel
+The CLI provisions the Worker, generates VAPID and webhook secrets, creates its KV namespace, deploys it, updates your N0ctane config, and registers the GitHub webhook when GitHub CLI is available.
 
-The Announcement channel uses the hardcoded \`integrations.announcement.announcements\` array from \`n0ct.config.mjs\`. It does not poll an announcement service or a remote JSON file. The entries are written into a small static notification manifest during the site build. When you add or edit an announcement, redeploy the site to update that manifest.
+<Steps>
 
-The notification body is the announcement content. HTML is reduced to readable text. Scheduled \`startDate\` and \`endDate\` values are respected.
+1. **Install PWA support and authenticate with Cloudflare.**
 
-### Sender labels
+   ~~~sh
+   npx @n0ctanedev/starlight-n0ct add pwa
+   npx @n0ctanedev/starlight-n0ct pwa push setup
+   ~~~
 
-The \`sender\` option becomes the notification title, independently for each channel. For example, Blog notifications can say **News** and announcement notifications can say **Product updates**. The actual Blog title or announcement body remains the notification body.
+   The setup command asks for your published site URL (include Astro's base path), GitHub repository, deployment workflow path, deployment branch, and a VAPID contact address. It installs the Worker dependencies and opens Wrangler's Cloudflare login if needed.
 
-### Visitor preferences
+2. **Let the CLI deploy the Worker.**
 
-Visitors can select any configured channel and choose from the polling intervals allowed by the developer. The live panel below uses this demo site's actual configuration: **News**, **Updates**, and the curated choices of 30 minutes, 1 hour, 6 hours, 12 hours, and 24 hours. Changes are saved in this browser and are shared with the installed app.
+   The command creates a Cloudflare KV namespace for subscriptions and a Cloudflare Queue for reliable push fan-out/retries, generates a VAPID key pair and a high-entropy webhook secret, stores private values as Worker secrets, and deploys the Worker. Queue consumers batch deliveries and retry temporary failures. The VAPID public key is the only key exposed to the browser.
+
+   It creates cloudflare/pwa-push/ in your project and writes the Worker URL to integrations.pwa.notifications.push.endpoint.
+
+3. **Register the GitHub webhook.**
+
+   If GitHub CLI (gh) is installed and authenticated with the admin:repo_hook scope, the CLI creates or updates the webhook automatically. Otherwise, create one in **GitHub → Settings → Webhooks → Add webhook**:
+
+   - Payload URL: https://YOUR-WORKER.workers.dev/webhook
+   - Content type: application/json
+   - Secret: the one-time secret printed by the CLI
+   - Events: **Let me select individual events → Workflow runs** only
+
+   The webhook secret must match the Cloudflare Worker secret. Never commit it.
+
+4. **Check the deployment workflow settings.**
+
+   The default workflow path is .github/workflows/docs.yml, and the default branch is main. The Worker accepts only a completed, successful run of that exact workflow on that branch. Change these values when the site uses a different deployment workflow.
+
+   Your deployment workflow must publish the site before it completes. The Worker fetches n0ct-notifications.json and the Blog RSS feed after the successful deployment event, so it sees the published content rather than an old pre-deployment copy.
+
+5. **Enable automatic Worker redeployments.**
+
+   The CLI adds .github/workflows/n0ct-pwa-push.yml. Add these repository Actions secrets once:
+
+   - CLOUDFLARE_API_TOKEN: a Cloudflare API token allowed to deploy Workers.
+   - CLOUDFLARE_ACCOUNT_ID: your Cloudflare account ID.
+
+   Future changes under cloudflare/pwa-push/ are then deployed automatically when pushed to the deployment branch. The initial setup command performs the first deployment directly.
+
+6. **Commit the generated configuration and deploy your site again.**
+
+   ~~~sh
+   git add n0ct.config.mjs cloudflare/pwa-push .github/workflows/n0ct-pwa-push.yml
+   git commit -m "feat: enable Cloudflare PWA push notifications"
+   git push
+   ~~~
+
+   Your normal documentation deployment publishes the Worker endpoint in the client bundle and the notification manifest. After that, new successful deployments can trigger push messages.
+
+</Steps>
+
+### What the webhook does
+
+The Worker validates GitHub's X-Hub-Signature-256 HMAC using the shared webhook secret. It checks the repository, workflow path, branch, and successful completion status before processing anything. Duplicate delivery IDs are ignored.
+
+It then compares the published Blog RSS entries and announcement IDs/content against the previous deployment state in KV. Only newly added or changed items are sent. Existing content is recorded as the initial baseline, so setting up the Worker does not create a burst of old notifications.
+
+Push payloads are encrypted with the Web Push protocol and VAPID. The Worker removes subscriptions when a push service reports that they are expired or no longer valid. Subscription preferences are stored per device and channel.
+
+### Deployment automation
+
+The docs deployment workflow and the Worker deployment workflow are separate:
+
+- Your **site deployment workflow** sends a GitHub workflow_run webhook after a successful publish. That is the content-change trigger.
+- The **Worker deployment workflow** deploys backend code when files under cloudflare/pwa-push/ change.
+
+GitHub Pages is static hosting and cannot run the webhook receiver or send push messages by itself. Cloudflare hosts the backend and KV subscription store.
+
+## Visitor preferences and install permissions
+
+Visitors can choose the notification channels they want. There is no polling interval setting because the server sends notifications in response to successful deployment webhooks.
 
 <PwaNotificationSettings />
 
-The default interval choices are 30 minutes, 1 hour, 6 hours, 12 hours, and 24 hours. Set \`pollIntervalsMinutes\` to a different array to offer a different set of choices; values are positive whole minutes up to 1440. Pass an empty array to lock the cadence to \`pollIntervalHours\` and hide the selector. The existing \`pollIntervalHours\` option remains the default selection (6 hours when omitted); if it is not in the allowed list, the closest allowed choice is selected. Turning both channels off unregisters the periodic background task where supported.
+After the visitor installs the PWA, N0ctane requests notification permission. Browsers that require a direct user gesture show an **Enable notifications** action in the preferences panel instead. On first launch from the installed app, the permission flow is retried if it has not already been requested. A permission grant enables the configured channels by default; visitors can turn either channel off later.
 
-The browser asks for notification permission only after the visitor checks a channel. The first successful check records the current feed items and announcements as a baseline; it does not send a burst of old notifications.
+The compact navbar bell is shown in the standalone app. The inline panel above remains available in a regular browser tab for setup and testing. Push requires HTTPS, a supported browser, an active service worker, and notification permission.
 
-### Background polling and browser limits
+## Delivery and browser limitations
 
-The service worker uses the Periodic Background Sync API when the browser supports it. The configured interval is a **minimum requested interval**, not a guaranteed schedule. Browsers decide whether and when to wake the service worker, and may delay or skip checks based on support, engagement, battery, and other browser policies. When Periodic Background Sync is unavailable, the app checks at the selected interval while the page or installed app is open; it cannot keep running JavaScript after the page or app has been closed.
+GitHub webhook processing is near-real-time after the deployment workflow completes. Web Push delivery is handled by the browser vendor's push service, so the operating system, network state, battery policy, and browser settings can still affect when a notification appears. Web Push is event-driven, not a guarantee of exact delivery at a specific second.
 
-This is polling-based notification delivery, not server-originated Web Push. Real remote Web Push requires an application server, VAPID keys, subscription storage, and a sender endpoint. This feature does not add that backend.
+On iOS/iPadOS, Web Push is available for Home Screen web apps on supported versions. Users must add the site to the Home Screen and open the installed app before subscribing. Some browsers only display the permission prompt after a direct tap; use the **Enable notifications** button when automatic prompting is unavailable.
 
-The compact navbar bell is intentionally limited to installed standalone apps. The inline preferences panel on this page is also available in a normal browser tab. The development server leaves the service worker unregistered to avoid stale development assets and cached routes, so the controls remain visible but cannot be activated during local development.
+## Troubleshooting
 
-## Browser installation behavior
+| Symptom | Check |
+|---|---|
+| No permission prompt | Install/open the PWA, then use **Enable notifications** in the preferences panel. Check browser notification settings if permission was previously denied. |
+| Preferences say backend is not configured | Run n0ct pwa push setup and confirm the Worker URL is present in integrations.pwa.notifications.push.endpoint. |
+| Worker returns 401 for a webhook | The GitHub webhook secret must exactly match the Worker WEBHOOK_SECRET. |
+| Webhook is accepted but no notification arrives | Confirm the event is **Workflow runs**, the deployment succeeded, and repository, branch, and workflow path match wrangler.jsonc. |
+| Blog notifications do not arrive | Confirm the deployed RSS feed is public and returns valid RSS/Atom XML. |
+| A test notification is not sent for old content | Expected: the first successful Worker scan establishes a baseline. Publish a new Blog post or announcement to test delivery. |
 
-A web app manifest alone does not force Chrome to show a pop-up. The browser checks its own installability and engagement rules, and the browser controls the timing and presentation of its native install UI. For Chromium, the manifest needs an app name, 192px and 512px icons, a start URL, and a supported app display mode. The site must be served over HTTPS; localhost and loopback addresses are accepted for development.
+The Worker health endpoint is https://YOUR-WORKER.workers.dev/health. It should return a JSON object with ok set to true and service set to n0ctane-web-push.
 
-When Chromium dispatches \`beforeinstallprompt\`, the N0ctane header's **Install app** button becomes visible. Clicking it opens the browser's native confirmation prompt. Until the event is dispatched, the button stays hidden. This is intentional: the page cannot force the browser to consider the app installable or display the native dialog at an arbitrary time.
+## Browser installation
 
-The \`beforeinstallprompt\` event is not supported on iOS. On iPhone and iPad, users install from the browser's Share menu (for example, Safari's **Add to Home Screen** action). Web Push is supported for Home Screen web apps on iOS/iPadOS 16.4 and later, but Periodic Background Sync is not a broadly supported fallback there; this polling feature therefore checks while the installed app is open on those browsers.
-
-## Deployment checklist
-
-- Deploy the production site over HTTPS.
-- Confirm \`manifest.webmanifest\` is reachable at the path shown in the page's \`rel="manifest"\` link.
-- Check the manifest's app name, 192px/512px icons, \`start_url\`, \`scope\`, and \`display\` values.
-- Confirm \`sw.js\` and \`n0ctane-notifications-sw.js\` are reachable within the Astro base path.
-- If using Blog notifications, confirm the RSS feed is reachable and returns RSS XML.
-- If using notifications, install the PWA, open it, enable a channel, and grant notification permission.
-- Test the app with the network disabled after previously visiting a page.
-
-Useful references: [MDN installability guide](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable), [MDN Periodic Background Sync](https://developer.mozilla.org/en-US/docs/Web/API/Web_Periodic_Background_Synchronization_API), [MDN web app manifest](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest), and [Astro integration API](https://docs.astro.build/en/reference/integrations-reference/).
+The browser controls native installation eligibility and presentation. The N0ctane **Install app** button appears after Chromium dispatches beforeinstallprompt; it cannot force the browser to display an install prompt. On iOS, use Safari's Share menu and **Add to Home Screen**.
