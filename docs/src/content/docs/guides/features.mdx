@@ -110,7 +110,7 @@ npx @n0ctanedev/starlight-n0ct add mermaid
 - **KaTeX** installs the Unified Markdown processor, `remark-math`, `rehype-katex`, and KaTeX with the mhchem extension. It adds the `n0ctaneAstro(n0ctConfig)` helper to the Astro integrations array.
 - **Mermaid** installs `astro-mermaid` and `mermaid`, then adds the same Astro helper so the diagram renderer is registered before Starlight.
 
-When adding `tags`, `quiz`, `codeblocks`, `katex`, `mermaid`, or `pwa` to an existing project using N0ctane 1.1.x through 1.5.x, the command updates the theme dependency to `^1.6.0` so the feature is recognized. For KaTeX, it also pins the transitive KaTeX dependency through npm-compatible `overrides` and Yarn `resolutions`. The package manager then installs the updated dependencies.
+When adding `tags`, `quiz`, `codeblocks`, `katex`, `mermaid`, or `pwa` to an existing project using N0ctane 1.1.x through 1.6.0, the command updates the theme dependency to `^1.6.1` so the feature and latest fixes are recognized. For KaTeX, it also pins the transitive KaTeX dependency through npm-compatible `overrides` and Yarn `resolutions`. The package manager then installs the updated dependencies.
 
 For KaTeX and Mermaid, the CLI expects the usual N0ctane Astro config shape: an imported `n0ctConfig`, a `defineConfig({ ... })` call, and a literal `integrations: []` array. If your config is structured differently, the command stops and explains the manual `n0ctaneAstro(n0ctConfig)` change instead of rewriting your custom configuration.
 
