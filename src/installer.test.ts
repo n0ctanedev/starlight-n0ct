@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -91,4 +91,41 @@ describe('project installer', () => {
     expect(samplePost).toContain('Welcome to the publication');
     expect(result.output).toContain('Template: blog');
   });
+
+  it('adds Page tags through the public CLI and upgrades an existing 1.5.x project', async () => {
+    const { target } = await scaffold('starter');
+
+    const packagePath = join(target, 'package.json');
+    const project = JSON.parse(await readFile(packagePath, 'utf8'));
+    project.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.5.3';
+    await writeFile(packagePath, JSON.stringify(project, null, 2) + '\\n');
+
+    const contentPath = join(target, 'src/content.config.ts');
+    let contentConfig = await readFile(contentPath, 'utf8');
+    contentConfig = contentConfig
+      .replace("import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';\\n", '')
+      .replace('.merge(n0ctTagsSchema)', '');
+    await writeFile(contentPath, contentConfig, 'utf8');
+
+    const result = spawnSync(
+      process.execPath,
+      [installerPath, 'add', 'tags', target, '--no-install'],
+      { cwd: repositoryRoot, encoding: 'utf8' },
+    );
+
+    expect(result.status, result.stderr || result.stdout).toBe(0);
+    expect(result.stdout).toContain('Enabled tags');
+
+    const configUrl = pathToFileURL(join(target, 'n0ct.config.mjs'));
+    const configModule = await import(configUrl.href + '?after-add-tags');
+    expect(configModule.default.integrations.tags).toEqual({});
+
+    const updatedProject = JSON.parse(await readFile(packagePath, 'utf8'));
+    expect(updatedProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.0');
+
+    const updatedContentConfig = await readFile(contentPath, 'utf8');
+    expect(updatedContentConfig).toContain("import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';");
+    expect(updatedContentConfig).toContain('.merge(n0ctTagsSchema)');
+  });
+
 });
