@@ -132,7 +132,7 @@ The Worker validates GitHub's X-Hub-Signature-256 HMAC using the shared webhook 
 
 It then compares the published Blog RSS entries and announcement IDs/content against the previous deployment state in KV. Only newly added or changed items are sent. Existing content is recorded as the initial baseline, so setting up the Worker does not create a burst of old notifications.
 
-Push payloads are encrypted with the Web Push protocol and VAPID. The Worker removes subscriptions when a push service reports that they are expired or no longer valid. Subscription preferences are stored per device and channel.
+Push payloads are encrypted with the Web Push protocol and VAPID. The Worker removes subscriptions when a push service reports that they are expired or no longer valid, including 401/403 responses caused by a stale VAPID application-server key. When the VAPID pair changes, the client compares the active subscription key with the current public key and refreshes the subscription the next time the installed PWA is opened. Subscription preferences are stored per device and channel.
 
 ### Deployment automation
 
@@ -169,6 +169,7 @@ On iOS/iPadOS, Web Push is available for Home Screen web apps on supported versi
 | Webhook is accepted but no notification arrives | Confirm the event is **Workflow runs**, the deployment succeeded, and repository, branch, and workflow path match wrangler.jsonc. |
 | Blog notifications do not arrive | Confirm the deployed RSS feed is public and returns valid RSS/Atom XML. |
 | A test notification is not sent for old content | Expected: the first successful Worker scan establishes a baseline. Publish a new Blog post or announcement to test delivery. |
+| FCM returns HTTP 403 after VAPID keys were regenerated | Open the installed PWA once after deploying the updated client. It compares the subscription's application server key, unsubscribes stale keys, and registers with the current VAPID public key. |
 
 The Worker health endpoint is https://YOUR-WORKER.workers.dev/health. It should return a JSON object with ok set to true and service set to n0ctane-web-push.
 

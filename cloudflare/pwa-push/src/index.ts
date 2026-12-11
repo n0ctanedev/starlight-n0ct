@@ -187,9 +187,14 @@ async function deliver(
     options: { ttl: 60 * 60 * 24 },
   }, subscription as PushSubscription, vapid);
   const response = await fetch(subscription.endpoint, payload);
-  if (response.status === 404 || response.status === 410) return false;
-  if (!response.ok) throw new Error('Push service returned HTTP ' + response.status);
-  return true;
+  // 401/403 are permanent for a subscription bound to a different VAPID key;
+  // 404/410 mean the browser push endpoint is gone. Remove all four from KV.
+  if ([401, 403, 404, 410].includes(response.status)) return response.status;
+  if (!response.ok) {
+    const detail = (await response.text().catch(() => '')).slice(0, 240);
+    throw new Error('Push service returned HTTP ' + response.status + (detail ? ': ' + detail : ''));
+  }
+  return null;
 }
 
 async function notifyChannel(
@@ -464,22 +469,29 @@ async function handleWebhook(request: Request, env: Env, context: WorkerContext)
 }
 
 async function handleQueue(batch: QueueBatch, env: Env) {
-  const expired = new Set<string>();
+  const invalidSubscriptions = new Set<string>();
+  const permanentRejections: Array<{ title: string; tag: string; endpointHost: string; status: number }> = [];
   const failures: Array<{ title: string; tag: string; endpointHost: string; error: string }> = [];
   let delivered = 0;
   await Promise.all(batch.messages.map(async (entry) => {
+    const endpointHost = (() => {
+      try { return new URL(entry.body.subscription.endpoint).host; } catch { return 'invalid-endpoint'; }
+    })();
     try {
-      const alive = await deliver(env, entry.body.subscription, entry.body.message);
-      if (!alive) {
-        expired.add(entry.body.subscription.endpoint);
+      const rejectionStatus = await deliver(env, entry.body.subscription, entry.body.message);
+      if (rejectionStatus !== null) {
+        invalidSubscriptions.add(entry.body.subscription.endpoint);
+        permanentRejections.push({
+          title: entry.body.message.title,
+          tag: entry.body.message.tag,
+          endpointHost,
+          status: rejectionStatus,
+        });
       } else {
         delivered++;
       }
       entry.ack();
     } catch (error) {
-      const endpointHost = (() => {
-        try { return new URL(entry.body.subscription.endpoint).host; } catch { return 'invalid-endpoint'; }
-      })();
       const rawMessage = error instanceof Error ? error.message : String(error);
       const safeMessage = rawMessage
         .split('https://').join('[push endpoint]')
@@ -495,18 +507,19 @@ async function handleQueue(batch: QueueBatch, env: Env) {
       entry.retry();
     }
   }));
-  if (expired.size) {
+  if (invalidSubscriptions.size) {
     const subscriptions = await getSubscriptions(env);
     await env.SUBSCRIPTIONS.put(
       'subscriptions',
-      JSON.stringify(subscriptions.filter((entry) => !expired.has(entry.endpoint))),
+      JSON.stringify(subscriptions.filter((entry) => !invalidSubscriptions.has(entry.endpoint))),
     );
   }
   await env.SUBSCRIPTIONS.put('state:last-delivery', JSON.stringify({
     completedAt: new Date().toISOString(),
     batchSize: batch.messages.length,
     delivered,
-    expired: expired.size,
+    removedSubscriptions: invalidSubscriptions.size,
+    permanentRejections: permanentRejections.slice(0, 8),
     retried: failures.length,
     failures: failures.slice(0, 8),
   }));

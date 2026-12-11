@@ -161,6 +161,14 @@ const serializedOptions = JSON.stringify(options).replace(/</g, '\\u003c');
     return Uint8Array.from(binary, (character) => character.charCodeAt(0));
   }
 
+  function usesApplicationServerKey(subscription: PushSubscription, expectedKey: Uint8Array) {
+    const configuredKey = subscription.options.applicationServerKey;
+    if (!configuredKey) return false;
+    const currentKey = new Uint8Array(configuredKey);
+    return currentKey.length === expectedKey.length
+      && currentKey.every((byte, index) => byte === expectedKey[index]);
+  }
+
   async function getPushConfig() {
     const response = await fetch(apiUrl('/api/config'), { cache: 'no-store' });
     if (!response.ok) throw new Error('The push service configuration could not be loaded.');
@@ -205,10 +213,29 @@ const serializedOptions = JSON.stringify(options).replace(/</g, '\\u003c');
     }
 
     const pushConfig = await getPushConfig();
-    const activeSubscription = subscription || await runtime.registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: base64UrlToBytes(pushConfig.publicKey) as BufferSource,
-    });
+    const applicationServerKey = base64UrlToBytes(pushConfig.publicKey);
+    let activeSubscription = subscription;
+
+    // Push subscriptions are bound to the VAPID public key used at creation.
+    // If the site owner rotates the VAPID pair, refresh this device's
+    // subscription instead of repeatedly sending to an endpoint that returns 403.
+    if (activeSubscription && !usesApplicationServerKey(activeSubscription, applicationServerKey)) {
+      const removed = await fetch(apiUrl('/api/unsubscribe'), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ endpoint: activeSubscription.endpoint }),
+      });
+      if (!removed.ok) throw new Error('The old push subscription could not be removed from the server.');
+      await activeSubscription.unsubscribe();
+      activeSubscription = null;
+    }
+
+    if (!activeSubscription) {
+      activeSubscription = await runtime.registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: applicationServerKey as BufferSource,
+      });
+    }
     const response = await fetch(apiUrl('/api/subscribe'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
