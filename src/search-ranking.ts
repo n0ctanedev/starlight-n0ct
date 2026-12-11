@@ -121,14 +121,14 @@ export function normalizeN0ctSearchConfig(
     };
   }
 
+  const ranking = normalizeRanking(input?.ranking, options.tagsEnabled === true);
+
   return {
     maxResults: assertIntegerRange(input?.maxResults, 10, 'maxResults', 1, 50),
     minQueryLength: assertIntegerRange(input?.minQueryLength, 2, 'minQueryLength', 1, 5),
     debounceMs: assertIntegerRange(input?.debounceMs, 140, 'debounceMs', 0, 1000),
     proximity: normalizedProximity,
-    ...(normalizeRanking(input?.ranking, options.tagsEnabled === true)
-      ? { ranking: normalizeRanking(input?.ranking, options.tagsEnabled === true) }
-      : {}),
+    ...(ranking ? { ranking } : {}),
   };
 }
 
