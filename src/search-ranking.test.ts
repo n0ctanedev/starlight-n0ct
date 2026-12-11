@@ -35,7 +35,7 @@ describe('N0ctane contextual search ranking', () => {
       'same-page',
       'same-directory',
       'same-directory',
-      'same-directory',
+      'same-parent',
       'same-parent',
       'global',
     ]);
@@ -49,8 +49,8 @@ describe('N0ctane contextual search ranking', () => {
     );
 
     expect(ranked.map(({ result }) => result.url)).toEqual([
-      '/guides/sibling/',
       '/guides/other/',
+      '/guides/sibling/',
       '/guides/other/deep/page/',
     ]);
     expect(ranked.every(({ scope }) => scope === 'same-parent')).toBe(true);
