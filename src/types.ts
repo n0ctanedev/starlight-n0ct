@@ -446,9 +446,9 @@ export interface N0ctConfig {
     sidebarSwipe?: N0ctPluginOptions;
     /** Checks links in documentation during the build. */
     linksValidator?: N0ctPluginOptions;
-    /** Adds the Starlight Blog integration and routes. */
     /** Enables page-frontmatter tags and their Pagefind metadata. */
     tags?: false | N0ctTagsConfig;
+    /** Adds the Starlight Blog integration and routes. */
     blog?: N0ctPluginOptions;
     /** Enables image zoom for supported documentation images. */
     imageZoom?: N0ctPluginOptions;
