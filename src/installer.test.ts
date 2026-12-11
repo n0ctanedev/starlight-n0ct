@@ -137,7 +137,7 @@ describe('project installer', () => {
 
     // A project already on 1.6.1 should also receive the 1.6.2 patch release.
     patchProject.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.6.1';
-    await writeFile(packagePath, JSON.stringify(patchProject, null, 2) + '\\n');
+    await writeFile(packagePath, JSON.stringify(patchProject, null, 2) + '\n');
     const latestPatchUpgrade = spawnSync(
       process.execPath,
       [installerPath, 'add', 'tags', target, '--no-install'],
