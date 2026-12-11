@@ -467,6 +467,29 @@ export async function setupPwaPush({ directory = '.' } = {}) {
     if (!namespaceId) throw new Error('Could not read the KV namespace ID from Wrangler output: ' + namespaceResult.stdout + namespaceResult.stderr);
   }
 
+  const queueName = existingConfig?.queues?.producers?.find((entry) => entry.binding === 'PUSH_QUEUE')?.queue
+    || workerName + '-deliveries';
+  const deadLetterQueue = existingConfig?.queues?.consumers?.find((entry) => entry.dead_letter_queue)?.dead_letter_queue
+    || workerName + '-dead-letter';
+
+  // Save project metadata and the real KV ID immediately. The public key may
+  // still be empty until the deployed secret inventory is checked below; the
+  // final validated config is written again before deployment.
+  const initialConfig = buildWorkerConfig({
+    workerName,
+    siteUrl: siteUrl.href,
+    repository,
+    workflow,
+    branch,
+    subject,
+    publicKey: publicKey || '',
+    namespaceId,
+    queueName,
+    deadLetterQueue,
+  });
+  await writeFile(existingConfigPath, JSON.stringify(initialConfig, null, 2) + '\n', 'utf8');
+  console.log('Saved detected project settings and the provisioned KV namespace.');
+
   // A public key in wrangler.jsonc does not prove that its matching private
   // key is present in the deployed Worker. Inspect secret names before deciding
   // whether the existing VAPID pair can be reused.
@@ -497,10 +520,6 @@ export async function setupPwaPush({ directory = '.' } = {}) {
     publicKey = vapid.publicKey;
     privateKey = vapid.privateKey;
   }
-  const queueName = existingConfig?.queues?.producers?.find((entry) => entry.binding === 'PUSH_QUEUE')?.queue
-    || workerName + '-deliveries';
-  const deadLetterQueue = existingConfig?.queues?.consumers?.find((entry) => entry.dead_letter_queue)?.dead_letter_queue
-    || workerName + '-dead-letter';
   const webhookSecret = randomBytes(32).toString('base64url');
   const config = buildWorkerConfig({
     workerName,
