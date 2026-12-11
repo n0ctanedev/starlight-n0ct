@@ -29,12 +29,46 @@ export default config;
 | integrations | object | All built-in integrations enabled unless false | Per-plugin options |
 | footer | object | Theme footer | Footer text, links, and icon links |
 | icons | object | src/icons and bundled Lucide | Local icon directory and Iconify allowlist |
+| search | false or N0ctSearchConfig | Context-aware Pagefind search | Proximity priority, parent depth, result count, debounce, and Pagefind relevance weights |
 | theme | N0ctThemeConfig | N0ctane defaults | Named palettes, layout, and effects |
 | starlight | `Partial<StarlightUserConfig>` | — | Advanced native Starlight escape hatch |
 
 ## Astro site settings
 
 `site` and `base` are configured in Astro's `astro.config.mjs`, not in `N0ctConfig`. Set `site` to the canonical deployment URL and `base` to the deployment subpath (or `/` at the domain root). Astro exposes `base` as `import.meta.env.BASE_URL`; N0ctane's `DocCard` uses that value when resolving root-relative internal destinations.
+
+## Search
+
+The built-in N0ctane search component uses Starlight's Pagefind index. The default proximity order is `same-page`, `same-directory`, `same-parent`, then `global`. Pagefind relevance is retained as the tie-breaker within each scope; shared-parent matches are sorted by path distance first.
+
+| Option | Type | Default | Purpose |
+|---|---|---|---|
+| search | false or object | enabled | Set false to keep the native Starlight Search component |
+| maxResults | 1–50 | 10 | Maximum visible matches |
+| minQueryLength | 1–5 | 2 | Minimum characters before searching |
+| debounceMs | 0–1000 | 140 | Input debounce delay |
+| proximity | false or object | enabled | Disable contextual ranking to retain Pagefind's original order |
+| proximity.priority | N0ctSearchScope[] | same-page, same-directory, same-parent, global | Each scope must be present exactly once |
+| proximity.maxParentLevels | 0–100 | unlimited | Additional shared-parent levels beyond the current page's immediate directory |
+| ranking | N0ctPagefindRanking | Pagefind defaults | Forward Pagefind ranking weights |
+
+Example:
+
+~~~js
+search: {
+  proximity: {
+    priority: ['same-page', 'same-directory', 'same-parent', 'global'],
+    maxParentLevels: 3,
+  },
+  ranking: {
+    pageLength: 0.75,
+    termFrequency: 1,
+    metaWeights: { title: 5, description: 2 },
+  },
+},
+~~~
+
+Pagefind ranking accepts `pageLength`, `termFrequency`, `termSimilarity`, and `diacriticSimilarity` from 0 to 1, `termSaturation` from 0 to 2, and non-negative custom `metaWeights`. Search result links are aware of Astro's configured base path.
 
 ## Sidebar
 
