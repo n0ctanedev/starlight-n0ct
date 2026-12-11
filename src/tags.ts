@@ -1,8 +1,5 @@
 import { z } from 'astro/zod';
 
-/** Default Pagefind boost for matches in the page's tags metadata. */
-export const DEFAULT_TAG_SEARCH_WEIGHT = 6;
-
 /**
  * Schema extension for Starlight's docs collection.
  *
