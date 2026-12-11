@@ -24,7 +24,7 @@ const config = {
       { slug: '1.4.0', label: 'v1.4.0', redirect: 'same-page' },
       { slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' },
     ],
-    current: { label: 'v1.6.1', redirect: 'same-page' },
+    current: { label: 'v1.6.2', redirect: 'same-page' },
     exclude: ['blog/**'],
   },
   search: {
@@ -43,12 +43,13 @@ const config = {
   integrations: {
     basePath: {},
     announcement: {
-      displayMode: 'stack',
+      displayMode: 'rotate',
+      rotateInterval: 3000,
       announcements: [
         {
-          id: 'starlight-n0ct-v1-6-1',
+          id: 'starlight-n0ct-v1-6-2',
           variant: 'tip',
-          content: 'Starlight-N0ct v1.6.1 improves search results with compact clickable rows, section breadcrumbs, and duplicate-free ranking.',
+          content: 'Starlight-N0ct v1.6.2 restores distinct search result cards and adds configurable Blog navigation.',
           link: { text: 'Read the release notes', href: '/changelog/' },
           dismissible: true,
         },
