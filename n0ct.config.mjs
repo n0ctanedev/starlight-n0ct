@@ -24,8 +24,21 @@ const config = {
       { slug: '1.4.0', label: 'v1.4.0', redirect: 'same-page' },
       { slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' },
     ],
-    current: { label: 'v1.5.3', redirect: 'same-page' },
+    current: { label: 'v1.6.0', redirect: 'same-page' },
     exclude: ['blog/**'],
+  },
+  search: {
+    maxResults: 10,
+    minQueryLength: 2,
+    debounceMs: 140,
+    proximity: {
+      priority: ['same-page', 'same-directory', 'same-parent', 'global'],
+      maxParentLevels: 3,
+    },
+    ranking: {
+      pageLength: 0.75,
+      metaWeights: { title: 5, description: 2 },
+    },
   },
   integrations: {
     basePath: {},
