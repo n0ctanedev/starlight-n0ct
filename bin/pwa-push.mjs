@@ -535,13 +535,13 @@ export async function setupPwaPush({ directory = '.' } = {}) {
   }
   console.log('Saved project-specific Wrangler configuration to cloudflare/pwa-push/wrangler.jsonc.');
 
-  if (!existingConfig?.queues?.producers?.some((entry) => entry.binding === 'PUSH_QUEUE')) {
-    console.log('\nCreating the Cloudflare Queue for reliable push fan-out...');
+  console.log('\nEnsuring Cloudflare delivery queues exist...');
+  for (const queue of [queueName, deadLetterQueue]) {
     try {
-      await run('npx', ['wrangler', 'queues', 'create', queueName], workerDirectory, '');
-      await run('npx', ['wrangler', 'queues', 'create', deadLetterQueue], workerDirectory, '');
+      await run('npx', ['wrangler', 'queues', 'create', queue], workerDirectory, '');
     } catch (error) {
       if (!/already exists|already been created/i.test(error.message)) throw error;
+      console.log('Queue already exists: ' + queue);
     }
   }
 
