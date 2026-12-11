@@ -38,6 +38,7 @@ export default defineConfig({
     '@astrojs/starlight/types',
     '@tailwindcss/vite',
     'astro',
+    'astro/zod',
     'astro-icon',
     'astro-icon/components',
     'starlight-codeblocks',
