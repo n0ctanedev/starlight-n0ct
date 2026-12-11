@@ -3,6 +3,8 @@ name: Deploy N0ctane Web Push Worker
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
     paths:
       - 'cloudflare/pwa-push/**'
       - '.github/workflows/n0ct-pwa-push.yml'
@@ -31,10 +33,31 @@ jobs:
       - name: Type-check Worker
         working-directory: cloudflare/pwa-push
         run: npm run typecheck
+      - name: Validate generated Worker configuration
+        id: worker-config
+        working-directory: cloudflare/pwa-push
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
+          const vars = config.vars ?? {};
+          const namespace = config.kv_namespaces?.find((item) => item.binding === 'SUBSCRIPTIONS');
+          const producer = config.queues?.producers?.find((item) => item.binding === 'PUSH_QUEUE');
+          const consumer = config.queues?.consumers?.find((item) => item.queue === producer?.queue);
+          const ready = Boolean(config.name && /^https:\/\//.test(vars.SITE_URL ?? '') && !String(vars.SITE_URL).includes('example.com') && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(vars.GITHUB_REPOSITORY ?? '') && vars.GITHUB_REPOSITORY !== 'owner/repository' && /^\.github\/workflows\/.+\.ya?ml$/.test(vars.DEPLOY_WORKFLOW ?? '') && vars.DEPLOY_BRANCH && String(vars.VAPID_PUBLIC_KEY ?? '').length >= 80 && vars.VAPID_SUBJECT && !String(vars.VAPID_SUBJECT).includes('example.com') && /^[a-f0-9]{32}$/i.test(namespace?.id ?? '') && producer?.queue && consumer?.dead_letter_queue);
+          if (!ready) {
+            console.log('Worker deployment is not configured yet; setup placeholders were detected.');
+            console.log('Complete the n0ct pwa push setup command to provision KV, queues, and VAPID settings.');
+          }
+          console.log('ready=' + String(ready) + ' >> ' + process.env.GITHUB_OUTPUT);
+          NODE
       - name: Skip deployment until Cloudflare credentials are configured
         if: ${{ env.CF_API_TOKEN == '' || env.CF_ACCOUNT_ID == '' }}
         run: echo "Cloudflare Worker typecheck passed. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to enable automatic deployment."
 
+      - name: Skip deployment because Worker configuration is incomplete
+        if: ${{ github.event_name == 'push' && env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' && steps.worker-config.outputs.ready != 'true' }}
+        run: echo "Cloudflare credentials are present, but the Worker config still contains placeholders. Run n0ct pwa push setup and commit cloudflare/pwa-push/wrangler.jsonc."
       - name: Deploy Cloudflare Worker
         if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' }}
         uses: cloudflare/wrangler-action@v3
