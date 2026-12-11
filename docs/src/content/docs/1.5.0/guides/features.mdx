@@ -1,0 +1,173 @@
+---
+title: Add features to an existing project
+slug: 1.5.0/guides/features
+description: Enable Blog, documentation versioning, and optional integrations after initialization.
+---
+
+N0ctane projects do not need to be recreated when the feature set changes. Use the installer CLI inside an initialized N0ctane project to add Blog, versioning, or any bundled integration.
+
+## Add Blog
+
+From the project directory, run:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add blog
+~~~
+
+The command asks for a Blog path. The default is blog. You can also provide it explicitly:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add blog ./my-docs --blog-path journal
+~~~
+
+The selected path is used for both the public URL prefix and the content directory. For the example above, routes use /journal/ and posts live under src/content/docs/journal/.
+
+The command then:
+
+- Enables the Blog integration and configures its prefix.
+- Adds the Blog and Sidebar Topics schema dependencies and merges blogSchema into the docs collection schema.
+- Excludes the Blog route from Sidebar Topics navigation.
+- Adds a first post with sidebar.hidden set to true, keeping it out of the docs sidebar.
+- Adds a Blog exclusion to existing versioning configuration.
+- Configures the link validator to ignore Blog-generated routes when that integration is enabled.
+- Installs the updated dependencies using the detected package manager.
+
+The source posts are stored inside the docs collection because that is how starlight-blog reads them. They should not become ordinary docs navigation entries. Keep sidebar.hidden enabled on every post.
+
+## Add versioning
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add versioning
+~~~
+
+The command asks for the first archived version slug. You can pass it on the command line:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add versioning ./my-docs --version 1.0.0
+~~~
+
+It enables the upstream versioning configuration, registers the docsVersionsLoader collection, and installs starlight-versions. When Blog is already configured, its current source prefix is automatically added to versioning.exclude. When Blog is added later, the same exclusion is added then.
+
+Versioning snapshots documentation content, not a separate Blog archive. Keep Blog URLs stable by leaving its source directory excluded.
+
+## Add an optional integration
+
+Use the integration key as the feature name:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add llmActions
+npx @n0ctanedev/starlight-n0ct add announcement
+npx @n0ctanedev/starlight-n0ct add imageZoom
+npx @n0ctanedev/starlight-n0ct add linksValidator
+~~~
+
+The command enables the integration with an empty options object. Edit integrations in n0ct.config.mjs to pass the upstream plugin's options or add site-specific settings. N0ctane keeps its built-in composition and conflict safeguards, including avoiding duplicate LLM index generators.
+
+To add Blog and then enable the link validator, use:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add blog --blog-path journal
+npx @n0ctanedev/starlight-n0ct add linksValidator
+~~~
+
+The Blog path exclusion is added to the validator when it is enabled after Blog. The same exclusion is included when the link validator is already enabled before Blog is added.
+
+## Add the learning and rendering integrations
+
+Version 1.2.0 added four features to the existing-project command. Run them from the N0ctane project directory:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add quiz
+npx @n0ctanedev/starlight-n0ct add codeblocks
+npx @n0ctanedev/starlight-n0ct add katex
+npx @n0ctanedev/starlight-n0ct add mermaid
+~~~
+
+- **Quiz** installs and enables `starlight-quiz` in N0ctane's Starlight plugin pipeline.
+- **Codeblocks** installs/updates `starlight-codeblocks` and preserves N0ctane's existing option bundle. It is already enabled by default in a fresh N0ctane project; use this command to restore it or upgrade its options.
+- **KaTeX** installs the Unified Markdown processor, `remark-math`, `rehype-katex`, and KaTeX with the mhchem extension. It adds the `n0ctaneAstro(n0ctConfig)` helper to the Astro integrations array.
+- **Mermaid** installs `astro-mermaid` and `mermaid`, then adds the same Astro helper so the diagram renderer is registered before Starlight.
+
+When adding one of these features to a project that depends on `@n0ctanedev/starlight-n0ct@1.1.0`, the command updates that dependency to `^1.2.0` so the new config keys are recognized. For KaTeX, it also pins the transitive KaTeX dependency through npm-compatible `overrides` and Yarn `resolutions`. The package manager then installs the updated dependencies.
+
+For KaTeX and Mermaid, the CLI expects the usual N0ctane Astro config shape: an imported `n0ctConfig`, a `defineConfig({ ... })` call, and a literal `integrations: []` array. If your config is structured differently, the command stops and explains the manual `n0ctaneAstro(n0ctConfig)` change instead of rewriting your custom configuration.
+
+Read the short [integration overview](/1.5.0/integrations/) and the individual [KaTeX](/1.5.0/integrations/katex/), [Quiz](/1.5.0/integrations/quiz/), [Codeblocks](/1.5.0/integrations/codeblocks/), and [Mermaid](/1.5.0/integrations/mermaid/) pages for examples and upstream documentation.
+
+## Add PWA support
+
+Create an installable Progressive Web App for an existing N0ctane site:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add pwa
+~~~
+
+The command enables `integrations.pwa` and creates these files in `public/`:
+
+- `manifest.webmanifest` with the site title, relative start URL/scope, standalone display mode, theme colors, and both install icon sizes.
+- `pwa-192.png` and `pwa-512.png`, the default app icons. Replace them with your own artwork when ready.
+- `sw.js`, a base-path-safe service worker that caches static assets, uses network-first navigation, and falls back to the offline page.
+- `n0ctane-notifications-sw.js`, the optional notification handlers imported by the existing service worker.
+- `offline.html`, a self-contained fallback that does not depend on a network request.
+
+The command preserves any same-named files already present. Review the generated manifest and customize the name, description, colors, start URL, scope, and icons before deployment. It adds no runtime package dependency. The Starlight integration automatically adds the manifest/meta tags and registers the worker in production builds; the development server does not register a worker.
+
+The optional config controls are:
+
+~~~js
+integrations: {
+  pwa: {
+    manifest: 'manifest.webmanifest',
+    serviceWorker: 'sw.js',
+    installButton: true,
+    themeColor: '#0B0D17',
+    appleTouchIcon: 'pwa-192.png',
+    notifications: {
+      pollIntervalHours: 6,
+      blog: { sender: 'News' },
+      announcements: { sender: 'Updates' },
+    },
+  },
+},
+~~~
+
+Set `serviceWorker: false` to keep the manifest/installability features without offline caching, or `installButton: false` to rely on the browser's own install UI. The custom header button is shown only after a Chromium browser dispatches `beforeinstallprompt`; it is not a forced popup. The notification control is visible only inside an installed PWA. Notification channels are opt-in and can be configured independently for Blog RSS and hardcoded announcements. See the [PWA guide](/1.5.0/integrations/pwa/) for browser background-polling limitations and visitor preferences.
+
+## Package manager and install options
+
+The command detects npm, pnpm, yarn, or bun from the project's lockfile. Override the detection with --pm:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add blog --blog-path journal --pm pnpm
+~~~
+
+Use --no-install to update the project files without running the package manager:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add versioning --no-install
+~~~
+
+Then install dependencies yourself from the project directory.
+
+## Existing project requirements
+
+The command expects an initialized N0ctane project containing n0ct.config.mjs and package.json. The config should export a plain object assigned to const config and then use export default config. The tool edits targeted properties while preserving the rest of the file.
+
+If a custom content config uses a non-standard docs schema or collection declaration, the command stops and explains the manual schema change it could not safely make. It does not replace the content config wholesale. Add the indicated Blog schema extension or versions collection, then rerun the command.
+
+For projects not initialized with N0ctane, first migrate to the N0ctane config and content schema shape. This command is not a generic Starlight-to-N0ctane migration utility.
+
+## What the commands change
+
+| Feature | Config change | Content change | Dependency |
+|---|---|---|---|
+| Blog | integrations.blog, sidebar.topicOptions.exclude | Adds a first post under the chosen path; adds Blog schema | starlight-blog, starlight-sidebar-topics |
+| Versioning | versioning, including Blog exclusions | Adds the versions collection loader | starlight-versions |
+| Optional integration | integrations plus the integration key | No content files | Uses the bundled integration |
+| Quiz | integrations.quiz | No content files | starlight-quiz |
+| Codeblocks | integrations.codeblocks | No content files | starlight-codeblocks |
+| KaTeX | integrations.katex plus Astro helper | Uses Markdown math and mhchem syntax | remark-math, rehype-katex, katex |
+| Mermaid | integrations.mermaid plus Astro helper | Uses Mermaid fenced blocks | astro-mermaid, mermaid |
+| PWA | integrations.pwa and generated public assets | Manifest, browser install UI, and offline fallback | No extra package dependency |
+
+The commands are safe to rerun for already-enabled features: existing Blog prefixes and integration options are retained. Review the config diff and run a production build after adding features.

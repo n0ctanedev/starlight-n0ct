@@ -1,0 +1,62 @@
+---
+title: Interactive quizzes
+slug: 1.5.0/integrations/quiz
+description: Add self-marking quizzes and progress summaries to MDX pages.
+topic: integrations
+---
+
+[Starlight Quiz](https://ewels.github.io/starlight-quiz/) lets you write interactive questions directly in MDX. It supports single-answer and multiple-answer questions, fill-in-the-blank answers, progress tracking, and an aggregate results panel.
+
+N0ctane registers the plugin and its styles/translations when `integrations.quiz` is enabled.
+
+The official templates and `n0ct add quiz` install `starlight-quiz` as a project dependency. For a manually configured project, make sure the package is directly installed (for example, `npm install starlight-quiz`) so the MDX component imports and plugin middleware can resolve under strict package managers.
+
+## Add a quiz
+
+Import the components from the package:
+
+~~~mdx
+import { Quiz, QuizResults } from 'starlight-quiz/components';
+
+<Quiz>
+  Which of these are chemistry formulae?
+
+  - [x] H2O
+  - [x] CO2
+  - [ ] NaCl is a programming language
+
+  Chemical formulae represent substances using element symbols and subscripts.
+</Quiz>
+
+<QuizResults />
+~~~
+
+A checked answer (`[x]`) is correct; an unchecked answer (`[ ]`) is incorrect. The explanation after the answer list is shown after submission. Use `<QuizResults />` to show aggregate progress and the final score for all quizzes on that page.
+
+## Configuration
+
+Enable the default behavior with an empty object:
+
+~~~js
+integrations: {
+  quiz: {},
+},
+~~~
+
+You can pass the upstream options through the same key. For example, to hide the page-level progress tracker:
+
+~~~js
+integrations: {
+  quiz: {
+    progressTracker: false,
+    manifest: true,
+    validate: true,
+  },
+},
+~~~
+
+## Full documentation
+
+- [Starlight Quiz documentation](https://ewels.github.io/starlight-quiz/)
+- [Quick start](https://ewels.github.io/starlight-quiz/guides/quick-start/)
+- [Configuration reference](https://ewels.github.io/starlight-quiz/guides/configuration/)
