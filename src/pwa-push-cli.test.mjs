@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildWorkerConfig, detectPwaPushDefaults, getDefaultWorkerName, validateWorkerConfig } from '../bin/pwa-push.mjs';
+import { buildWorkerConfig, detectPwaPushDefaults, getDefaultWorkerName, parseKvNamespaceId, validateWorkerConfig } from '../bin/pwa-push.mjs';
 
 const directories = [];
 
@@ -100,6 +100,20 @@ describe('PWA push CLI project defaults', () => {
       },
       kv_namespaces: [{ id: '0123456789abcdef0123456789abcdef' }],
     })).toBe('acme-docs-push');
+  });
+
+  it('parses the KV ID from Wrangler human-readable output without a colon', () => {
+    expect(parseKvNamespaceId('✨ Success! Created namespace SUBSCRIPTIONS with ID "0123456789abcdef0123456789abcdef"'))
+      .toBe('0123456789abcdef0123456789abcdef');
+  });
+
+  it('parses a KV ID from Wrangler JSON output', () => {
+    expect(parseKvNamespaceId('Created namespace:\\n{"id":"0123456789abcdef0123456789abcdef"}'))
+      .toBe('0123456789abcdef0123456789abcdef');
+  });
+
+  it('rejects output that does not contain a valid KV namespace ID', () => {
+    expect(parseKvNamespaceId('Created namespace with ID "not-an-id"')).toBe('');
   });
 
   it('writes every detected project value into a deployable Wrangler configuration', () => {
