@@ -71,6 +71,18 @@ export const collections = {
 
 When Blog or Sidebar Topics already extends the docs schema, compose the existing schema with `.merge(n0ctTagsSchema)` rather than replacing it. The default Pagefind metadata weight is exported as `DEFAULT_TAG_SEARCH_WEIGHT` (currently 6) and can be overridden with `search.ranking.metaWeights.tags`.
 
+## Blog navigation and search options
+
+The Blog integration accepts the upstream options through `integrations.blog`. The most useful shared options are:
+
+| Option | Type | Default | Purpose |
+|---|---|---|---|
+| title | string | `Blog` | Text used for the Blog navbar link and the contextual search filter label |
+| prefix | string | `blog` | Route prefix for Blog pages (for example, `news`) |
+| navigation | `header-start` / `header-end` / `none` | `header-end` | Position or hide the Blog navigation link |
+
+When Blog is enabled, the contextual search dialog shows a checkbox labelled with the configured `title`. It is unchecked by default, so search results contain documentation pages only. Enabling the checkbox includes pages under the configured Blog `prefix`. The filter respects Astro's deployment base path. Setting `integrations.blog: false` removes both the plugin navigation and this search control.
+
 ## Defaults supplied by N0ctane
 
 - kbd uses macOS, Windows, and Linux keyboard presets when types are omitted.
