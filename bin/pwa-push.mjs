@@ -290,7 +290,7 @@ export function parseKvNamespaceId(output) {
     } catch {}
   }
 
-  return /\\bid\\b[^a-f0-9]*([a-f0-9]{32})\\b/i.exec(trimmed)?.[1] ?? '';
+  return /\bid\b[^a-f0-9]*([a-f0-9]{32})\b/i.exec(trimmed)?.[1] ?? '';
 }
 
 export function buildWorkerConfig({
