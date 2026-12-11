@@ -252,7 +252,7 @@ npx @n0ctanedev/starlight-n0ct add mermaid
 npx @n0ctanedev/starlight-n0ct add pwa
 ~~~
 
-When you add `tags`, `quiz`, `codeblocks`, `katex`, `mermaid`, or `pwa` to an existing project using N0ctane 1.1.x through 1.6.0, the command updates the theme dependency to `^1.6.1` so the feature and latest fixes are available. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper. PWA scaffolding does not add a runtime package dependency.
+When you add `tags`, `quiz`, `codeblocks`, `katex`, `mermaid`, or `pwa` to an existing project using N0ctane 1.1.x through 1.6.1, the command updates the theme dependency to `^1.6.2` so the feature and latest fixes are available. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper. PWA scaffolding does not add a runtime package dependency.
 
 For manual KaTeX setup, pin the transitive KaTeX dependency to the patched `0.19.1` release. Use `overrides: { katex: '^0.19.1' }` with npm, pnpm, or Bun, or `resolutions: { katex: '^0.19.1' }` with Yarn. The official templates and `n0ct add katex` configure both fields for compatibility.
 
