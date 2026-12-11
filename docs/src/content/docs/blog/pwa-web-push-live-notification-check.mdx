@@ -1,0 +1,21 @@
+---
+title: Testing the live Web Push Blog notification
+description: A one-off Blog entry to verify GitHub deployment webhooks trigger Cloudflare News notifications.
+date: 2026-12-11
+authors: [team]
+tags: [PWA, Web Push, Notifications, Test]
+excerpt: A fresh Blog item published after the live Updates announcement to test the News notification channel and notification click-through.
+---
+
+This is a one-off **live Web Push test post** for the N0ctane demo.
+
+It was published after the Web Push launch announcement to test the Blog-to-Cloudflare delivery path independently:
+
+1. GitHub Pages publishes this article and refreshes the Blog RSS feed.
+2. The documentation deployment workflow completes successfully.
+3. GitHub sends the completed-workflow webhook to the Cloudflare Worker.
+4. The Worker scans the published RSS feed and queues a **News** notification for subscribed devices.
+
+The expected notification should use this article's title and open this page when tapped. The installed PWA does not need to be open while the browser's push service delivers it.
+
+This post confirms that a fresh Blog feed item has been published; actual delivery still depends on the Worker, webhook, device subscription, and browser push service.
