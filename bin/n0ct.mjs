@@ -28,7 +28,7 @@ Usage:
 Features:
   blog, versioning, basePath, announcement, kbd, llmsTxt,
   scrollToTop, llmActions, sidebarSwipe, linksValidator, imageZoom,
-  quiz, codeblocks, katex, mermaid, pwa
+  tags, quiz, codeblocks, katex, mermaid, pwa
 
 Options:
   --yes, -y              Use recommended defaults without prompts
@@ -330,6 +330,7 @@ async function promptForAnswers(defaults, enabledByDefault, yes, requestedTempla
       { value: 'sidebarSwipe', label: 'Mobile sidebar swipe', description: 'Open and close the navigation sidebar with touch gestures.' },
       { value: 'linksValidator', label: 'Link validator', description: 'Check local documentation links during production builds.' },
       { value: 'blog', label: 'Blog', description: 'Add posts, tags, author pages, RSS, and reading-time metadata.' },
+      { value: 'tags', label: 'Page tags', description: 'Add tags frontmatter to pages, display tag chips, and boost tag matches in search.' },
       { value: 'imageZoom', label: 'Image zoom', description: 'Open documentation images in an accessible zoom viewer.' },
       { value: 'quiz', label: 'Interactive quizzes', description: 'Add self-marking quizzes, progress tracking, and results to MDX pages.' },
       { value: 'codeblocks', label: 'Advanced code blocks', description: 'Enable annotations, line states, code tabs, runnable examples, and more.' },
@@ -415,6 +416,7 @@ function createN0ctConfig(answers) {
           },
         }
       : false,
+    tags: enabled.has('tags') ? {} : false,
     imageZoom: enabled.has('imageZoom') ? {} : false,
     quiz: enabled.has('quiz') ? {} : false,
     codeblocks: enabled.has('codeblocks') ? {} : false,
