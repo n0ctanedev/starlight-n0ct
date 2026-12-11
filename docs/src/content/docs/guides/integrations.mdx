@@ -24,6 +24,7 @@ N0ctane brings together optional Starlight plugins and Astro-side rendering inte
 | katex | Renders mathematical expressions and mhchem chemistry notation | Astro / Unified Markdown |
 | mermaid | Renders Mermaid diagrams from fenced code blocks | Astro integration |
 | pwa | Adds an installable web app manifest, offline caching, and an optional browser install button | Astro + static public assets |
+| tags | Adds page-frontmatter tags below the title and exposes them to Pagefind metadata | N0ctane Starlight integration |
 
 ## Example configuration
 
@@ -41,6 +42,7 @@ integrations: {
     navigation: 'header-end',
     metrics: { readingTime: true, words: 'rounded' },
   },
+  tags: {},
   imageZoom: {},
   quiz: {},
   codeblocks: {
@@ -103,6 +105,10 @@ Enabling both generators for the same routes is rejected.
 ## Keyboard defaults
 
 When kbd is enabled and no custom types are supplied, N0ctane adds macOS, Windows, and Linux presets. Linux is the fallback. A global keyboard layout picker appears only when you explicitly enable globalPicker in the kbd options.
+
+## Page tags schema
+
+Run `npx @n0ctanedev/starlight-n0ct add tags` to add the schema extension to an existing project. New project templates include it automatically. A page can then use a `tags` string array in its frontmatter; N0ctane renders chips beneath the title and adds a searchable Pagefind `tags` metadata field. The default tag metadata weight is 6 and can be overridden with `search.ranking.metaWeights.tags`.
 
 ## Blog schema
 
