@@ -119,7 +119,7 @@ try {
   assert.match(upgradedConfig, /prefix:\s*"newsroom"/);
   assert.match(upgradedConfig, /newsroom\/\*\*/);
   assert.match(upgradedConfig, /linksValidator:/);
-  assert.match(upgradedConfig, /tags: \\{\\}/);
+  assert.match(upgradedConfig, /tags: \{\}/);
   assert.ok(upgradedConfig.includes("path.includes(prefixPath + '/')"));
   assert.equal(await exists(join(starter, 'src/content/docs/newsroom/first-post.mdx')), true);
   const upgradedSchema = await readFile(join(starter, 'src/content.config.ts'), 'utf8');
@@ -134,7 +134,7 @@ try {
   const legacyContentSchemaPath = join(legacy, 'src/content.config.ts');
   let legacyContentSchema = await readFile(legacyContentSchemaPath, 'utf8');
   legacyContentSchema = legacyContentSchema
-    .replace("import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';\\n", '')
+    .replace("import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';\n", '')
     .replace('.merge(n0ctTagsSchema)', '');
   await writeFile(legacyContentSchemaPath, legacyContentSchema, 'utf8');
   for (const feature of ['quiz', 'codeblocks', 'katex', 'mermaid', 'pwa']) {
@@ -190,7 +190,7 @@ try {
   // Simulate a v1.5.3 project that predates the generic tags schema.
   const preTagsPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
   preTagsPackage.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.5.3';
-  await writeFile(legacyPackagePath, JSON.stringify(preTagsPackage, null, 2) + '\\n', 'utf8');
+  await writeFile(legacyPackagePath, JSON.stringify(preTagsPackage, null, 2) + '\n', 'utf8');
   await addFeature({ feature: 'tags', directory: legacy, install: false });
 
   const upgradedLegacyConfig = await readFile(legacyConfigPath, 'utf8');
