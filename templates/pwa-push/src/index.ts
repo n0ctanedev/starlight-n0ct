@@ -329,21 +329,60 @@ async function handleWebhook(request: Request, env: Env, context: WorkerContext)
   let payload: any;
   try { payload = JSON.parse(rawBody); } catch { return new Response('Invalid JSON.', { status: 400 }); }
 
-  if (payload.repository?.full_name !== env.GITHUB_REPOSITORY) {
-    return new Response('Repository ignored.', { status: 202 });
-  }
-
   const workflowRun = payload.workflow_run;
-  const reportedWorkflowPath = typeof workflowRun?.path === 'string'
-    ? workflowRun.path.split('@')[0]
+  const repository = String(payload.repository?.full_name || '').toLowerCase();
+  const expectedRepository = env.GITHUB_REPOSITORY.toLowerCase();
+  const normalizeWorkflowPath = (value: unknown) => typeof value === 'string'
+    ? value.split('@')[0].replace(/^\\/+/, '').toLowerCase()
     : '';
-  const successfulDeploy = event === 'workflow_run'
-    && payload.action === 'completed'
-    && workflowRun?.conclusion === 'success'
-    && workflowRun?.head_branch === env.DEPLOY_BRANCH
-    && reportedWorkflowPath === env.DEPLOY_WORKFLOW;
+  const expectedWorkflowPath = normalizeWorkflowPath(env.DEPLOY_WORKFLOW);
+  const expectedWorkflowFile = expectedWorkflowPath.split('/').pop();
+  const reportedWorkflowPaths = [
+    workflowRun?.path,
+    payload.workflow?.path,
+    workflowRun?.workflow?.path,
+  ].map(normalizeWorkflowPath).filter(Boolean);
+  const workflowPathMatches = reportedWorkflowPaths.some((path) =>
+    path === expectedWorkflowPath || path === expectedWorkflowFile
+  );
+  const reportedBranch = String(workflowRun?.head_branch || '').replace(/^refs\\/heads\\//, '');
+  const expectedBranch = env.DEPLOY_BRANCH.replace(/^refs\\/heads\\//, '');
+  const repositoryMatches = repository === expectedRepository;
+  const actionMatches = event === 'workflow_run' && payload.action === 'completed';
+  const conclusionMatches = workflowRun?.conclusion === 'success';
+  const branchMatches = reportedBranch === expectedBranch;
+  const successfulDeploy = repositoryMatches && actionMatches && conclusionMatches
+    && branchMatches && workflowPathMatches;
 
-  if (!successfulDeploy) return new Response('Event ignored.', { status: 202 });
+  const diagnostic = {
+    receivedAt: new Date().toISOString(),
+    event: event || null,
+    action: payload.action || null,
+    repository: payload.repository?.full_name || null,
+    repositoryMatches,
+    workflowPath: reportedWorkflowPaths[0] || null,
+    workflowPathCandidates: reportedWorkflowPaths,
+    expectedWorkflowPath: env.DEPLOY_WORKFLOW,
+    workflowPathMatches,
+    headBranch: workflowRun?.head_branch || null,
+    expectedBranch: env.DEPLOY_BRANCH,
+    branchMatches,
+    conclusion: workflowRun?.conclusion || null,
+    accepted: successfulDeploy,
+    reason: !repositoryMatches ? 'repository mismatch'
+      : !actionMatches ? 'not a completed workflow_run event'
+      : !conclusionMatches ? 'workflow conclusion was not success'
+      : !branchMatches ? 'branch mismatch'
+      : !workflowPathMatches ? 'workflow path mismatch'
+      : 'deployment accepted',
+  };
+  await env.SUBSCRIPTIONS.put('debug:last-webhook', JSON.stringify(diagnostic), { expirationTtl: 60 * 60 * 24 });
+
+  if (!repositoryMatches) return new Response('Repository ignored.', { status: 202 });
+  if (!successfulDeploy) {
+    console.log('[N0ctane Push] GitHub webhook ignored:', diagnostic);
+    return new Response('Event ignored: ' + diagnostic.reason, { status: 202 });
+  }
 
   const deliveryId = request.headers.get('X-GitHub-Delivery');
   const deliveryKey = deliveryId ? 'delivery:' + deliveryId : undefined;
@@ -401,8 +440,16 @@ export default {
     if (request.method === 'OPTIONS') return withCors(new Response(null, { status: 204 }), request, env);
 
     if (url.pathname === '/health' && request.method === 'GET') {
-      const lastSync = await env.SUBSCRIPTIONS.get<Record<string, unknown>>('state:last-sync', 'json');
-      return json({ ok: true, service: 'n0ctane-web-push', lastSync: lastSync || null });
+      const [lastSync, lastWebhook] = await Promise.all([
+        env.SUBSCRIPTIONS.get<Record<string, unknown>>('state:last-sync', 'json'),
+        env.SUBSCRIPTIONS.get<Record<string, unknown>>('debug:last-webhook', 'json'),
+      ]);
+      return json({
+        ok: true,
+        service: 'n0ctane-web-push',
+        lastSync: lastSync || null,
+        lastWebhook: lastWebhook || null,
+      });
     }
 
     if (url.pathname === '/webhook' && request.method === 'POST') {
