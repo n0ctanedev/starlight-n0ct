@@ -4,12 +4,20 @@ import type { NormalizedN0ctSearchConfig } from '../search-ranking.js';
 
 const runtime = (Astro.locals as any).n0ctane ?? {};
 const searchConfig = runtime.search as NormalizedN0ctSearchConfig | false | undefined;
-const blogConfig = runtime.integrations?.blog as { title?: string; prefix?: string } | false | undefined;
+const blogConfig = runtime.integrations?.blog as {
+  title?: string | Record<string, string>;
+  prefix?: string;
+} | false | undefined;
 const blogOptions = blogConfig && typeof blogConfig === 'object' ? blogConfig : undefined;
 const blogEnabled = Boolean(blogOptions);
-const blogLabel = typeof blogOptions?.title === 'string' && blogOptions.title.trim()
-  ? blogOptions.title.trim()
-  : 'Blog';
+const blogTitle = blogOptions?.title;
+const blogLocale = (Astro.locals as any).starlightRoute?.lang as string | undefined;
+const localizedBlogTitle = typeof blogTitle === 'object' && blogTitle !== null
+  ? blogTitle[blogLocale ?? ''] ?? Object.values(blogTitle)[0]
+  : undefined;
+const blogLabel = typeof blogTitle === 'string' && blogTitle.trim()
+  ? blogTitle.trim()
+  : localizedBlogTitle?.trim() || 'Blog';
 const blogPrefix = typeof blogOptions?.prefix === 'string'
   ? blogOptions.prefix.split('/').filter(Boolean).join('/')
   : 'blog';
