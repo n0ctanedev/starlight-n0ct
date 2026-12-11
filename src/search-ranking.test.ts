@@ -99,7 +99,7 @@ describe('N0ctane contextual search ranking', () => {
     const unique = dedupeSearchResults(input, '/docs/');
     expect(unique).toEqual([input[0], input[3]]);
 
-    const ranked = rankSearchResults(unique, '/docs/guides/current/', normalizeN0ctSearchConfig() as any, '/docs/');
+    const ranked = rankSearchResults(input, '/docs/guides/current/', normalizeN0ctSearchConfig() as any, '/docs/');
     expect(ranked.map(({ result }) => result.title)).toEqual(['First hit', 'Different page']);
     expect(ranked.map(({ scope }) => scope)).toEqual(['same-page', 'same-directory']);
   });
