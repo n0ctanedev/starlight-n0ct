@@ -98,7 +98,7 @@ describe('project installer', () => {
     const packagePath = join(target, 'package.json');
     const project = JSON.parse(await readFile(packagePath, 'utf8'));
     project.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.5.3';
-    await writeFile(packagePath, JSON.stringify(project, null, 2) + '\\n');
+    await writeFile(packagePath, JSON.stringify(project, null, 2) + '\n');
 
     const contentPath = join(target, 'src/content.config.ts');
     let contentConfig = await readFile(contentPath, 'utf8');
