@@ -7,6 +7,7 @@ import { normalizeN0ctConfig } from './config.js';
 import { createN0ctanePlugin } from './plugin.js';
 import { createN0ctSidebarTopics } from './sidebar-topics.js';
 import { createN0ctaneCodeThemeSet } from './code-themes.js';
+import { normalizeN0ctSearchConfig } from './search-ranking.js';
 import type { N0ctConfig, N0ctaneOptions } from './types.js';
 
 export type {
@@ -23,10 +24,15 @@ export type {
   N0ctPluginOptions,
   N0ctPwaConfig,
   N0ctPwaNotificationsConfig,
+  N0ctSearchConfig,
+  N0ctSearchScope,
+  N0ctPagefindRanking,
 } from './types.js';
 export { normalizeN0ctConfig, topicToSidebar } from './config.js';
 export { createN0ctIntegrations, createN0ctVersioning } from './integrations.js';
 export { createN0ctSidebarTopics } from './sidebar-topics.js';
+export { DEFAULT_SEARCH_PRIORITY, normalizeN0ctSearchConfig, normalizeSearchPath, rankSearchResults } from './search-ranking.js';
+export type { NormalizedN0ctSearchConfig, RankedSearchResult } from './search-ranking.js';
 export { createN0ctAstroIntegrations } from './astro-integrations.js';
 export { resolveN0ctThemeColors, resolveN0ctThemeConfig, generateN0ctThemeCss, generateN0ctThemeSetCss, validateN0ctThemeColors } from './theme-colors.js';
 export type {
@@ -107,6 +113,7 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
     SiteTitle: component(hasBlogHeaderStart ? 'BlogSiteTitle' : 'SiteTitle'),
     Footer: component(config.integrations?.quiz ? 'QuizFooter' : 'Footer'),
     Sidebar: component(config.versioning ? 'VersionedSidebar' : 'Sidebar'),
+    ...(config.search !== false && advancedStarlight.pagefind !== false ? { Search: component('Search') } : {}),
   };
   // starlight-versions and starlight-llm-actions both override PageTitle.
   // Compose their public components explicitly so neither plugin silently wins.
