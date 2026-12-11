@@ -230,11 +230,12 @@ The integrations below can be enabled with an empty object, disabled with false,
 | katex | Math typesetting and mhchem chemistry notation |
 | mermaid | Text-authored flowcharts, sequence diagrams, timelines, and more |
 | pwa | Installable app, offline page caching, and Cloudflare-backed Web Push notifications |
+| tags | Page-frontmatter tags displayed beneath titles and boosted in Pagefind search |
 | search | Context-aware Pagefind search with configurable same-page, same-directory, parent, and global ranking |
 
 PWA support is opt-in. Run `npx @n0ctanedev/starlight-n0ct add pwa` to generate the manifest, install icons, offline fallback, and service worker. Then run `npx @n0ctanedev/starlight-n0ct pwa push setup` to deploy the Cloudflare Worker, provision KV and a delivery queue, generate VAPID/webhook secrets, and register the GitHub deployment webhook. Configure `integrations.pwa.notifications` to offer independently selectable Blog RSS and announcement notifications. New content is pushed after successful deployment webhooks; browsers do not poll. See the [PWA guide](https://n0ctanedev.github.io/starlight-n0ct/integrations/pwa/) for the full setup. Install prompts are browser-controlled and require a secure HTTPS deployment (localhost is allowed during local testing).
 
-Context-aware search is included by default and uses the static Pagefind index. The priority, parent depth, number of results, and Pagefind relevance weights can be tuned with the top-level `search` option in `n0ct.config.mjs`; set `search: false` to retain Starlight's native Search component. See the [configuration guide](https://n0ctanedev.github.io/starlight-n0ct/guides/configuration/#context-aware-search).
+Context-aware search is included by default and uses the static Pagefind index. Enable page tags with `npx @n0ctanedev/starlight-n0ct add tags`; then add a `tags: [guide, astro]` array to page frontmatter. Tag matches receive a default Pagefind metadata weight of 6 when the tags integration is enabled. The priority, parent depth, number of results, and Pagefind relevance weights can be tuned with the top-level `search` option in `n0ct.config.mjs`; set `search: false` to retain Starlight's native Search component. See the [configuration guide](https://n0ctanedev.github.io/starlight-n0ct/guides/configuration/#context-aware-search).
 
 See the [integration guide](https://n0ctanedev.github.io/starlight-n0ct/guides/integrations/) for configuration examples and upstream references.
 
