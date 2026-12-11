@@ -131,6 +131,12 @@ try {
   // v1.2.0 integration through the public add-feature path.
   const legacyConfigPath = join(legacy, 'n0ct.config.mjs');
   let legacyConfig = await readFile(legacyConfigPath, 'utf8');
+  const legacyContentSchemaPath = join(legacy, 'src/content.config.ts');
+  let legacyContentSchema = await readFile(legacyContentSchemaPath, 'utf8');
+  legacyContentSchema = legacyContentSchema
+    .replace("import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';\\n", '')
+    .replace('.merge(n0ctTagsSchema)', '');
+  await writeFile(legacyContentSchemaPath, legacyContentSchema, 'utf8');
   for (const feature of ['quiz', 'codeblocks', 'katex', 'mermaid', 'pwa']) {
     legacyConfig = legacyConfig.replace(new RegExp('\\n\\s*' + feature + ': \\{\\},'), '');
     legacyConfig = legacyConfig.replace(new RegExp('\\n\\s*' + feature + ': false,'), '');
@@ -181,14 +187,22 @@ try {
   await writeFile(legacyPackagePath, JSON.stringify(prePwaPackage, null, 2) + '\n', 'utf8');
   await addFeature({ feature: 'pwa', directory: legacy, install: false });
 
+  // Simulate a v1.5.3 project that predates the generic tags schema.
+  const preTagsPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
+  preTagsPackage.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.5.3';
+  await writeFile(legacyPackagePath, JSON.stringify(preTagsPackage, null, 2) + '\\n', 'utf8');
+  await addFeature({ feature: 'tags', directory: legacy, install: false });
+
   const upgradedLegacyConfig = await readFile(legacyConfigPath, 'utf8');
-  for (const feature of ['quiz', 'codeblocks', 'katex', 'mermaid', 'pwa']) {
+  for (const feature of ['quiz', 'codeblocks', 'katex', 'mermaid', 'pwa', 'tags']) {
     assert.match(upgradedLegacyConfig, new RegExp(feature + ': \\{\\}'));
   }
   const upgradedLegacyAstro = await readFile(legacyAstroPath, 'utf8');
   assert.match(upgradedLegacyAstro, /n0ctaneAstro/);
   assert.match(upgradedLegacyAstro, /\.\.\.n0ctaneAstro\(n0ctConfig\)/);
 
+  const upgradedLegacySchema = await readFile(legacyContentSchemaPath, 'utf8');
+  assert.match(upgradedLegacySchema, /n0ctTagsSchema/);
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
   assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.6.0');
   for (const dependency of [
@@ -224,7 +238,7 @@ try {
   await installAndBuild(blog);
   await installAndBuild(legacy);
 
-  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.5.3 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades, npm installs, and PWA scaffolding, plus Astro builds.');
+  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.6.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades plus 1.5.3-to-1.6.0 Tags migration, npm installs, and PWA scaffolding, plus Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }
