@@ -244,6 +244,7 @@ Codeblocks remains enabled by default with N0ctane's existing notation, line-sta
 To add or upgrade these features in an existing N0ctane project:
 
 ~~~sh
+npx @n0ctanedev/starlight-n0ct add tags
 npx @n0ctanedev/starlight-n0ct add quiz
 npx @n0ctanedev/starlight-n0ct add codeblocks
 npx @n0ctanedev/starlight-n0ct add katex
@@ -251,7 +252,7 @@ npx @n0ctanedev/starlight-n0ct add mermaid
 npx @n0ctanedev/starlight-n0ct add pwa
 ~~~
 
-When the project's N0ctane dependency is on 1.1.x, 1.2.x, or 1.3.x, the add command updates it to `^1.6.0` as needed. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper. PWA scaffolding does not add a runtime package dependency.
+When you add `tags`, `quiz`, `codeblocks`, `katex`, `mermaid`, or `pwa` to an existing project using N0ctane 1.1.x through 1.5.x, the command updates the theme dependency to `^1.6.0` so the new feature is available. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper. PWA scaffolding does not add a runtime package dependency.
 
 For manual KaTeX setup, pin the transitive KaTeX dependency to the patched `0.19.1` release. Use `overrides: { katex: '^0.19.1' }` with npm, pnpm, or Bun, or `resolutions: { katex: '^0.19.1' }` with Yarn. The official templates and `n0ct add katex` configure both fields for compatibility.
 
