@@ -172,7 +172,7 @@ export function normalizeSearchPath(value: string, basePath = '/'): string {
 
 /** Check whether a Pagefind URL belongs to a configured route prefix. */
 export function isSearchPathWithinPrefix(value: string, prefix: string, basePath = '/'): boolean {
-  const cleanPrefix = prefix.trim().replace(/^\\/+|\\/+$/g, '');
+  const cleanPrefix = prefix.trim().split('/').filter(Boolean).join('/');
   if (!cleanPrefix) return false;
 
   const normalizedPrefix = normalizeSearchPath('/' + cleanPrefix, basePath);
