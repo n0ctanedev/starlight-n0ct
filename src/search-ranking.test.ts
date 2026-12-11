@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SEARCH_PRIORITY,
+  dedupeSearchResults,
   normalizeN0ctSearchConfig,
   normalizeSearchPath,
   rankSearchResults,
@@ -85,6 +86,22 @@ describe('N0ctane contextual search ranking', () => {
   it('normalizes Astro base paths, trailing slashes, query strings, hashes, and encoded segments', () => {
     expect(normalizeSearchPath('/docs/guides/a%20b/?q=x#top', '/docs/')).toBe('/guides/a b');
     expect(normalizeSearchPath('https://example.com/docs/guides/a/', '/docs')).toBe('/guides/a');
+  });
+
+  it('removes duplicate page hits across URL variants before assigning search scopes', () => {
+    const input = [
+      { url: 'https://example.com/docs/guides/current/?q=search#first', title: 'First hit' },
+      { url: '/docs/guides/current/#second', title: 'Duplicate hit' },
+      { url: '/guides/current', title: 'Base-path duplicate' },
+      { url: '/guides/other/', title: 'Different page' },
+    ];
+
+    const unique = dedupeSearchResults(input, '/docs/');
+    expect(unique).toEqual([input[0], input[3]]);
+
+    const ranked = rankSearchResults(unique, '/docs/guides/current/', normalizeN0ctSearchConfig() as any, '/docs/');
+    expect(ranked.map(({ result }) => result.title)).toEqual(['First hit', 'Different page']);
+    expect(ranked.map(({ scope }) => scope)).toEqual(['same-page', 'same-directory']);
   });
 
   it('limits same-parent matches to the configured ancestor depth', () => {
