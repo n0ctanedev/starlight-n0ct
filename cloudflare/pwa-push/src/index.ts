@@ -465,13 +465,32 @@ async function handleWebhook(request: Request, env: Env, context: WorkerContext)
 
 async function handleQueue(batch: QueueBatch, env: Env) {
   const expired = new Set<string>();
+  const failures: Array<{ title: string; tag: string; endpointHost: string; error: string }> = [];
+  let delivered = 0;
   await Promise.all(batch.messages.map(async (entry) => {
     try {
       const alive = await deliver(env, entry.body.subscription, entry.body.message);
-      if (!alive) expired.add(entry.body.subscription.endpoint);
+      if (!alive) {
+        expired.add(entry.body.subscription.endpoint);
+      } else {
+        delivered++;
+      }
       entry.ack();
     } catch (error) {
-      console.error('[N0ctane Push] Queue delivery failed:', error);
+      const endpointHost = (() => {
+        try { return new URL(entry.body.subscription.endpoint).host; } catch { return 'invalid-endpoint'; }
+      })();
+      const rawMessage = error instanceof Error ? error.message : String(error);
+      const safeMessage = rawMessage
+        .replace(/https?:\\/\\/[^\\s"'<>]+/g, '[push endpoint]')
+        .slice(0, 500);
+      failures.push({
+        title: entry.body.message.title,
+        tag: entry.body.message.tag,
+        endpointHost,
+        error: safeMessage,
+      });
+      console.error('[N0ctane Push] Queue delivery failed:', endpointHost, safeMessage);
       entry.retry();
     }
   }));
@@ -482,6 +501,14 @@ async function handleQueue(batch: QueueBatch, env: Env) {
       JSON.stringify(subscriptions.filter((entry) => !expired.has(entry.endpoint))),
     );
   }
+  await env.SUBSCRIPTIONS.put('state:last-delivery', JSON.stringify({
+    completedAt: new Date().toISOString(),
+    batchSize: batch.messages.length,
+    delivered,
+    expired: expired.size,
+    retried: failures.length,
+    failures: failures.slice(0, 8),
+  }));
 }
 
 export default {
@@ -493,15 +520,17 @@ export default {
     if (request.method === 'OPTIONS') return withCors(new Response(null, { status: 204 }), request, env);
 
     if (url.pathname === '/health' && request.method === 'GET') {
-      const [lastSync, lastWebhook] = await Promise.all([
+      const [lastSync, lastWebhook, lastDelivery] = await Promise.all([
         env.SUBSCRIPTIONS.get<Record<string, unknown>>('state:last-sync', 'json'),
         env.SUBSCRIPTIONS.get<Record<string, unknown>>('debug:last-webhook', 'json'),
+        env.SUBSCRIPTIONS.get<Record<string, unknown>>('state:last-delivery', 'json'),
       ]);
       return json({
         ok: true,
         service: 'n0ctane-web-push',
         lastSync: lastSync || null,
         lastWebhook: lastWebhook || null,
+        lastDelivery: lastDelivery || null,
       });
     }
 
