@@ -1,6 +1,10 @@
 name: Publish to npm
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
   workflow_dispatch:
     inputs:
       tag:
@@ -39,10 +43,22 @@ jobs:
         run: npm run check:all
       - name: Inspect package contents
         run: npm pack --dry-run
+      - name: Check whether this package version is already published
+        id: release-check
+        if: ${{ github.event_name == 'push' }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if npm view "@n0ctanedev/starlight-n0ct@$VERSION" version >/dev/null 2>&1; then
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+            echo "Version $VERSION is already on npm; skipping publish."
+          else
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            echo "Version $VERSION is not on npm; publishing it."
+          fi
       - name: Publish package
-        if: ${{ !inputs.dry_run }}
+        if: ${{ (github.event_name == 'push' && steps.release-check.outputs.should_publish == 'true') || (github.event_name == 'workflow_dispatch' && !inputs.dry_run) }}
         env:
-          NPM_TAG: ${{ inputs.tag }}
+          NPM_TAG: ${{ inputs.tag || 'latest' }}
         run: npm publish --provenance --access public --tag "$NPM_TAG"
       - name: Dry run complete
         if: ${{ inputs.dry_run }}

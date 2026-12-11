@@ -247,7 +247,7 @@ npx @n0ctanedev/starlight-n0ct add mermaid
 npx @n0ctanedev/starlight-n0ct add pwa
 ~~~
 
-When the project's N0ctane dependency is on 1.1.x, 1.2.x, or 1.3.x, the add command updates it to `^1.5.1` as needed. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper. PWA scaffolding does not add a runtime package dependency.
+When the project's N0ctane dependency is on 1.1.x, 1.2.x, or 1.3.x, the add command updates it to `^1.5.3` as needed. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper. PWA scaffolding does not add a runtime package dependency.
 
 For manual KaTeX setup, pin the transitive KaTeX dependency to the patched `0.19.1` release. Use `overrides: { katex: '^0.19.1' }` with npm, pnpm, or Bun, or `resolutions: { katex: '^0.19.1' }` with Yarn. The official templates and `n0ct add katex` configure both fields for compatibility.
 

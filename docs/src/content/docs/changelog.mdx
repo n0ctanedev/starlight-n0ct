@@ -3,6 +3,11 @@ title: Changelog
 description: Release history for Starlight-N0ct.
 ---
 
+## v1.5.3 — Project-scoped Web Push namespace
+
+- Name newly provisioned Cloudflare KV namespaces `<project>-SUBSCRIPTIONS` to avoid collisions between projects.
+- Keep the internal Wrangler binding as `SUBSCRIPTIONS`, so the Worker runtime remains compatible.
+
 ## v1.5.2 — Reliable push setup configuration
 
 - Persist detected project settings and the real KV namespace ID before provisioning later Worker resources.

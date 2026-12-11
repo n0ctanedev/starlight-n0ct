@@ -187,7 +187,7 @@ try {
   assert.match(upgradedLegacyAstro, /\.\.\.n0ctaneAstro\(n0ctConfig\)/);
 
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
-  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.5.2');
+  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.5.3');
   for (const dependency of [
     'starlight-quiz',
     'starlight-codeblocks',
@@ -221,7 +221,7 @@ try {
   await installAndBuild(blog);
   await installAndBuild(legacy);
 
-  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.5.1 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades, npm installs, and PWA scaffolding, plus Astro builds.');
+  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.5.3 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades, npm installs, and PWA scaffolding, plus Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }

@@ -273,6 +273,10 @@ export function getDefaultWorkerName(projectName, existingConfig = {}) {
   return existingName || normalizeProjectName(projectName) + '-push';
 }
 
+export function getSubscriptionsNamespaceName(projectName) {
+  return normalizeProjectName(projectName) + '-SUBSCRIPTIONS';
+}
+
 export function parseKvNamespaceId(output) {
   if (typeof output !== 'string') return '';
   const trimmed = output.trim();
@@ -473,8 +477,14 @@ export async function setupPwaPush({ directory = '.' } = {}) {
   let privateKey;
 
   if (!namespaceId || namespaceId === 'REPLACE_WITH_KV_NAMESPACE_ID') {
-    console.log('\nCreating the Cloudflare KV namespace...');
-    const namespaceResult = await run('npx', ['wrangler', 'kv', 'namespace', 'create', 'SUBSCRIPTIONS'], workerDirectory, '');
+    const subscriptionsNamespaceName = getSubscriptionsNamespaceName(defaults.projectName);
+    console.log('\nCreating the Cloudflare KV namespace "' + subscriptionsNamespaceName + '"...');
+    const namespaceResult = await run(
+      'npx',
+      ['wrangler', 'kv', 'namespace', 'create', subscriptionsNamespaceName],
+      workerDirectory,
+      '',
+    );
     namespaceId = parseKvNamespaceId(namespaceResult.stdout + '\n' + namespaceResult.stderr);
     if (!namespaceId) throw new Error('Could not read the KV namespace ID from Wrangler output: ' + namespaceResult.stdout + namespaceResult.stderr);
   }

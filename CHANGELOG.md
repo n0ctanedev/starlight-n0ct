@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.3
+
+- Create Cloudflare KV namespaces with a project-specific `<project>-SUBSCRIPTIONS` name to avoid collisions with generic or other projects' namespaces, while keeping the Worker binding named `SUBSCRIPTIONS`.
+- Add CLI regression tests for namespace naming and binding compatibility.
+
 ## 1.5.2
 
 - Fix KV namespace ID parsing for Wrangler's human-readable `Created namespace ... with ID \"...\"` output; the old parser incorrectly required `id:` or `id=` and could abort before saving project settings.

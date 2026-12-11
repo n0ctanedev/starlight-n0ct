@@ -31,7 +31,7 @@ Before asking questions, the CLI reads `astro.config.*`, `n0ct.config.mjs`, `pac
 
 Detected values appear in square brackets in each prompt. Press Enter to keep a detected value or enter a replacement. The default Worker name is `<project-name>-push`; delivery and dead-letter queues use that Worker name too. An existing non-template Worker name is retained as the default.
 
-The command creates the KV namespace and delivery queue, generates VAPID and webhook secrets, deploys this Worker, registers the GitHub webhook when GitHub CLI (gh) is authenticated, and writes the Worker URL to n0ct.config.mjs.
+The command creates a project-scoped KV namespace named `<project>-SUBSCRIPTIONS` and delivery queues named after the Worker. The Wrangler binding remains `SUBSCRIPTIONS` inside the Worker config. It also generates VAPID and webhook secrets, deploys this Worker, registers the GitHub webhook when GitHub CLI (gh) is authenticated, and writes the Worker URL to n0ct.config.mjs.
 
 If GitHub CLI is unavailable, add a repository webhook manually:
 

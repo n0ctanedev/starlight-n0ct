@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildWorkerConfig, detectPwaPushDefaults, getDefaultWorkerName, parseKvNamespaceId, validateWorkerConfig } from '../bin/pwa-push.mjs';
+import { buildWorkerConfig, detectPwaPushDefaults, getDefaultWorkerName, getSubscriptionsNamespaceName, parseKvNamespaceId, validateWorkerConfig } from '../bin/pwa-push.mjs';
 
 const directories = [];
 
@@ -102,8 +102,13 @@ describe('PWA push CLI project defaults', () => {
     })).toBe('acme-docs-push');
   });
 
+  it('creates project-scoped KV namespace names for distinct projects', () => {
+    expect(getSubscriptionsNamespaceName('@acme/Docs Portal')).toBe('docs-portal-SUBSCRIPTIONS');
+    expect(getSubscriptionsNamespaceName('Memory N0tes')).toBe('memory-n0tes-SUBSCRIPTIONS');
+  });
+
   it('parses the KV ID from Wrangler human-readable output without a colon', () => {
-    expect(parseKvNamespaceId('✨ Success! Created namespace SUBSCRIPTIONS with ID "0123456789abcdef0123456789abcdef"'))
+    expect(parseKvNamespaceId('✨ Success! Created namespace docs-portal-SUBSCRIPTIONS with ID "0123456789abcdef0123456789abcdef"'))
       .toBe('0123456789abcdef0123456789abcdef');
   });
 
@@ -140,6 +145,7 @@ describe('PWA push CLI project defaults', () => {
       VAPID_SUBJECT: 'mailto:n0ctaneDev@gmail.com',
     });
     expect(config.kv_namespaces[0].id).toBe('0123456789abcdef0123456789abcdef');
+    expect(config.kv_namespaces[0].binding).toBe('SUBSCRIPTIONS');
     expect(validateWorkerConfig(config)).toBe(true);
   });
 
