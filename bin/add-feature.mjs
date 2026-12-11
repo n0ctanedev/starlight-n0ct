@@ -529,7 +529,7 @@ export async function addFeature(options) {
   if (feature === 'katex' || feature === 'mermaid') {
     await updateAstroConfig(directory);
   }
-  if (['quiz', 'codeblocks', 'katex', 'mermaid', 'pwa'].includes(feature)) {
+  if (['tags', 'quiz', 'codeblocks', 'katex', 'mermaid', 'pwa'].includes(feature)) {
     addFeatureDependencies(pkg, feature);
   }
   await writeFile(configPath, config, 'utf8');
