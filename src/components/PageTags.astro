@@ -13,9 +13,13 @@ const tags = tagsEnabled && Array.isArray(entryData.tags)
 ---
 
 {tags.length > 0 && (
-  <ul class="n0ct-page-tags" data-pagefind-meta="tags" aria-label="Page tags">
-    {tags.map((tag) => <li><span>{tag}</span></li>)}
-  </ul>
+  tagOptions?.show === false ? (
+    <span data-pagefind-meta="tags" data-pagefind-ignore hidden>{tags.join(' ')}</span>
+  ) : (
+    <ul class="n0ct-page-tags" data-pagefind-meta="tags" data-pagefind-ignore aria-label="Page tags">
+      {tags.map((tag) => <li><span>{tag}</span></li>)}
+    </ul>
+  )
 )}
 
 <style>
