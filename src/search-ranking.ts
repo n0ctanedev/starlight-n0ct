@@ -182,8 +182,7 @@ function classifyPath(
   // Directory landing pages and direct children belong to the current directory.
   if (
     equalSegments(targetDirectory, currentDirectory) ||
-    equalSegments(target, currentDirectory) ||
-    equalSegments(current, targetDirectory)
+    equalSegments(target, currentDirectory)
   ) {
     return { scope: 'same-directory', distance: 0 };
   }
