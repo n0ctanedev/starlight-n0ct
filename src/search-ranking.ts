@@ -1,4 +1,5 @@
 import type { N0ctPagefindRanking, N0ctSearchConfig, N0ctSearchScope } from './types.js';
+import { DEFAULT_TAG_SEARCH_WEIGHT } from './tags.js';
 
 export const DEFAULT_SEARCH_PRIORITY: readonly N0ctSearchScope[] = [
   'same-page',
@@ -41,8 +42,16 @@ function assertIntegerRange(
   return resolved;
 }
 
-function normalizeRanking(ranking?: N0ctPagefindRanking): N0ctPagefindRanking | undefined {
-  if (!ranking) return undefined;
+function normalizeRanking(
+  ranking?: N0ctPagefindRanking,
+  tagsEnabled = false,
+): N0ctPagefindRanking | undefined {
+  if (!ranking && !tagsEnabled) return undefined;
+  const configured = ranking ?? {};
+  const metaWeights = {
+    ...(tagsEnabled ? { tags: DEFAULT_TAG_SEARCH_WEIGHT } : {}),
+    ...(configured.metaWeights ?? {}),
+  };
 
   const ranges: Record<string, [number, number]> = {
     pageLength: [0, 1],
@@ -53,7 +62,7 @@ function normalizeRanking(ranking?: N0ctPagefindRanking): N0ctPagefindRanking | 
   };
 
   for (const [key, [minimum, maximum]] of Object.entries(ranges)) {
-    const value = ranking[key as keyof N0ctPagefindRanking];
+    const value = configured[key as keyof N0ctPagefindRanking];
     if (value !== undefined && (
       typeof value !== 'number' ||
       !Number.isFinite(value) ||
@@ -64,21 +73,22 @@ function normalizeRanking(ranking?: N0ctPagefindRanking): N0ctPagefindRanking | 
     }
   }
 
-  for (const [key, value] of Object.entries(ranking.metaWeights ?? {})) {
+  for (const [key, value] of Object.entries(metaWeights)) {
     if (!Number.isFinite(value) || value < 0) {
       throw new Error('N0ctane search.ranking.metaWeights.' + key + ' must be a finite non-negative number.');
     }
   }
 
   return {
-    ...ranking,
-    ...(ranking.metaWeights ? { metaWeights: { ...ranking.metaWeights } } : {}),
+    ...configured,
+    ...(Object.keys(metaWeights).length ? { metaWeights } : {}),
   };
 }
 
 /** Resolve defaults and validate the public search configuration once at build time. */
 export function normalizeN0ctSearchConfig(
   input?: false | N0ctSearchConfig,
+  options: { tagsEnabled?: boolean } = {},
 ): NormalizedN0ctSearchConfig | false {
   if (input === false) return false;
 
@@ -116,7 +126,9 @@ export function normalizeN0ctSearchConfig(
     minQueryLength: assertIntegerRange(input?.minQueryLength, 2, 'minQueryLength', 1, 5),
     debounceMs: assertIntegerRange(input?.debounceMs, 140, 'debounceMs', 0, 1000),
     proximity: normalizedProximity,
-    ...(input?.ranking ? { ranking: normalizeRanking(input.ranking) } : {}),
+    ...(normalizeRanking(input?.ranking, options.tagsEnabled === true)
+      ? { ranking: normalizeRanking(input?.ranking, options.tagsEnabled === true) }
+      : {}),
   };
 }
 
