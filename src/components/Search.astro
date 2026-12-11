@@ -80,6 +80,7 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
 
 <script>
   import {
+    dedupeSearchResults,
     isSearchPathWithinPrefix,
     rankSearchResults,
   } from '../search-ranking.js';
@@ -337,11 +338,13 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
         if (request !== this.activeSearch) return;
 
         const validEntries = entries.filter((entry): entry is SearchEntry => Boolean(entry));
+        // First guard: collapse Pagefind aliases and merge section hits before route filtering.
+        const deduplicatedEntries = dedupeSearchResults(validEntries, this.baseUrl);
         const includeBlog = this.blogFilter?.checked === true;
         const blogPrefix = this.dataset.blogPrefix;
         const filteredEntries = includeBlog || !blogPrefix
-          ? validEntries
-          : validEntries.filter((entry) => !isSearchPathWithinPrefix(entry.url, blogPrefix, this.baseUrl));
+          ? deduplicatedEntries
+          : deduplicatedEntries.filter((entry) => !isSearchPathWithinPrefix(entry.url, blogPrefix, this.baseUrl));
         const ranked = rankSearchResults(
           filteredEntries,
           window.location.pathname,

@@ -180,25 +180,84 @@ export function isSearchPathWithinPrefix(value: string, prefix: string, basePath
   return normalizedPath === normalizedPrefix || normalizedPath.startsWith(normalizedPrefix + '/');
 }
 
+type SearchSection = {
+  url: string;
+  title?: string;
+  excerpt?: string;
+  plain_excerpt?: string;
+};
+
+/** Canonical page identity for HTML exports and directory index aliases. */
+function canonicalSearchPath(value: string, basePath = '/'): string {
+  const normalized = normalizeSearchPath(value, basePath);
+  return normalized
+    .replace(/\\/index(?:\\.html?)?$/i, '')
+    .replace(/\\.html?$/i, '')
+    .replace(/\\/+$/, '') || '/';
+}
+
+function sectionIdentity(value: string, basePath: string): string {
+  let hash = '';
+  try {
+    hash = new URL(value, 'https://n0ctane.invalid').hash;
+  } catch {
+    const hashIndex = value.indexOf('#');
+    hash = hashIndex >= 0 ? value.slice(hashIndex).split('?')[0] : '';
+  }
+  return canonicalSearchPath(value, basePath) + hash;
+}
+
 /**
- * Remove repeated Pagefind hits for the same canonical page.
+ * Consolidate Pagefind hits for the same canonical page.
  *
- * URL query strings, fragments, trailing slashes, and the configured Astro
- * base path do not create distinct page results. Pagefind's first occurrence
- * is retained because its input order represents its relevance order.
+ * Query strings, fragments, base paths, trailing slashes, HTML files and
+ * directory index aliases do not create separate page cards. Keep the first
+ * (most relevant) page metadata and merge its distinct section matches.
  */
 export function dedupeSearchResults<T extends { url: string }>(
   results: T[],
   basePath = '/',
 ): T[] {
-  const seen = new Set<string>();
+  const positions = new Map<string, number>();
   const unique: T[] = [];
 
   for (const result of results) {
-    const key = normalizeSearchPath(result.url, basePath);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    unique.push(result);
+    const key = canonicalSearchPath(result.url, basePath);
+    const position = positions.get(key);
+
+    if (position === undefined) {
+      positions.set(key, unique.length);
+      unique.push(result);
+      continue;
+    }
+
+    const existing = unique[position] as T & {
+      excerpt?: string;
+      plain_excerpt?: string;
+      sub_results?: SearchSection[];
+    };
+    const duplicate = result as T & {
+      excerpt?: string;
+      plain_excerpt?: string;
+      sub_results?: SearchSection[];
+    };
+
+    const hasSections = Array.isArray(existing.sub_results) || Array.isArray(duplicate.sub_results);
+    const mergedSections = new Map<string, SearchSection>();
+    if (hasSections) {
+      for (const section of [...(existing.sub_results ?? []), ...(duplicate.sub_results ?? [])]) {
+        if (!section?.url) continue;
+        const sectionKey = sectionIdentity(section.url, basePath);
+        if (!mergedSections.has(sectionKey)) mergedSections.set(sectionKey, section);
+      }
+    }
+
+    unique[position] = {
+      ...existing,
+      ...(existing.excerpt ? {} : duplicate.excerpt ? { excerpt: duplicate.excerpt } : {}),
+      ...(existing.plain_excerpt ? {} : duplicate.plain_excerpt ? { plain_excerpt: duplicate.plain_excerpt } : {}),
+      ...(hasSections ? { sub_results: [...mergedSections.values()] } : {}),
+    } as T;
   }
 
   return unique;

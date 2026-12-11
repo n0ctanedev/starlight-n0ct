@@ -114,6 +114,59 @@ describe('N0ctane contextual search ranking', () => {
     expect(ranked.map(({ scope }) => scope)).toEqual(['same-page', 'same-directory']);
   });
 
+  it('collapses index.html and .html aliases while merging unique section matches', () => {
+    const input = [
+      {
+        url: '/docs/guides/current/index.html?q=search#first',
+        title: 'First hit',
+        excerpt: 'Best-ranked excerpt',
+        sub_results: [
+          { url: '/docs/guides/current/index.html#overview', title: 'Overview' },
+          { url: '/docs/guides/current/index.html#setup', title: 'Setup' },
+        ],
+      },
+      {
+        url: '/docs/guides/current.html?source=alternate#second',
+        title: 'Duplicate hit',
+        excerpt: 'Secondary excerpt',
+        sub_results: [
+          { url: '/docs/guides/current/#setup', title: 'Duplicate setup' },
+          { url: '/docs/guides/current/#troubleshooting', title: 'Troubleshooting' },
+        ],
+      },
+      {
+        url: '/docs/guides/current/?source=directory',
+        title: 'Directory alias',
+        sub_results: [],
+      },
+    ];
+
+    const unique = dedupeSearchResults(input, '/docs/');
+    expect(unique).toHaveLength(1);
+    expect(unique[0]?.title).toBe('First hit');
+    expect(unique[0]?.excerpt).toBe('Best-ranked excerpt');
+    expect(unique[0]?.sub_results?.map((section) => section.title)).toEqual([
+      'Overview',
+      'Setup',
+      'Troubleshooting',
+    ]);
+  });
+
+  it('keeps contextual ranking independently protected against canonical aliases', () => {
+    const ranked = rankSearchResults(
+      [
+        { url: '/docs/guides/current/', title: 'First hit' },
+        { url: '/docs/guides/current/index.html?source=alternate', title: 'Duplicate hit' },
+      ],
+      '/docs/guides/current/',
+      normalizeN0ctSearchConfig() as any,
+      '/docs/',
+    );
+
+    expect(ranked).toHaveLength(1);
+    expect(ranked[0]?.result.title).toBe('First hit');
+  });
+
   it('limits same-parent matches to the configured ancestor depth', () => {
     const config = normalizeN0ctSearchConfig({ proximity: { maxParentLevels: 0 } });
     const ranked = rankSearchResults(
