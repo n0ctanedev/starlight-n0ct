@@ -307,8 +307,8 @@ export function validateWorkerConfig(config) {
   const consumer = config?.queues?.consumers?.find((entry) => entry.queue === producer?.queue);
   if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(config?.name ?? '')) problems.push('a valid Worker name');
   if (!validSiteUrl(vars.SITE_URL) || vars.SITE_URL.includes('example.com')) problems.push('a real SITE_URL');
-  if (!/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(vars.GITHUB_REPOSITORY ?? '') || vars.GITHUB_REPOSITORY === 'owner/repository') problems.push('a real GITHUB_REPOSITORY');
-  if (!/^\\.github\\/workflows\\/.+\\.ya?ml$/.test(vars.DEPLOY_WORKFLOW ?? '')) problems.push('a valid DEPLOY_WORKFLOW');
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(vars.GITHUB_REPOSITORY ?? '') || vars.GITHUB_REPOSITORY === 'owner/repository') problems.push('a real GITHUB_REPOSITORY');
+  if (!/^\.github\/workflows\/.+\.ya?ml$/.test(vars.DEPLOY_WORKFLOW ?? '')) problems.push('a valid DEPLOY_WORKFLOW');
   if (!/^[A-Za-z0-9._/-]+$/.test(vars.DEPLOY_BRANCH ?? '')) problems.push('a valid DEPLOY_BRANCH');
   if (!vars.VAPID_PUBLIC_KEY || vars.VAPID_PUBLIC_KEY.length < 80) problems.push('a generated VAPID_PUBLIC_KEY');
   if (!vars.VAPID_SUBJECT || vars.VAPID_SUBJECT.includes('example.com')) problems.push('a real VAPID_SUBJECT');
