@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2
+
+- Persist the detected project URL, GitHub repository, deployment workflow, branch, VAPID settings, and provisioned KV namespace into the Wrangler config before queue/secret operations, so interrupted setup cannot leave stale template values behind.
+- Validate the saved Worker configuration before deployment and add regression coverage for generated settings and placeholder rejection.
+- Guard generated GitHub Actions deployments against unconfigured template values; run Worker type-checks on pull requests without attempting production deployment.
+
 ## 1.5.1
 
 - Fix `n0ct pwa push setup` so it inspects deployed Worker secrets and generates a fresh matching VAPID key pair when the private key is missing.
