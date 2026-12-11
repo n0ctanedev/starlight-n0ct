@@ -99,6 +99,15 @@ describe('N0ctane contextual search ranking', () => {
     expect(ranked.find(({ result }) => result.url === '/reference/')?.scope).toBe('global');
   });
 
+  it('boosts tag metadata when the tags integration is enabled and allows overrides', () => {
+    expect(normalizeN0ctSearchConfig(undefined, { tagsEnabled: true }))
+      .toMatchObject({ ranking: { metaWeights: { tags: 6 } } });
+    expect(normalizeN0ctSearchConfig(undefined, { tagsEnabled: false })).not.toHaveProperty('ranking');
+    expect(normalizeN0ctSearchConfig({
+      ranking: { metaWeights: { tags: 11 } },
+    }, { tagsEnabled: true })).toMatchObject({ ranking: { metaWeights: { tags: 11 } } });
+  });
+
   it('validates configurable priorities and search bounds', () => {
     expect(DEFAULT_SEARCH_PRIORITY).toEqual(['same-page', 'same-directory', 'same-parent', 'global']);
     expect(() => normalizeN0ctSearchConfig({
