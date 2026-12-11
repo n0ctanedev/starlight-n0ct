@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { detectPwaPushDefaults, getDefaultWorkerName } from '../bin/pwa-push.mjs';
+import { buildWorkerConfig, detectPwaPushDefaults, getDefaultWorkerName, parseKvNamespaceId, validateWorkerConfig } from '../bin/pwa-push.mjs';
 
 const directories = [];
 
@@ -101,4 +101,65 @@ describe('PWA push CLI project defaults', () => {
       kv_namespaces: [{ id: '0123456789abcdef0123456789abcdef' }],
     })).toBe('acme-docs-push');
   });
+
+  it('parses the KV ID from Wrangler human-readable output without a colon', () => {
+    expect(parseKvNamespaceId('✨ Success! Created namespace SUBSCRIPTIONS with ID "0123456789abcdef0123456789abcdef"'))
+      .toBe('0123456789abcdef0123456789abcdef');
+  });
+
+  it('parses a KV ID from Wrangler JSON output', () => {
+    expect(parseKvNamespaceId('Created namespace:\\n{"id":"0123456789abcdef0123456789abcdef"}'))
+      .toBe('0123456789abcdef0123456789abcdef');
+  });
+
+  it('rejects output that does not contain a valid KV namespace ID', () => {
+    expect(parseKvNamespaceId('Created namespace with ID "not-an-id"')).toBe('');
+  });
+
+  it('writes every detected project value into a deployable Wrangler configuration', () => {
+    const config = buildWorkerConfig({
+      workerName: 'memory-n0tes-push',
+      siteUrl: 'https://n0ctanedev.github.io/memory-n0tes/',
+      repository: 'n0ctanedev/memory-n0tes',
+      workflow: '.github/workflows/deploy.yml',
+      branch: 'main',
+      subject: 'mailto:n0ctaneDev@gmail.com',
+      publicKey: 'B'.repeat(87),
+      namespaceId: '0123456789abcdef0123456789abcdef',
+      queueName: 'memory-n0tes-push-deliveries',
+      deadLetterQueue: 'memory-n0tes-push-dead-letter',
+      compatibilityDate: '2026-12-11',
+    });
+
+    expect(config.vars).toEqual({
+      SITE_URL: 'https://n0ctanedev.github.io/memory-n0tes/',
+      GITHUB_REPOSITORY: 'n0ctanedev/memory-n0tes',
+      DEPLOY_WORKFLOW: '.github/workflows/deploy.yml',
+      DEPLOY_BRANCH: 'main',
+      VAPID_PUBLIC_KEY: 'B'.repeat(87),
+      VAPID_SUBJECT: 'mailto:n0ctaneDev@gmail.com',
+    });
+    expect(config.kv_namespaces[0].id).toBe('0123456789abcdef0123456789abcdef');
+    expect(validateWorkerConfig(config)).toBe(true);
+  });
+
+  it('rejects stale template values before Wrangler deployment', () => {
+    const templateConfig = {
+      name: 'n0ctane-pwa-push',
+      vars: {
+        SITE_URL: 'https://docs.example.com/',
+        GITHUB_REPOSITORY: 'owner/repository',
+        DEPLOY_WORKFLOW: '.github/workflows/docs.yml',
+        DEPLOY_BRANCH: 'main',
+        VAPID_PUBLIC_KEY: '',
+        VAPID_SUBJECT: 'mailto:admin@example.com',
+      },
+      kv_namespaces: [{ binding: 'SUBSCRIPTIONS', id: 'REPLACE_WITH_KV_NAMESPACE_ID' }],
+      queues: { producers: [], consumers: [] },
+    };
+
+    expect(() => validateWorkerConfig(templateConfig)).toThrow(/configuration is incomplete/);
+    expect(() => validateWorkerConfig(templateConfig)).toThrow(/SUBSCRIPTIONS KV namespace ID/);
+  });
+
 });

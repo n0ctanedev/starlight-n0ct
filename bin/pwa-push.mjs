@@ -273,6 +273,70 @@ export function getDefaultWorkerName(projectName, existingConfig = {}) {
   return existingName || normalizeProjectName(projectName) + '-push';
 }
 
+export function parseKvNamespaceId(output) {
+  if (typeof output !== 'string') return '';
+  const trimmed = output.trim();
+  if (!trimmed) return '';
+
+  // Wrangler's human-readable output is typically:
+  // "Success! Created namespace ... with ID \"<32-char-id>\"".
+  // It does not include a colon or equals sign after "ID".
+  const jsonStart = trimmed.indexOf('{');
+  if (jsonStart >= 0) {
+    try {
+      const parsed = JSON.parse(trimmed.slice(jsonStart));
+      const id = parsed?.id || parsed?.namespace?.id || parsed?.kv_namespaces?.[0]?.id;
+      if (typeof id === 'string' && /^[a-f0-9]{32}$/i.test(id)) return id;
+    } catch {}
+  }
+
+  return /\bid\b[^a-f0-9]*([a-f0-9]{32})\b/i.exec(trimmed)?.[1] ?? '';
+}
+
+export function buildWorkerConfig({
+  workerName, siteUrl, repository, workflow, branch, subject, publicKey, namespaceId, queueName, deadLetterQueue,
+  compatibilityDate = new Date().toISOString().slice(0, 10),
+}) {
+  const publishedUrl = new URL(siteUrl);
+  return {
+    $schema: 'node_modules/wrangler/config-schema.json',
+    name: workerName,
+    main: 'src/index.ts',
+    compatibility_date: compatibilityDate,
+    vars: {
+      SITE_URL: publishedUrl.href.endsWith('/') ? publishedUrl.href : publishedUrl.href + '/',
+      GITHUB_REPOSITORY: repository,
+      DEPLOY_WORKFLOW: workflow,
+      DEPLOY_BRANCH: branch,
+      VAPID_PUBLIC_KEY: publicKey,
+      VAPID_SUBJECT: subject,
+    },
+    kv_namespaces: [{ binding: 'SUBSCRIPTIONS', id: namespaceId }],
+    queues: {
+      producers: [{ binding: 'PUSH_QUEUE', queue: queueName }],
+      consumers: [{ queue: queueName, max_batch_size: 20, max_batch_timeout: 1, max_retries: 5, dead_letter_queue: deadLetterQueue }],
+    },
+  };
+}
+
+export function validateWorkerConfig(config) {
+  const problems = [];
+  const vars = config?.vars ?? {};
+  const namespace = config?.kv_namespaces?.find((entry) => entry.binding === 'SUBSCRIPTIONS');
+  const producer = config?.queues?.producers?.find((entry) => entry.binding === 'PUSH_QUEUE');
+  const consumer = config?.queues?.consumers?.find((entry) => entry.queue === producer?.queue);
+  if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(config?.name ?? '')) problems.push('a valid Worker name');
+  if (!validSiteUrl(vars.SITE_URL) || vars.SITE_URL.includes('example.com')) problems.push('a real SITE_URL');
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(vars.GITHUB_REPOSITORY ?? '') || vars.GITHUB_REPOSITORY === 'owner/repository') problems.push('a real GITHUB_REPOSITORY');
+  if (!/^\.github\/workflows\/.+\.ya?ml$/.test(vars.DEPLOY_WORKFLOW ?? '')) problems.push('a valid DEPLOY_WORKFLOW');
+  if (!/^[A-Za-z0-9._/-]+$/.test(vars.DEPLOY_BRANCH ?? '')) problems.push('a valid DEPLOY_BRANCH');
+  if (!vars.VAPID_PUBLIC_KEY || vars.VAPID_PUBLIC_KEY.length < 80) problems.push('a generated VAPID_PUBLIC_KEY');
+  if (!vars.VAPID_SUBJECT || vars.VAPID_SUBJECT.includes('example.com')) problems.push('a real VAPID_SUBJECT');
+  if (!/^[a-f0-9]{32}$/i.test(namespace?.id ?? '')) problems.push('a provisioned SUBSCRIPTIONS KV namespace ID');
+  if (!producer?.queue || !consumer?.dead_letter_queue) problems.push('provisioned PUSH_QUEUE and dead-letter queue bindings');
+  if (problems.length) throw new Error('Cloudflare Worker configuration is incomplete: ' + problems.join(', ') + '. Run n0ct pwa push setup again before deploying.');
+  return true;
+}
 function generateVapidPair() {
   const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
   const publicJwk = pair.publicKey.export({ format: 'jwk' });
@@ -411,17 +475,32 @@ export async function setupPwaPush({ directory = '.' } = {}) {
   if (!namespaceId || namespaceId === 'REPLACE_WITH_KV_NAMESPACE_ID') {
     console.log('\nCreating the Cloudflare KV namespace...');
     const namespaceResult = await run('npx', ['wrangler', 'kv', 'namespace', 'create', 'SUBSCRIPTIONS'], workerDirectory, '');
-    let namespace;
-    try {
-      const jsonStart = namespaceResult.stdout.indexOf('{');
-      namespace = JSON.parse(namespaceResult.stdout.slice(jsonStart));
-    } catch {
-      const id = /id\s*[=:]\s*["']?([a-f0-9]{32})/i.exec(namespaceResult.stdout + '\n' + namespaceResult.stderr)?.[1];
-      namespace = id ? { id } : undefined;
-    }
-    namespaceId = namespace?.id || namespace?.kv_namespaces?.[0]?.id;
+    namespaceId = parseKvNamespaceId(namespaceResult.stdout + '\n' + namespaceResult.stderr);
     if (!namespaceId) throw new Error('Could not read the KV namespace ID from Wrangler output: ' + namespaceResult.stdout + namespaceResult.stderr);
   }
+
+  const queueName = existingConfig?.queues?.producers?.find((entry) => entry.binding === 'PUSH_QUEUE')?.queue
+    || workerName + '-deliveries';
+  const deadLetterQueue = existingConfig?.queues?.consumers?.find((entry) => entry.dead_letter_queue)?.dead_letter_queue
+    || workerName + '-dead-letter';
+
+  // Save project metadata and the real KV ID immediately. The public key may
+  // still be empty until the deployed secret inventory is checked below; the
+  // final validated config is written again before deployment.
+  const initialConfig = buildWorkerConfig({
+    workerName,
+    siteUrl: siteUrl.href,
+    repository,
+    workflow,
+    branch,
+    subject,
+    publicKey: publicKey || '',
+    namespaceId,
+    queueName,
+    deadLetterQueue,
+  });
+  await writeFile(existingConfigPath, JSON.stringify(initialConfig, null, 2) + '\n', 'utf8');
+  console.log('Saved detected project settings and the provisioned KV namespace.');
 
   // A public key in wrangler.jsonc does not prove that its matching private
   // key is present in the deployed Worker. Inspect secret names before deciding
@@ -453,52 +532,56 @@ export async function setupPwaPush({ directory = '.' } = {}) {
     publicKey = vapid.publicKey;
     privateKey = vapid.privateKey;
   }
-  const queueName = existingConfig?.queues?.producers?.find((entry) => entry.binding === 'PUSH_QUEUE')?.queue
-    || workerName + '-deliveries';
-  const deadLetterQueue = existingConfig?.queues?.consumers?.find((entry) => entry.dead_letter_queue)?.dead_letter_queue
-    || workerName + '-dead-letter';
-  if (!existingConfig?.queues?.producers?.some((entry) => entry.binding === 'PUSH_QUEUE')) {
-    console.log('\nCreating the Cloudflare Queue for reliable push fan-out...');
-    try {
-      await run('npx', ['wrangler', 'queues', 'create', queueName], workerDirectory, '');
-      await run('npx', ['wrangler', 'queues', 'create', deadLetterQueue], workerDirectory, '');
-    } catch (error) {
-      if (!/already exists|already been created/i.test(error.message)) throw error;
+  const webhookSecret = randomBytes(32).toString('base64url');
+  const config = buildWorkerConfig({
+    workerName,
+    siteUrl: siteUrl.href,
+    repository,
+    workflow,
+    branch,
+    subject,
+    publicKey,
+    namespaceId,
+    queueName,
+    deadLetterQueue,
+  });
+
+  // Persist the real project values and provisioned KV ID before creating
+  // queues or uploading secrets. If a later Cloudflare operation is interrupted,
+  // the repository must never be left with the template's stale defaults.
+  validateWorkerConfig(config);
+  await writeFile(existingConfigPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
+  const persistedConfig = await readJson(existingConfigPath);
+  validateWorkerConfig(persistedConfig);
+  for (const [key, expected] of Object.entries({
+    SITE_URL: config.vars.SITE_URL,
+    GITHUB_REPOSITORY: repository,
+    DEPLOY_WORKFLOW: workflow,
+    DEPLOY_BRANCH: branch,
+    VAPID_PUBLIC_KEY: publicKey,
+  })) {
+    if (persistedConfig.vars?.[key] !== expected) {
+      throw new Error('Failed to persist ' + key + ' to cloudflare/pwa-push/wrangler.jsonc.');
     }
   }
+  console.log('Saved project-specific Wrangler configuration to cloudflare/pwa-push/wrangler.jsonc.');
 
-  const webhookSecret = randomBytes(32).toString('base64url');
-  const config = {
-    $schema: 'node_modules/wrangler/config-schema.json',
-    name: workerName,
-    main: 'src/index.ts',
-    compatibility_date: new Date().toISOString().slice(0, 10),
-    vars: {
-      SITE_URL: siteUrl.href.endsWith('/') ? siteUrl.href : siteUrl.href + '/',
-      GITHUB_REPOSITORY: repository,
-      DEPLOY_WORKFLOW: workflow,
-      DEPLOY_BRANCH: branch,
-      VAPID_PUBLIC_KEY: publicKey,
-      VAPID_SUBJECT: subject,
-    },
-    kv_namespaces: [{ binding: 'SUBSCRIPTIONS', id: namespaceId }],
-    queues: {
-      producers: [{ binding: 'PUSH_QUEUE', queue: queueName }],
-      consumers: [{
-        queue: queueName,
-        max_batch_size: 20,
-        max_batch_timeout: 1,
-        max_retries: 5,
-        dead_letter_queue: deadLetterQueue,
-      }],
-    },
-  };
-  await writeFile(existingConfigPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
+  console.log('\nEnsuring Cloudflare delivery queues exist...');
+  for (const queue of [queueName, deadLetterQueue]) {
+    try {
+      await run('npx', ['wrangler', 'queues', 'create', queue], workerDirectory, '');
+    } catch (error) {
+      if (!/already exists|already been created/i.test(error.message)) throw error;
+      console.log('Queue already exists: ' + queue);
+    }
+  }
 
   console.log('Storing Worker secrets...');
   await run('npx', ['wrangler', 'secret', 'put', 'WEBHOOK_SECRET'], workerDirectory, webhookSecret + '\n');
   if (privateKey) await run('npx', ['wrangler', 'secret', 'put', 'VAPID_PRIVATE_KEY'], workerDirectory, privateKey + '\n');
 
+  console.log('\nValidating the saved Worker configuration...');
+  validateWorkerConfig(await readJson(existingConfigPath));
   console.log('\nDeploying Cloudflare Worker...');
   const deployment = await run('npx', ['wrangler', 'deploy'], workerDirectory, '');
   const deploymentOutput = deployment.stdout + '\n' + deployment.stderr;

@@ -187,7 +187,7 @@ try {
   assert.match(upgradedLegacyAstro, /\.\.\.n0ctaneAstro\(n0ctConfig\)/);
 
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
-  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.5.1');
+  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.5.2');
   for (const dependency of [
     'starlight-quiz',
     'starlight-codeblocks',
