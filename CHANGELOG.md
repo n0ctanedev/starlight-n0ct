@@ -6,6 +6,12 @@
 - Merge unique Pagefind section matches from duplicate page hits while preserving the highest-ranked page result.
 - Add two independent deduplication guards: one immediately after Pagefind results are loaded and another in contextual ranking.
 
+## 1.6.3
+
+- Fix duplicate search cards across directory-index and HTML URL aliases, query strings, fragments, trailing slashes, and deployment base paths.
+- Merge unique Pagefind section matches from duplicate page hits while preserving the highest-ranked page result.
+- Add two independent deduplication guards: one immediately after Pagefind results are loaded and another in contextual ranking.
+
 ## 1.6.2
 
 - Restore distinct, elevated search result cards with visible borders, rounded corners, and comfortable spacing while retaining full-row links and section breadcrumbs.

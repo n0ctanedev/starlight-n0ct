@@ -3,6 +3,13 @@ title: Changelog
 description: Release history for Starlight-N0ct.
 ---
 
+## v1.6.3 — Duplicate-free search results
+
+- Fix duplicate search cards when Pagefind reports directory-index and HTML URL aliases for the same page.
+- Merge distinct section matches from duplicate hits while retaining the best-ranked page result.
+- Add two independent deduplication passes in the shared search component and contextual ranker.
+- Extend search regression coverage for HTML files, index.html, base paths, and unique section anchors.
+
 ## v1.6.2 — Search cards and rotating announcements
 
 - Restore distinct elevated search result cards while keeping the improved full-row and section links.
