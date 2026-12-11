@@ -3,6 +3,9 @@ name: Deploy N0ctane Web Push Worker
 on:
   push:
     branches: [main]
+    paths:
+      - 'cloudflare/pwa-push/**'
+      - '.github/workflows/n0ct-pwa-push.yml'
   pull_request:
     branches: [main]
     paths:
@@ -38,7 +41,7 @@ jobs:
         working-directory: cloudflare/pwa-push
         run: |
           node --input-type=module <<'NODE'
-          import { readFileSync } from 'node:fs';
+          import { appendFileSync, readFileSync } from 'node:fs';
           const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
           const vars = config.vars ?? {};
           const namespace = config.kv_namespaces?.find((item) => item.binding === 'SUBSCRIPTIONS');
@@ -49,7 +52,7 @@ jobs:
             console.log('Worker deployment is not configured yet; setup placeholders were detected.');
             console.log('Complete the n0ct pwa push setup command to provision KV, queues, and VAPID settings.');
           }
-          console.log('ready=' + String(ready) + ' >> ' + process.env.GITHUB_OUTPUT);
+          appendFileSync(process.env.GITHUB_OUTPUT, 'ready=' + String(ready) + '\\n');
           NODE
       - name: Skip deployment until Cloudflare credentials are configured
         if: ${{ env.CF_API_TOKEN == '' || env.CF_ACCOUNT_ID == '' }}
@@ -59,7 +62,7 @@ jobs:
         if: ${{ github.event_name == 'push' && env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' && steps.worker-config.outputs.ready != 'true' }}
         run: echo "Cloudflare credentials are present, but the Worker config still contains placeholders. Run n0ct pwa push setup and commit cloudflare/pwa-push/wrangler.jsonc."
       - name: Deploy Cloudflare Worker
-        if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' }}
+        if: ${{ github.event_name == 'push' && env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' && steps.worker-config.outputs.ready == 'true' }}
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ env.CF_API_TOKEN }}
