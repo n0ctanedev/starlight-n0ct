@@ -131,8 +131,8 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
     private pagefindPromise?: Promise<PagefindApi>;
     private timer?: number;
     private activeSearch = 0;
-    private readonly config: NormalizedN0ctSearchConfig;
-    private readonly baseUrl: string;
+    private config!: NormalizedN0ctSearchConfig;
+    private baseUrl = '/';
     private trigger!: HTMLButtonElement;
     private dialog!: HTMLDialogElement;
     private input!: HTMLInputElement;
@@ -155,8 +155,6 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
 
     constructor() {
       super();
-      this.config = JSON.parse(this.dataset.config || '{}') as NormalizedN0ctSearchConfig;
-      this.baseUrl = this.dataset.baseUrl || '/';
     }
 
     connectedCallback() {
@@ -179,6 +177,11 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
     }
 
     private initialize() {
+      // Read host attributes only after the custom element has been connected;
+      // they are not guaranteed to be available during constructor upgrades.
+      this.config = JSON.parse(this.dataset.config || '{}') as NormalizedN0ctSearchConfig;
+      this.baseUrl = this.dataset.baseUrl || '/';
+
       const trigger = this.querySelector<HTMLButtonElement>('[data-open-search]');
       const dialog = this.querySelector<HTMLDialogElement>('dialog');
       const input = this.querySelector<HTMLInputElement>('[data-search-input]');
