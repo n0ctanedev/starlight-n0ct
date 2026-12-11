@@ -33,7 +33,7 @@ export type {
 export { normalizeN0ctConfig, topicToSidebar } from './config.js';
 export { createN0ctIntegrations, createN0ctVersioning } from './integrations.js';
 export { createN0ctSidebarTopics } from './sidebar-topics.js';
-export { DEFAULT_SEARCH_PRIORITY, normalizeN0ctSearchConfig, normalizeSearchPath, rankSearchResults } from './search-ranking.js';
+export { DEFAULT_SEARCH_PRIORITY, DEFAULT_TAG_SEARCH_WEIGHT, normalizeN0ctSearchConfig, normalizeSearchPath, rankSearchResults } from './search-ranking.js';
 export { n0ctTagsSchema } from './tags.js';
 export type { NormalizedN0ctSearchConfig, RankedSearchResult } from './search-ranking.js';
 export { createN0ctAstroIntegrations } from './astro-integrations.js';
