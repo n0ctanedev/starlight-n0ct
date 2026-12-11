@@ -172,7 +172,7 @@ async function detectDeploymentWorkflow(directory) {
     if (/actions\/deploy-pages@/i.test(source)) score += 100;
     if (/actions\/upload-pages-artifact@/i.test(source)) score += 90;
     if (/peaceiris\/actions-gh-pages@/i.test(source)) score += 80;
-    if /actions\/configure-pages@/i.test(source) score += 30;
+    if (/actions\\/configure-pages@/i.test(source)) score += 30;
     if (/astro\s+(?:build|check)|npm\s+run\s+(?:docs:build|build)/i.test(source)) score += 15;
     if (/deploy|pages|docs/i.test(file)) score += 5;
     if (file === 'docs.yml') score += 3;
