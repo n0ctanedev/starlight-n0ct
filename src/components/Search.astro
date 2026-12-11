@@ -106,7 +106,7 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
 
   function appendSafeExcerpt(container: HTMLElement, excerpt: string) {
     const parsed = new DOMParser().parseFromString(excerpt, 'text/html');
-    const appendNodes = (nodes: NodeListOf<ChildNode> | NodeList, parent: Node) => {
+    const appendNodes = (nodes: NodeListOf<ChildNode>, parent: Node) => {
       nodes.forEach((node) => {
         if (node.nodeType === Node.TEXT_NODE) {
           parent.append(document.createTextNode(node.textContent ?? ''));
@@ -242,7 +242,7 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
           return {
             url: data.url,
             title: data.meta?.title || data.url,
-            excerpt: data.plain_excerpt || data.excerpt || '',
+            excerpt: data.excerpt || data.plain_excerpt || '',
             sub_results: Array.isArray(data.sub_results) ? data.sub_results : [],
           } satisfies SearchEntry;
         });
