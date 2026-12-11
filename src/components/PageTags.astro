@@ -1,0 +1,66 @@
+---
+const route = (Astro.locals as any).starlightRoute;
+const entryData = route?.entry?.data ?? {};
+const runtime = (Astro.locals as any).n0ctane ?? {};
+const tagOptions = runtime.integrations?.tags;
+const tagsEnabled = tagOptions !== false && tagOptions !== undefined;
+const tags = tagsEnabled && Array.isArray(entryData.tags)
+  ? [...new Set(entryData.tags
+      .filter((tag: unknown): tag is string => typeof tag === 'string')
+      .map((tag: string) => tag.trim())
+      .filter(Boolean))]
+  : [];
+---
+
+{tags.length > 0 && (
+  <div class="n0ct-page-tags-container" data-pagefind-ignore>
+    {tagOptions?.show !== false && (
+      <ul class="n0ct-page-tags" aria-label="Page tags">
+        {tags.map((tag) => <li><span>{tag}</span></li>)}
+      </ul>
+    )}
+    <span class="n0ct-page-tags-meta" data-pagefind-meta="tags">{tags.join(' ')}</span>
+  </div>
+)}
+
+<style>
+  .n0ct-page-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: .65rem 0 1.1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .n0ct-page-tags li {
+    margin: 0;
+    padding: 0;
+  }
+
+  .n0ct-page-tags span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.55rem;
+    padding: .16rem .55rem;
+    border: 1px solid var(--n0ct-border, var(--sl-color-gray-5));
+    border-radius: 999px;
+    background: var(--n0ct-surface-elevated, var(--sl-color-black));
+    color: var(--n0ct-text-secondary, var(--sl-color-gray-2));
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .n0ct-page-tags-meta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

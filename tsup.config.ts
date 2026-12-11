@@ -16,7 +16,7 @@ const bundledStarlightPlugins = [
 ];
 
 export default defineConfig({
-  entry: ['src/index.ts', 'src/sidebar-topics-middleware.ts', 'src/pomodoro.ts'],
+  entry: ['src/index.ts', 'src/sidebar-topics-middleware.ts', 'src/pomodoro.ts', 'src/search-ranking.ts'],
   format: ['esm'],
   target: 'node22',
   platform: 'node',
@@ -38,6 +38,7 @@ export default defineConfig({
     '@astrojs/starlight/types',
     '@tailwindcss/vite',
     'astro',
+    'astro/zod',
     'astro-icon',
     'astro-icon/components',
     'starlight-codeblocks',

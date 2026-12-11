@@ -71,6 +71,29 @@ npx @n0ctanedev/starlight-n0ct add linksValidator
 
 The Blog path exclusion is added to the validator when it is enabled after Blog. The same exclusion is included when the link validator is already enabled before Blog is added.
 
+## Add page tags
+
+Enable page-level tags in an existing N0ctane project:
+
+~~~sh
+npx @n0ctanedev/starlight-n0ct add tags
+~~~
+
+The command enables `integrations.tags`, adds the exported `n0ctTagsSchema` to the docs collection schema, and installs the updated N0ctane package when the project uses a supported older 1.x version. It detects npm, pnpm, Yarn, or Bun from the project's lockfile. Use `--pm` to select a manager or `--no-install` to review the file changes before installing dependencies yourself.
+
+Add tags to a page's frontmatter:
+
+~~~yaml
+---
+title: Getting started
+tags: [guide, setup, astro]
+---
+~~~
+
+Tag values are trimmed, de-duplicated, and validated: each tag must contain 1–64 characters, with up to 20 tags per page. Pages display tag chips below the title, and Pagefind indexes the tags as metadata. Tag matches use a default metadata weight of 6; override it with `search.ranking.metaWeights.tags`.
+
+To keep tags searchable without displaying chips, set `integrations.tags: { show: false }`. For custom content configurations the CLI may not be able to identify safely how to extend the docs schema; in that case it stops and prints the manual `n0ctTagsSchema` change rather than replacing your configuration.
+
 ## Add the learning and rendering integrations
 
 Version 1.2.0 added four features to the existing-project command. Run them from the N0ctane project directory:
@@ -87,7 +110,7 @@ npx @n0ctanedev/starlight-n0ct add mermaid
 - **KaTeX** installs the Unified Markdown processor, `remark-math`, `rehype-katex`, and KaTeX with the mhchem extension. It adds the `n0ctaneAstro(n0ctConfig)` helper to the Astro integrations array.
 - **Mermaid** installs `astro-mermaid` and `mermaid`, then adds the same Astro helper so the diagram renderer is registered before Starlight.
 
-When adding one of these features to a project that depends on `@n0ctanedev/starlight-n0ct@1.1.0`, the command updates that dependency to `^1.2.0` so the new config keys are recognized. For KaTeX, it also pins the transitive KaTeX dependency through npm-compatible `overrides` and Yarn `resolutions`. The package manager then installs the updated dependencies.
+When adding `tags`, `quiz`, `codeblocks`, `katex`, `mermaid`, or `pwa` to an existing project using N0ctane 1.1.x through 1.5.x, the command updates the theme dependency to `^1.6.0` so the feature is recognized. For KaTeX, it also pins the transitive KaTeX dependency through npm-compatible `overrides` and Yarn `resolutions`. The package manager then installs the updated dependencies.
 
 For KaTeX and Mermaid, the CLI expects the usual N0ctane Astro config shape: an imported `n0ctConfig`, a `defineConfig({ ... })` call, and a literal `integrations: []` array. If your config is structured differently, the command stops and explains the manual `n0ctaneAstro(n0ctConfig)` change instead of rewriting your custom configuration.
 
@@ -163,6 +186,7 @@ For projects not initialized with N0ctane, first migrate to the N0ctane config a
 | Blog | integrations.blog, sidebar.topicOptions.exclude | Adds a first post under the chosen path; adds Blog schema | starlight-blog, starlight-sidebar-topics |
 | Versioning | versioning, including Blog exclusions | Adds the versions collection loader | starlight-versions |
 | Optional integration | integrations plus the integration key | No content files | Uses the bundled integration |
+| Page tags | integrations.tags | Merges n0ctTagsSchema into the docs collection | No extra package dependency beyond N0ctane |
 | Quiz | integrations.quiz | No content files | starlight-quiz |
 | Codeblocks | integrations.codeblocks | No content files | starlight-codeblocks |
 | KaTeX | integrations.katex plus Astro helper | Uses Markdown math and mhchem syntax | remark-math, rehype-katex, katex |

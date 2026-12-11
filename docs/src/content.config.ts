@@ -12,6 +12,7 @@ import {
 } from '@astrojs/starlight/schema';
 
 import { blogSchema } from 'starlight-blog/schema';
+import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';
 import { topicSchema } from 'starlight-sidebar-topics/schema';
 import { docsVersionsLoader } from 'starlight-versions/loader';
 
@@ -22,7 +23,7 @@ export const collections = {
     schema: docsSchema({
       // Merge the Starlight Blog frontmatter fields
       // into Starlight's existing docs schema.
-      extend: (context) => blogSchema(context).merge(topicSchema),
+      extend: (context) => blogSchema(context).merge(topicSchema).merge(n0ctTagsSchema),
     }),
   }),
 

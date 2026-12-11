@@ -40,6 +40,12 @@ export type N0ctNativeSidebarItem =
 
 export type N0ctPluginOptions = false | Record<string, unknown>;
 
+/** Page-level frontmatter tags, rendered below the title and indexed by Pagefind. */
+export interface N0ctTagsConfig {
+  /** Set false to hide the tag chips. Tags remain available as Pagefind metadata. */
+  show?: boolean;
+}
+
 /** Enable and customize server-originated PWA notification channels. */
 export interface N0ctPwaNotificationsConfig {
   /** Disable notification controls and push subscription support. Defaults to true when this object is present. */
@@ -353,6 +359,41 @@ export interface N0ctThemeConfig {
   glow?: 'subtle' | 'balanced' | 'strong';
 }
 
+export type N0ctSearchScope = 'same-page' | 'same-directory' | 'same-parent' | 'global';
+
+export interface N0ctPagefindRanking {
+  /** Page-length bias from 0 to 1: `0` ignores document length; `1` strongly favours shorter-than-average pages. Defaults to Pagefind's 0.75. */
+  pageLength?: number;
+  /** Balance term frequency against weighted term count (0 to 1). */
+  termFrequency?: number;
+  /** Similarity bonus for terms close to the query (0 to 1). */
+  termSimilarity?: number;
+  /** Controls how quickly repeated terms saturate (0 to 2). */
+  termSaturation?: number;
+  /** Bonus for exact accent/diacritic matches (0 to 1). */
+  diacriticSimilarity?: number;
+  /** Weight custom Pagefind metadata fields such as title, description, or author. */
+  metaWeights?: Record<string, number>;
+}
+
+export interface N0ctSearchConfig {
+  /** Maximum number of ranked matches rendered. Defaults to 10. */
+  maxResults?: number;
+  /** Minimum query length before searching. Defaults to 2. */
+  minQueryLength?: number;
+  /** Input debounce delay in milliseconds. Defaults to 140. */
+  debounceMs?: number;
+  /** Context-first ranking. Set false to retain Pagefind's original relevance order. */
+  proximity?: false | {
+    /** Scope order; each of the four scopes must appear exactly once. */
+    priority?: N0ctSearchScope[];
+    /** Additional ancestors above the immediate containing directory. `0` keeps matches within that directory; `1` also allows its parent. Omit to allow all shared ancestors. */
+    maxParentLevels?: number;
+  };
+  /** Optional Pagefind relevance tuning; omitted values retain Pagefind defaults. */
+  ranking?: N0ctPagefindRanking;
+}
+
 export interface N0ctNormalizedConfig {
   title: string;
   description?: string;
@@ -405,6 +446,8 @@ export interface N0ctConfig {
     sidebarSwipe?: N0ctPluginOptions;
     /** Checks links in documentation during the build. */
     linksValidator?: N0ctPluginOptions;
+    /** Enables page-frontmatter tags and their Pagefind metadata. */
+    tags?: false | N0ctTagsConfig;
     /** Adds the Starlight Blog integration and routes. */
     blog?: N0ctPluginOptions;
     /** Enables image zoom for supported documentation images. */
@@ -435,6 +478,8 @@ export interface N0ctConfig {
     /** Iconify collection names and allowlisted icon names. Lucide is included by default. */
     include?: Record<string, string[]>;
   };
+  /** Context-aware Pagefind search. Set false to retain the native Starlight search component. */
+  search?: false | N0ctSearchConfig;
   /** Named light/dark palettes with individually overridable semantic roles. */
   theme?: N0ctThemeConfig;
   /** Advanced native Starlight settings. These are merged after N0ctane defaults. */

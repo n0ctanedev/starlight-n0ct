@@ -230,8 +230,12 @@ The integrations below can be enabled with an empty object, disabled with false,
 | katex | Math typesetting and mhchem chemistry notation |
 | mermaid | Text-authored flowcharts, sequence diagrams, timelines, and more |
 | pwa | Installable app, offline page caching, and Cloudflare-backed Web Push notifications |
+| tags | Page-frontmatter tags displayed beneath titles and boosted in Pagefind search |
+| search | Context-aware Pagefind search with configurable same-page, same-directory, parent, and global ranking |
 
 PWA support is opt-in. Run `npx @n0ctanedev/starlight-n0ct add pwa` to generate the manifest, install icons, offline fallback, and service worker. Then run `npx @n0ctanedev/starlight-n0ct pwa push setup` to deploy the Cloudflare Worker, provision KV and a delivery queue, generate VAPID/webhook secrets, and register the GitHub deployment webhook. Configure `integrations.pwa.notifications` to offer independently selectable Blog RSS and announcement notifications. New content is pushed after successful deployment webhooks; browsers do not poll. See the [PWA guide](https://n0ctanedev.github.io/starlight-n0ct/integrations/pwa/) for the full setup. Install prompts are browser-controlled and require a secure HTTPS deployment (localhost is allowed during local testing).
+
+Context-aware search is included by default and uses the static Pagefind index. Enable page tags with `npx @n0ctanedev/starlight-n0ct add tags`; then add a `tags: [guide, astro]` array to page frontmatter. Tag matches receive a default Pagefind metadata weight of 6 when the tags integration is enabled. The priority, parent depth, number of results, and Pagefind relevance weights can be tuned with the top-level `search` option in `n0ct.config.mjs`; set `search: false` to retain Starlight's native Search component. See the [configuration guide](https://n0ctanedev.github.io/starlight-n0ct/guides/configuration/#context-aware-search).
 
 See the [integration guide](https://n0ctanedev.github.io/starlight-n0ct/guides/integrations/) for configuration examples and upstream references.
 
@@ -240,6 +244,7 @@ Codeblocks remains enabled by default with N0ctane's existing notation, line-sta
 To add or upgrade these features in an existing N0ctane project:
 
 ~~~sh
+npx @n0ctanedev/starlight-n0ct add tags
 npx @n0ctanedev/starlight-n0ct add quiz
 npx @n0ctanedev/starlight-n0ct add codeblocks
 npx @n0ctanedev/starlight-n0ct add katex
@@ -247,7 +252,7 @@ npx @n0ctanedev/starlight-n0ct add mermaid
 npx @n0ctanedev/starlight-n0ct add pwa
 ~~~
 
-When the project's N0ctane dependency is on 1.1.x, 1.2.x, or 1.3.x, the add command updates it to `^1.5.3` as needed. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper. PWA scaffolding does not add a runtime package dependency.
+When you add `tags`, `quiz`, `codeblocks`, `katex`, `mermaid`, or `pwa` to an existing project using N0ctane 1.1.x through 1.5.x, the command updates the theme dependency to `^1.6.0` so the new feature is available. KaTeX and Mermaid also update the standard N0ctane Astro config to register the Astro-side helper. PWA scaffolding does not add a runtime package dependency.
 
 For manual KaTeX setup, pin the transitive KaTeX dependency to the patched `0.19.1` release. Use `overrides: { katex: '^0.19.1' }` with npm, pnpm, or Bun, or `resolutions: { katex: '^0.19.1' }` with Yarn. The official templates and `n0ct add katex` configure both fields for compatibility.
 

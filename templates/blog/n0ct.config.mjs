@@ -63,6 +63,7 @@ const config = {
         },
       },
     },
+    tags: false,
     imageZoom: {},
     quiz: {},
     codeblocks: {},

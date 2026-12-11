@@ -9,6 +9,7 @@ import { generateN0ctThemeSetCss, resolveN0ctThemeConfig, validateN0ctThemeColor
 import { createRemarkCodeFilenamesIntegration } from './remark-code-filenames.js';
 import { createN0ctPwaIntegration } from './pwa.js';
 import { createN0ctPwaNotificationsSetup } from './pwa-notifications.js';
+import { normalizeN0ctSearchConfig } from './search-ranking.js';
 
 const safeLength = (value: string) => {
   const match = /^(\d+(?:\.\d+)?)(px|rem|em|vw|vh|%)$/.exec(value);
@@ -70,7 +71,11 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
           footer: config.footer ?? {},
           sidebar: { topicDisplay: config.sidebar?.topicDisplay ?? 'collapsible' },
           versioning: config.versioning ?? false,
+          search: normalizeN0ctSearchConfig(config.search, { tagsEnabled: Boolean(config.integrations?.tags) }),
           integrations: {
+            tags: config.integrations?.tags
+              ? { show: config.integrations.tags.show !== false }
+              : false,
             kbd: config.integrations?.kbd !== false,
           },
           pwa: pwaEnabled ? {
