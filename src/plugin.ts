@@ -71,8 +71,11 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
           footer: config.footer ?? {},
           sidebar: { topicDisplay: config.sidebar?.topicDisplay ?? 'collapsible' },
           versioning: config.versioning ?? false,
-          search: normalizeN0ctSearchConfig(config.search),
+          search: normalizeN0ctSearchConfig(config.search, { tagsEnabled: Boolean(config.integrations?.tags && config.integrations.tags !== false) }),
           integrations: {
+            tags: config.integrations?.tags && config.integrations.tags !== false
+              ? { show: config.integrations.tags.show !== false }
+              : false,
             kbd: config.integrations?.kbd !== false,
           },
           pwa: pwaEnabled ? {
