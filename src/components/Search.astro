@@ -5,13 +5,14 @@ import type { NormalizedN0ctSearchConfig } from '../search-ranking.js';
 const runtime = (Astro.locals as any).n0ctane ?? {};
 const searchConfig = runtime.search as NormalizedN0ctSearchConfig | false | undefined;
 const blogConfig = runtime.integrations?.blog as { title?: string; prefix?: string } | false | undefined;
-const blogEnabled = Boolean(blogConfig && blogConfig !== false);
-const blogLabel = blogEnabled && typeof blogConfig.title === 'string' && blogConfig.title.trim()
-  ? blogConfig.title.trim()
+const blogOptions = blogConfig && typeof blogConfig === 'object' ? blogConfig : undefined;
+const blogEnabled = Boolean(blogOptions);
+const blogLabel = typeof blogOptions?.title === 'string' && blogOptions.title.trim()
+  ? blogOptions.title.trim()
   : 'Blog';
-const blogPrefix = blogEnabled && typeof blogConfig.prefix === 'string'
-  ? blogConfig.prefix.replace(/^\\/+|\\/+$/g, '')
-  : '';
+const blogPrefix = typeof blogOptions?.prefix === 'string'
+  ? blogOptions.prefix.replace(/^\\/+|\\/+$/g, '')
+  : 'blog';
 const enabled = starlightConfig.pagefind !== false && searchConfig !== false;
 const configLiteral = JSON.stringify(searchConfig ?? {}).replace(/</g, '\\u003c');
 const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
