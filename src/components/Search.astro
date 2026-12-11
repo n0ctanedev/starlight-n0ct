@@ -49,7 +49,6 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
 
 <script>
   import {
-    dedupeSearchResults,
     rankSearchResults,
   } from '../search-ranking.js';
   import { moveSearchDialog } from '../search-dialog.js';
@@ -302,17 +301,16 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
         if (request !== this.activeSearch) return;
 
         const validEntries = entries.filter((entry): entry is SearchEntry => Boolean(entry));
-        const uniqueEntries = dedupeSearchResults(validEntries, this.baseUrl);
         const ranked = rankSearchResults(
-          uniqueEntries,
+          validEntries,
           window.location.pathname,
           this.config,
           this.baseUrl,
         ) as RankedSearchResult<SearchEntry>[];
 
         this.render(ranked);
-        this.status.textContent = uniqueEntries.length
-          ? 'Showing ' + Math.min(uniqueEntries.length, this.config.maxResults) + ' of ' + uniqueEntries.length + ' results.'
+        this.status.textContent = ranked.length
+          ? 'Showing ' + Math.min(ranked.length, this.config.maxResults) + ' of ' + ranked.length + ' results.'
           : 'No results for “' + query + '”.';
       } catch (error) {
         console.error('[starlight-n0ct] Search failed:', error);
