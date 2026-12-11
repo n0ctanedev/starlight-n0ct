@@ -5,6 +5,7 @@
 - Replace the default search UI with a N0ctane-styled Pagefind interface that ranks results by page proximity: same page, same directory, nearest shared parents, then global results.
 - Make the scope priority order, parent depth, result count, query length, debounce delay, and Pagefind relevance weights configurable from n0ct.config.mjs.
 - Keep Pagefind's static index and original relevance as the stable tie-breaker; add regression tests for scope assignment, nearest-parent ordering, base paths, and configuration validation.
+- Add opt-in page-frontmatter tags, a reusable docs-schema helper, tag chips, Pagefind metadata weight defaults, and `n0ct add tags` support for existing projects.
 
 
 ## 1.5.3
