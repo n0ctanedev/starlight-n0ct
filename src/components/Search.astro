@@ -309,8 +309,8 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
         ) as RankedSearchResult<SearchEntry>[];
 
         this.render(ranked);
-        this.status.textContent = validEntries.length
-          ? 'Showing ' + Math.min(validEntries.length, this.config.maxResults) + ' of ' + validEntries.length + ' results.'
+        this.status.textContent = ranked.length
+          ? 'Showing ' + Math.min(ranked.length, this.config.maxResults) + ' of ' + ranked.length + ' results.'
           : 'No results for “' + query + '”.';
       } catch (error) {
         console.error('[starlight-n0ct] Search failed:', error);
@@ -338,14 +338,19 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
         const item = document.createElement('li');
         item.className = 'n0ct-search-result';
 
+        // The complete primary row is one link, not a tiny title-only target.
+        const mainLink = document.createElement('a');
+        mainLink.className = 'n0ct-search-result-main';
+        mainLink.href = this.resultHref(data.url);
+        mainLink.setAttribute('aria-label', 'Open ' + data.title);
+        mainLink.setAttribute('data-search-link', '');
+
         const header = document.createElement('div');
         header.className = 'n0ct-search-result-heading';
-        const link = document.createElement('a');
-        link.className = 'n0ct-search-result-link';
-        link.href = this.resultHref(data.url);
-        link.textContent = data.title;
-        link.setAttribute('data-search-link', '');
-        header.append(link);
+        const title = document.createElement('span');
+        title.className = 'n0ct-search-result-title';
+        title.textContent = data.title;
+        header.append(title);
 
         if (this.config.proximity !== false) {
           const scope = document.createElement('span');
@@ -358,14 +363,15 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
           }[entry.scope];
           header.append(scope);
         }
-        item.append(header);
+        mainLink.append(header);
 
         if (data.excerpt) {
           const excerpt = document.createElement('p');
           excerpt.className = 'n0ct-search-excerpt';
           appendSafeExcerpt(excerpt, data.excerpt);
-          item.append(excerpt);
+          mainLink.append(excerpt);
         }
+        item.append(mainLink);
 
         const subResults = data.sub_results.slice(0, 2);
         if (subResults.length) {
@@ -374,9 +380,23 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
           for (const section of subResults) {
             if (!section.url || !section.title) continue;
             const sectionLink = document.createElement('a');
+            sectionLink.className = 'n0ct-search-breadcrumb';
             sectionLink.href = this.resultHref(section.url);
-            sectionLink.textContent = section.title;
+            sectionLink.setAttribute('aria-label', 'Go to ' + data.title + ' > ' + section.title);
             sectionLink.setAttribute('data-search-link', '');
+
+            const pageTitle = document.createElement('span');
+            pageTitle.className = 'n0ct-search-breadcrumb-page';
+            pageTitle.textContent = data.title;
+            const separator = document.createElement('span');
+            separator.className = 'n0ct-search-breadcrumb-separator';
+            separator.textContent = '›';
+            separator.setAttribute('aria-hidden', 'true');
+            const sectionTitle = document.createElement('span');
+            sectionTitle.className = 'n0ct-search-breadcrumb-section';
+            sectionTitle.textContent = section.title;
+
+            sectionLink.append(pageTitle, separator, sectionTitle);
             sections.append(sectionLink);
           }
           if (sections.childElementCount) item.append(sections);
@@ -519,35 +539,78 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
     padding: 0;
     overflow: auto;
     list-style: none;
-    gap: .55rem;
+    gap: .2rem;
   }
 
   .n0ct-search-result {
-    padding: .85rem .95rem;
-    border: 1px solid var(--n0ct-border, var(--sl-color-gray-5));
-    border-radius: .68rem;
+    padding: .42rem .55rem;
+    border: 1px solid transparent;
+    border-radius: .52rem;
+    background: transparent;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .n0ct-search-result:hover,
+  .n0ct-search-result:focus-within {
+    border-color: var(--n0ct-border, var(--sl-color-gray-5));
     background: var(--n0ct-surface-elevated, var(--sl-color-black));
   }
 
-  .n0ct-search-result:hover { border-color: var(--n0ct-border-focus, var(--sl-color-accent)); }
-  .n0ct-search-result-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
-  .n0ct-search-result-link { color: var(--n0ct-text-primary, var(--sl-color-white)); font-weight: 700; text-decoration: none; }
-  .n0ct-search-result-link:hover { color: var(--n0ct-text-accent, var(--sl-color-text-accent)); }
+  .n0ct-search-result-main {
+    display: block;
+    padding: .08rem .12rem .16rem;
+    border-radius: .3rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .n0ct-search-result-main:focus-visible,
+  .n0ct-search-breadcrumb:focus-visible {
+    outline: 2px solid var(--n0ct-border-focus, var(--sl-color-accent));
+    outline-offset: 2px;
+  }
+
+  .n0ct-search-result-heading { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+  .n0ct-search-result-title { color: var(--n0ct-text-primary, var(--sl-color-white)); font-weight: 680; line-height: 1.35; }
+  .n0ct-search-result-main:hover .n0ct-search-result-title { color: var(--n0ct-text-accent, var(--sl-color-text-accent)); }
   .n0ct-search-scope {
     flex: none;
-    padding: .15rem .42rem;
+    padding: .1rem .38rem;
     border-radius: 999px;
     background: var(--n0ct-surface, var(--sl-color-gray-6));
     color: var(--n0ct-text-muted, var(--sl-color-gray-3));
-    font-size: .66rem;
+    font-size: .63rem;
+    line-height: 1.4;
     white-space: nowrap;
   }
 
-  .n0ct-search-excerpt { margin: .45rem 0 0; color: var(--n0ct-text-secondary, var(--sl-color-gray-2)); font-size: .82rem; line-height: 1.55; }
+  .n0ct-search-excerpt { margin: .2rem 0 0; color: var(--n0ct-text-secondary, var(--sl-color-gray-2)); font-size: .78rem; line-height: 1.45; }
   .n0ct-search-excerpt mark { color: var(--n0ct-text-primary, var(--sl-color-white)); background: color-mix(in srgb, var(--sl-color-accent) 24%, transparent); }
-  .n0ct-search-subresults { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin-top: .55rem; }
-  .n0ct-search-subresults a { color: var(--n0ct-text-accent, var(--sl-color-text-accent)); font-size: .76rem; text-decoration: none; }
-  .n0ct-search-subresults a:hover { text-decoration: underline; }
+  .n0ct-search-subresults { display: flex; flex-wrap: wrap; gap: .25rem .4rem; margin-top: .26rem; }
+  .n0ct-search-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    gap: .32rem;
+    padding: .12rem .38rem;
+    border: 1px solid var(--n0ct-border, var(--sl-color-gray-5));
+    border-radius: .36rem;
+    color: var(--n0ct-text-secondary, var(--sl-color-gray-2));
+    background: var(--n0ct-surface, var(--sl-color-gray-6));
+    font-size: .7rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .n0ct-search-breadcrumb:hover {
+    border-color: var(--n0ct-border-focus, var(--sl-color-accent));
+    color: var(--n0ct-text-primary, var(--sl-color-white));
+    background: var(--n0ct-interactive-hover, var(--sl-color-gray-5));
+  }
+
+  .n0ct-search-breadcrumb-page { color: var(--n0ct-text-muted, var(--sl-color-gray-3)); }
+  .n0ct-search-breadcrumb-separator { color: var(--n0ct-text-accent, var(--sl-color-text-accent)); font-size: .9rem; font-weight: 800; }
+  .n0ct-search-breadcrumb-section { color: var(--n0ct-text-primary, var(--sl-color-white)); font-weight: 600; }
 
   @media (max-width: 49.999rem) {
     .n0ct-search-trigger { width: 2.5rem; justify-content: center; padding: 0; border: 0; background: transparent; }

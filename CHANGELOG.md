@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.1
+
+- Make each search result row a direct, full-width link to its page instead of requiring a click on the title alone.
+- Render section matches as compact, accessible `Page › Heading` breadcrumbs that navigate to the exact Pagefind section URL.
+- Replace oversized result cards with compact rows that keep excerpts and scope labels readable.
+- Deduplicate Pagefind hits by canonical URL before contextual ranking, ignoring URL query strings, fragments, and trailing-slash differences while preserving the first/highest-relevance hit.
+- Extend the existing-project CLI upgrade path to move 1.6.0 projects to 1.6.1.
+
 ## 1.6.0
 
 - Replace the default search UI with a N0ctane-styled Pagefind interface that ranks results by page proximity: same page, same directory, nearest shared parents, then global results.

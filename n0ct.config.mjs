@@ -24,7 +24,7 @@ const config = {
       { slug: '1.4.0', label: 'v1.4.0', redirect: 'same-page' },
       { slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' },
     ],
-    current: { label: 'v1.6.0', redirect: 'same-page' },
+    current: { label: 'v1.6.1', redirect: 'same-page' },
     exclude: ['blog/**'],
   },
   search: {
@@ -46,10 +46,10 @@ const config = {
       displayMode: 'stack',
       announcements: [
         {
-          id: 'starlight-n0ct-v1-6-0',
+          id: 'starlight-n0ct-v1-6-1',
           variant: 'tip',
-          content: 'Starlight-N0ct v1.6.0 is here: context-aware Pagefind search, page-frontmatter tags, and weighted tag matching.',
-          link: { text: 'Read the release notes', href: '/blog/starlight-n0ct-1-6-0/' },
+          content: 'Starlight-N0ct v1.6.1 improves search results with compact clickable rows, section breadcrumbs, and duplicate-free ranking.',
+          link: { text: 'Read the release notes', href: '/changelog/' },
           dismissible: true,
         },
       ],
