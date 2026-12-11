@@ -4,12 +4,11 @@ import { moveSearchDialog } from './search-dialog.js';
 describe('search dialog portal', () => {
   it('moves the dialog to the target and does not append it twice', () => {
     const host = { append: vi.fn() };
-    const body = {
-      append: vi.fn(() => {
-        parent = body;
-      }),
-    };
+    const body = { append: vi.fn() };
     let parent: unknown = host;
+    body.append.mockImplementation(() => {
+      parent = body;
+    });
     const dialog = {
       get parentElement() {
         return parent;
