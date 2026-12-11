@@ -503,6 +503,9 @@ export async function addFeature(options) {
     if (!existing || config.slice(existing.start, existing.end).trim() === 'false') {
       config = setPath(config, ['integrations', feature], '{}');
     }
+    if (feature === 'tags') {
+      await updateContentConfig(directory, { tags: true });
+    }
     if (feature === 'linksValidator') {
       const refreshedIntegrations = getProperty(config, rootObject(config), 'integrations');
       const blog = refreshedIntegrations && getProperty(config, refreshedIntegrations.start, 'blog');
