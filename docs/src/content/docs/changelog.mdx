@@ -3,6 +3,12 @@ title: Changelog
 description: Release history for Starlight-N0ct.
 ---
 
+## v1.6.0 — Context-aware search
+
+- Add a N0ctane search interface powered by the existing Pagefind index.
+- Rank results by proximity to the current page: same page, same directory, nearest shared parents, then site-wide matches.
+- Expose configurable scope priority, parent depth, result limits, query behavior, and Pagefind relevance weights.
+
 ## v1.5.3 — Project-scoped Web Push namespace
 
 - Name newly provisioned Cloudflare KV namespaces `<project>-SUBSCRIPTIONS` to avoid collisions between projects.
