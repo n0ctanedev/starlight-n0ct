@@ -73,7 +73,7 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
           ? blogOptions.title.trim()
           : 'Blog';
         const blogPrefix = typeof blogOptions.prefix === 'string'
-          ? blogOptions.prefix.replace(/^\\/+|\\/+$/g, '')
+          ? blogOptions.prefix.split('/').filter(Boolean).join('/')
           : 'blog';
         const runtimeSettings = {
           favicon: config.favicon ?? '/favicon.svg',
