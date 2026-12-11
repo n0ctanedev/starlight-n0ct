@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SEARCH_PRIORITY,
   dedupeSearchResults,
+  isSearchPathWithinPrefix,
   normalizeN0ctSearchConfig,
   normalizeSearchPath,
   rankSearchResults,
@@ -86,6 +87,15 @@ describe('N0ctane contextual search ranking', () => {
   it('normalizes Astro base paths, trailing slashes, query strings, hashes, and encoded segments', () => {
     expect(normalizeSearchPath('/docs/guides/a%20b/?q=x#top', '/docs/')).toBe('/guides/a b');
     expect(normalizeSearchPath('https://example.com/docs/guides/a/', '/docs')).toBe('/guides/a');
+  });
+
+  it('matches nested Blog prefixes without matching similarly named docs routes', () => {
+    expect(isSearchPathWithinPrefix('/docs/news/', 'news', '/docs/')).toBe(true);
+    expect(isSearchPathWithinPrefix('/docs/news/updates/post/', 'news', '/docs/')).toBe(true);
+    expect(isSearchPathWithinPrefix('/news/releases/', 'news', '/')).toBe(true);
+    expect(isSearchPathWithinPrefix('/docs/newsroom/', 'news', '/docs/')).toBe(false);
+    expect(isSearchPathWithinPrefix('/docs/guides/news/', 'news', '/docs/')).toBe(false);
+    expect(isSearchPathWithinPrefix('/docs/newsletter/', 'news', '/docs/')).toBe(false);
   });
 
   it('removes duplicate page hits across URL variants before assigning search scopes', () => {
