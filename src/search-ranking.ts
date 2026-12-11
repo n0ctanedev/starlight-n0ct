@@ -191,9 +191,9 @@ type SearchSection = {
 function canonicalSearchPath(value: string, basePath = '/'): string {
   const normalized = normalizeSearchPath(value, basePath);
   return normalized
-    .replace(/\\/index(?:\\.html?)?$/i, '')
-    .replace(/\\.html?$/i, '')
-    .replace(/\\/+$/, '') || '/';
+    .replace(/\/index(?:\.html?)?$/i, '')
+    .replace(/\.html?$/i, '')
+    .replace(/\/+$/, '') || '/';
 }
 
 function sectionIdentity(value: string, basePath: string): string {
