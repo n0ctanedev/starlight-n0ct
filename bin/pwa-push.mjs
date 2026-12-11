@@ -206,7 +206,7 @@ export async function detectPwaPushDefaults(directory = '.') {
   const packageJson = await readJson(join(projectDirectory, 'package.json'));
   const n0ctConfig = await importDefaultConfig(join(projectDirectory, 'n0ct.config.mjs'));
   const astroConfig = await (async () => {
-    for (const filename of ['astro.config.mjs', 'astro.config.js', 'astro.config.cjs', 'astro.config.ts']) {
+    for (const filename of ['astro.config.mjs', 'astro.config.js', 'astro.config.cjs', 'astro.config.mts', 'astro.config.cts', 'astro.config.ts']) {
       const path = join(projectDirectory, filename);
       if (existsSync(path)) return importDefaultConfig(path);
     }
