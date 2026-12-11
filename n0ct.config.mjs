@@ -102,6 +102,15 @@ const config = {
           link: { text: 'Read the Blog feed test', href: '/blog/pwa-github-blog-feed-verification/' },
           dismissible: true,
         },
+        {
+          id: 'pwa-github-feed-retry-2026-12-11',
+          variant: 'tip',
+          content: 'LIVE RETRY TEST: This announcement was published after the webhook recovery update. It checks that a fresh GitHub Pages deployment is scanned and the Updates channel is queued.',
+          startDate: '2026-12-11',
+          endDate: '2026-12-18',
+          link: { text: 'Read the feed recovery test', href: '/blog/pwa-github-feed-retry-verification/' },
+          dismissible: true,
+        },
       ],
     },
     // The keyboard layout selector appears in the header only when explicitly enabled.
