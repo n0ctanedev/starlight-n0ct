@@ -43,7 +43,7 @@ await mkdir(dist, { recursive: true });
 // their generated files; the main tsup config intentionally has a Node banner.
 for (const file of ['search-ranking.js', 'search-dialog.js']) {
   const content = await readFile(join(dist, file), 'utf8');
-  if (/from\\s+['"]node:|require\\(['"]node:/.test(content)) {
+  if (/from\s+['"]node:|require\(['"]node:/.test(content)) {
     throw new Error('[copy-assets] Browser helper ' + file + ' contains a Node-only import.');
   }
 }
