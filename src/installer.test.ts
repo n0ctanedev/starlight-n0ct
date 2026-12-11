@@ -135,6 +135,18 @@ describe('project installer', () => {
     const patchProject = JSON.parse(await readFile(packagePath, 'utf8'));
     expect(patchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.2');
 
+    // A project already on 1.6.1 should also receive the 1.6.2 patch release.
+    patchProject.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.6.1';
+    await writeFile(packagePath, JSON.stringify(patchProject, null, 2) + '\\n');
+    const latestPatchUpgrade = spawnSync(
+      process.execPath,
+      [installerPath, 'add', 'tags', target, '--no-install'],
+      { cwd: repositoryRoot, encoding: 'utf8' },
+    );
+    expect(latestPatchUpgrade.status, latestPatchUpgrade.stderr || latestPatchUpgrade.stdout).toBe(0);
+    const latestPatchProject = JSON.parse(await readFile(packagePath, 'utf8'));
+    expect(latestPatchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.2');
+
     const updatedContentConfig = await readFile(contentPath, 'utf8');
     expect(updatedContentConfig).toContain("import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';");
     expect(updatedContentConfig).toContain('.merge(n0ctTagsSchema)');
