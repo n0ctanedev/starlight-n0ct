@@ -99,6 +99,7 @@ try {
   await addFeature({ feature: 'blog', directory: starter, blogPath: 'newsroom', install: false });
   await addFeature({ feature: 'versioning', directory: starter, versionSlug: '1.0.0', install: false });
   await addFeature({ feature: 'linksValidator', directory: starter, install: false });
+  await addFeature({ feature: 'tags', directory: starter, install: false });
   await addFeature({ feature: 'pwa', directory: starter, install: false });
   const pwaConfig = await readFile(join(starter, 'n0ct.config.mjs'), 'utf8');
   const pwaManifest = JSON.parse(await readFile(join(starter, 'public/manifest.webmanifest'), 'utf8'));
@@ -118,11 +119,13 @@ try {
   assert.match(upgradedConfig, /prefix:\s*"newsroom"/);
   assert.match(upgradedConfig, /newsroom\/\*\*/);
   assert.match(upgradedConfig, /linksValidator:/);
+  assert.match(upgradedConfig, /tags: \\{\\}/);
   assert.ok(upgradedConfig.includes("path.includes(prefixPath + '/')"));
   assert.equal(await exists(join(starter, 'src/content/docs/newsroom/first-post.mdx')), true);
   const upgradedSchema = await readFile(join(starter, 'src/content.config.ts'), 'utf8');
   assert.match(upgradedSchema, /blogSchema/);
   assert.match(upgradedSchema, /docsVersionsLoader/);
+  assert.match(upgradedSchema, /n0ctTagsSchema/);
 
   // Simulate a project created with Starlight-N0ct 1.1.0 and upgrade each
   // v1.2.0 integration through the public add-feature path.
