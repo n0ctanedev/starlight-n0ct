@@ -108,7 +108,7 @@ const serializedOptions = JSON.stringify(options).replace(/</g, '\\u003c');
       // startup can register/reconcile the device with Cloudflare automatically.
       // Keep an explicitly saved all-off choice untouched.
       if (stored === null) {
-        return Notification.permission === 'granted'
+        return 'Notification' in window && Notification.permission === 'granted'
           ? { blog: options.blog.enabled, announcements: options.announcements.enabled }
           : defaults;
       }
