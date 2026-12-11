@@ -46,10 +46,10 @@ const config = {
       displayMode: 'stack',
       announcements: [
         {
-          id: 'n0ctane-web-push-live-2026-12-11',
+          id: 'starlight-n0ct-v1-6-0',
           variant: 'tip',
-          content: 'Web Push notifications are now live! Starlight-N0ct delivers News and Updates through Cloudflare Workers and GitHub deployment webhooks—even when the PWA is closed.',
-          link: { text: 'Explore PWA notifications', href: '/integrations/pwa/' },
+          content: 'Starlight-N0ct v1.6.0 is here: context-aware Pagefind search, page-frontmatter tags, and weighted tag matching.',
+          link: { text: 'Read the release notes', href: '/blog/starlight-n0ct-1-6-0/' },
           dismissible: true,
         },
       ],
