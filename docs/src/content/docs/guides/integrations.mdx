@@ -39,6 +39,8 @@ integrations: {
   sidebarSwipe: {},
   linksValidator: {},
   blog: {
+    title: 'News',
+    prefix: 'news',
     navigation: 'header-end',
     metrics: { readingTime: true, words: 'rounded' },
   },
@@ -109,6 +111,20 @@ When kbd is enabled and no custom types are supplied, N0ctane adds macOS, Window
 ## Page tags schema
 
 Run `npx @n0ctanedev/starlight-n0ct add tags` to add the schema extension to an existing project. New project templates include it automatically. A page can then use a `tags` string array in its frontmatter; N0ctane renders chips beneath the title and adds a searchable Pagefind `tags` metadata field. The default tag metadata weight is 6 and can be overridden with `search.ranking.metaWeights.tags`.
+
+## Blog navigation and search
+
+The Blog integration forwards its upstream options. Set `integrations.blog.title` to rename the Blog link in the navbar; the same text labels the Blog checkbox in the contextual search dialog. Set `integrations.blog.prefix` to choose the route prefix (for example, `news` makes the Blog index `/news/`). In search, the checkbox is shown only while Blog is enabled and is unchecked by default: checking it includes Blog pages alongside documentation, while leaving it unchecked keeps results to documentation pages. The filter follows the configured prefix and Astro base path.
+
+~~~js
+integrations: {
+  blog: {
+    title: 'News',
+    prefix: 'news',
+    navigation: 'header-end',
+  },
+},
+~~~
 
 ## Blog schema
 

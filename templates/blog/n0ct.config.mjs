@@ -52,6 +52,7 @@ const config = {
       },
     },
     blog: {
+      title: 'Blog',
       prefix: 'blog',
       navigation: 'header-start',
       metrics: { readingTime: true, words: 'rounded' },

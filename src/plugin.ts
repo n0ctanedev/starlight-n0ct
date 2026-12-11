@@ -66,6 +66,17 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
         await mkdir(runtimeDir, { recursive: true });
 
         const themeSet = resolveN0ctThemeConfig(config.theme);
+        const blogConfig = config.integrations?.blog;
+        const blogEnabled = blogConfig !== false;
+        const blogOptions = blogConfig && typeof blogConfig === 'object' ? blogConfig : {};
+        const blogTitle = typeof blogOptions.title === 'string'
+          ? (blogOptions.title.trim() || 'Blog')
+          : blogOptions.title && typeof blogOptions.title === 'object'
+            ? blogOptions.title
+            : 'Blog';
+        const blogPrefix = typeof blogOptions.prefix === 'string'
+          ? blogOptions.prefix.split('/').filter(Boolean).join('/')
+          : 'blog';
         const runtimeSettings = {
           favicon: config.favicon ?? '/favicon.svg',
           footer: config.footer ?? {},
@@ -77,6 +88,7 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
               ? { show: config.integrations.tags.show !== false }
               : false,
             kbd: config.integrations?.kbd !== false,
+            blog: blogEnabled ? { title: blogTitle, prefix: blogPrefix } : false,
           },
           pwa: pwaEnabled ? {
             installButton: pwaOptions.installButton !== false,

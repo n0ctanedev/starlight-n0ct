@@ -12,6 +12,7 @@ import type { N0ctConfig, N0ctaneOptions } from './types.js';
 
 export type {
   N0ctBadge,
+  N0ctBlogConfig,
   N0ctConfig,
   N0ctExpandedSidebarGroup,
   N0ctNativeSidebarItem,

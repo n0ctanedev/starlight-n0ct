@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.2
+
+- Restore distinct, elevated search result cards with visible borders, rounded corners, and comfortable spacing while retaining full-row links and section breadcrumbs.
+- Rotate configured announcement banners automatically every 3 seconds using the announcement plugin's native carousel mode.
+- Add `integrations.blog.title` to rename the Blog navbar link and matching search filter; the Blog checkbox appears only when the integration is enabled and includes Blog routes when checked.
+- Upgrade existing 1.6.0 and 1.6.1 projects to 1.6.2 through the feature CLI.
+
 ## 1.6.1
 
 - Make each search result row a direct, full-width link to its page instead of requiring a click on the title alone.

@@ -20,7 +20,7 @@
   "dependencies": {
     "@astrojs/starlight": "^0.43.1",
     "@iconify-json/lucide": "^1.2.155",
-    "@n0ctanedev/starlight-n0ct": "^1.6.1",
+    "@n0ctanedev/starlight-n0ct": "^1.6.2",
     "astro": "^7.4.12",
     "starlight-blog": "^0.30.2",
     "starlight-sidebar-topics": "^0.9.0",
