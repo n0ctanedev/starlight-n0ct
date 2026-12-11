@@ -25,6 +25,16 @@ describe('N0ctane configuration expansion', () => {
     expect(config.plugins?.some((plugin) => plugin.name === 'starlight-codeblocks')).toBe(true);
   });
 
+  it('installs contextual search by default and preserves the native opt-out', () => {
+    const contextual = n0ctane({ title: 'Docs' });
+    const native = n0ctane({ title: 'Docs', search: false });
+    const pagefindDisabled = n0ctane({ title: 'Docs', starlight: { pagefind: false } });
+
+    expect(contextual.components?.Search).toContain('/components/Search.astro');
+    expect(native.components?.Search).toBeUndefined();
+    expect(pagefindDisabled.components?.Search).toBeUndefined();
+  });
+
   it('allows an advanced Starlight header override to take precedence', () => {
     const config = n0ctane({
       title: 'Docs',
