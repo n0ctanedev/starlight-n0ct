@@ -149,7 +149,7 @@ Visitors can choose the notification channels they want. There is no polling int
 
 <PwaNotificationSettings />
 
-After the visitor installs the PWA, N0ctane requests notification permission. Browsers that require a direct user gesture show an **Enable notifications** action in the preferences panel instead. On first launch from the installed app, the permission flow is retried if it has not already been requested. A permission grant enables the configured channels by default; visitors can turn either channel off later.
+After the visitor installs the PWA, N0ctane requests notification permission. Browsers that require a direct user gesture show an **Enable notifications** action in the preferences panel instead. On every launch from the installed app, N0ctane checks the service-worker registration and Cloudflare subscription. If notification permission is already granted and this device has no saved channel choices yet, it automatically enables the configured channels, creates or refreshes the browser push subscription, and syncs it to Cloudflare—no uninstall/reinstall is needed. Previously saved channel choices (including turning every channel off) are respected. A permission grant enables the configured channels by default; visitors can turn either channel off later.
 
 The compact navbar bell is shown in the standalone app. The inline panel above remains available in a regular browser tab for setup and testing. Push requires HTTPS, a supported browser, an active service worker, and notification permission.
 
