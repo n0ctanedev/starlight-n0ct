@@ -62,7 +62,7 @@ describe('project installer', () => {
     expect(result.project.dependencies['mermaid']).toBeTruthy();
     expect(result.project.overrides.katex).toBe('^0.19.1');
     expect(result.project.resolutions.katex).toBe('^0.19.1');
-    expect(result.project.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.2');
+    expect(result.project.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.3');
     expect(result.homepage).toContain('Starter');
     expect(result.output).toContain('Template: starter');
 
@@ -121,9 +121,9 @@ describe('project installer', () => {
     expect(configModule.default.integrations.tags).toEqual({});
 
     const updatedProject = JSON.parse(await readFile(packagePath, 'utf8'));
-    expect(updatedProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.2');
+    expect(updatedProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.3');
 
-    // A project already on 1.6.0 should also receive the 1.6.2 patch release.
+    // A project already on 1.6.0 should also receive the 1.6.3 patch release.
     updatedProject.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.6.0';
     await writeFile(packagePath, JSON.stringify(updatedProject, null, 2) + '\n');
     const patchUpgrade = spawnSync(
@@ -133,9 +133,9 @@ describe('project installer', () => {
     );
     expect(patchUpgrade.status, patchUpgrade.stderr || patchUpgrade.stdout).toBe(0);
     const patchProject = JSON.parse(await readFile(packagePath, 'utf8'));
-    expect(patchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.2');
+    expect(patchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.3');
 
-    // A project already on 1.6.1 should also receive the 1.6.2 patch release.
+    // A project already on 1.6.1 should also receive the 1.6.3 patch release.
     patchProject.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.6.1';
     await writeFile(packagePath, JSON.stringify(patchProject, null, 2) + '\n');
     const latestPatchUpgrade = spawnSync(
@@ -145,7 +145,19 @@ describe('project installer', () => {
     );
     expect(latestPatchUpgrade.status, latestPatchUpgrade.stderr || latestPatchUpgrade.stdout).toBe(0);
     const latestPatchProject = JSON.parse(await readFile(packagePath, 'utf8'));
-    expect(latestPatchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.2');
+    expect(latestPatchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.3');
+
+    // A project already on 1.6.2 should receive the new 1.6.3 patch release.
+    latestPatchProject.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.6.2';
+    await writeFile(packagePath, JSON.stringify(latestPatchProject, null, 2) + '\n');
+    const currentPatchUpgrade = spawnSync(
+      process.execPath,
+      [installerPath, 'add', 'tags', target, '--no-install'],
+      { cwd: repositoryRoot, encoding: 'utf8' },
+    );
+    expect(currentPatchUpgrade.status, currentPatchUpgrade.stderr || currentPatchUpgrade.stdout).toBe(0);
+    const currentPatchProject = JSON.parse(await readFile(packagePath, 'utf8'));
+    expect(currentPatchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.6.3');
 
     const updatedContentConfig = await readFile(contentPath, 'utf8');
     expect(updatedContentConfig).toContain("import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';");
