@@ -273,6 +273,26 @@ export function getDefaultWorkerName(projectName, existingConfig = {}) {
   return existingName || normalizeProjectName(projectName) + '-push';
 }
 
+export function parseKvNamespaceId(output) {
+  if (typeof output !== 'string') return '';
+  const trimmed = output.trim();
+  if (!trimmed) return '';
+
+  // Wrangler's human-readable output is typically:
+  // "Success! Created namespace ... with ID \"<32-char-id>\"".
+  // It does not include a colon or equals sign after "ID".
+  const jsonStart = trimmed.indexOf('{');
+  if (jsonStart >= 0) {
+    try {
+      const parsed = JSON.parse(trimmed.slice(jsonStart));
+      const id = parsed?.id || parsed?.namespace?.id || parsed?.kv_namespaces?.[0]?.id;
+      if (typeof id === 'string' && /^[a-f0-9]{32}$/i.test(id)) return id;
+    } catch {}
+  }
+
+  return /\\bid\\b[^a-f0-9]*([a-f0-9]{32})\\b/i.exec(trimmed)?.[1] ?? '';
+}
+
 export function buildWorkerConfig({
   workerName, siteUrl, repository, workflow, branch, subject, publicKey, namespaceId, queueName, deadLetterQueue,
   compatibilityDate = new Date().toISOString().slice(0, 10),
@@ -455,15 +475,7 @@ export async function setupPwaPush({ directory = '.' } = {}) {
   if (!namespaceId || namespaceId === 'REPLACE_WITH_KV_NAMESPACE_ID') {
     console.log('\nCreating the Cloudflare KV namespace...');
     const namespaceResult = await run('npx', ['wrangler', 'kv', 'namespace', 'create', 'SUBSCRIPTIONS'], workerDirectory, '');
-    let namespace;
-    try {
-      const jsonStart = namespaceResult.stdout.indexOf('{');
-      namespace = JSON.parse(namespaceResult.stdout.slice(jsonStart));
-    } catch {
-      const id = /id\s*[=:]\s*["']?([a-f0-9]{32})/i.exec(namespaceResult.stdout + '\n' + namespaceResult.stderr)?.[1];
-      namespace = id ? { id } : undefined;
-    }
-    namespaceId = namespace?.id || namespace?.kv_namespaces?.[0]?.id;
+    namespaceId = parseKvNamespaceId(namespaceResult.stdout + '\n' + namespaceResult.stderr);
     if (!namespaceId) throw new Error('Could not read the KV namespace ID from Wrangler output: ' + namespaceResult.stdout + namespaceResult.stderr);
   }
 
