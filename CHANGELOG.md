@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+
+- Replace the default search UI with a N0ctane-styled Pagefind interface that ranks results by page proximity: same page, same directory, nearest shared parents, then global results.
+- Make the scope priority order, parent depth, result count, query length, debounce delay, and Pagefind relevance weights configurable from n0ct.config.mjs.
+- Keep Pagefind's static index and original relevance as the stable tie-breaker; add regression tests for scope assignment, nearest-parent ordering, base paths, and configuration validation.
+
+
 ## 1.5.3
 
 - Create Cloudflare KV namespaces with a project-specific `<project>-SUBSCRIPTIONS` name to avoid collisions with generic or other projects' namespaces, while keeping the Worker binding named `SUBSCRIPTIONS`.
