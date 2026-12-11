@@ -8,7 +8,6 @@ import { createN0ctanePlugin } from './plugin.js';
 import { createN0ctSidebarTopics } from './sidebar-topics.js';
 import { createN0ctaneCodeThemeSet } from './code-themes.js';
 import { normalizeN0ctSearchConfig } from './search-ranking.js';
-import { n0ctTagsSchema } from './tags.js';
 import type { N0ctConfig, N0ctaneOptions } from './types.js';
 
 export type {
