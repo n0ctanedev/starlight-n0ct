@@ -386,25 +386,78 @@ async function handleWebhook(request: Request, env: Env, context: WorkerContext)
 
   const deliveryId = request.headers.get('X-GitHub-Delivery');
   const deliveryKey = deliveryId ? 'delivery:' + deliveryId : undefined;
-  if (deliveryKey && await env.SUBSCRIPTIONS.get(deliveryKey)) {
-    return new Response('Already processed.', { status: 202 });
+  if (deliveryKey) {
+    const storedDelivery = await env.SUBSCRIPTIONS.get<string>(deliveryKey);
+    if (storedDelivery) {
+      let parsedDelivery: { status?: string } | undefined;
+      try { parsedDelivery = JSON.parse(storedDelivery); } catch {}
+      // Only the explicit post-scan marker is final. Older Worker versions wrote
+      // the plain string "1" before scanning; treat those as recoverable leases.
+      if (parsedDelivery?.status === 'processed') {
+        return new Response('Already processed.', { status: 202 });
+      }
+    }
   }
 
   // Do not permanently mark a delivery before scanning the published site.
-  // A transient fetch/Queue error should leave the delivery eligible for retry.
+  // Legacy pending markers are retryable, and failures are written to KV for
+  // visibility in /health rather than being silently lost in a background task.
   context.waitUntil((async () => {
+    const startedAt = new Date().toISOString();
+    await env.SUBSCRIPTIONS.put('state:last-sync', JSON.stringify({
+      status: 'running',
+      startedAt,
+      trigger: 'github-workflow-run',
+      workflowPath: env.DEPLOY_WORKFLOW,
+    }));
+    await env.SUBSCRIPTIONS.put('debug:last-webhook', JSON.stringify({
+      ...diagnostic,
+      processing: 'running',
+      deliveryId: deliveryId || null,
+    }), { expirationTtl: 60 * 60 * 24 });
     try {
       const summary = await processPublishedSite(env);
+      const completedAt = new Date().toISOString();
+      const completedSummary = { ...summary, status: 'completed', startedAt, completedAt };
+      await env.SUBSCRIPTIONS.put('state:last-sync', JSON.stringify(completedSummary));
       if (deliveryKey) {
         await env.SUBSCRIPTIONS.put(
           deliveryKey,
-          JSON.stringify({ status: 'processed', completedAt: new Date().toISOString() }),
+          JSON.stringify({ status: 'processed', completedAt }),
           { expirationTtl: 60 * 60 * 24 * 7 },
         );
       }
+      await env.SUBSCRIPTIONS.put('debug:last-webhook', JSON.stringify({
+        ...diagnostic,
+        processing: 'completed',
+        completedAt,
+        summary: {
+          blog: summary.blog,
+          announcements: summary.announcements,
+        },
+        deliveryId: deliveryId || null,
+      }), { expirationTtl: 60 * 60 * 24 });
       console.log('[N0ctane Push] Deployment content scan completed:', summary);
     } catch (error) {
-      console.error('[N0ctane Push] Deployment content scan failed; delivery remains retryable:', error);
+      const failedAt = new Date().toISOString();
+      const message = error instanceof Error ? error.message : String(error);
+      const failure = {
+        status: 'failed',
+        startedAt,
+        failedAt,
+        trigger: 'github-workflow-run',
+        workflowPath: env.DEPLOY_WORKFLOW,
+        error: message.slice(0, 1000),
+      };
+      await env.SUBSCRIPTIONS.put('state:last-sync', JSON.stringify(failure));
+      await env.SUBSCRIPTIONS.put('debug:last-webhook', JSON.stringify({
+        ...diagnostic,
+        processing: 'failed',
+        failedAt,
+        error: message.slice(0, 1000),
+        deliveryId: deliveryId || null,
+      }), { expirationTtl: 60 * 60 * 24 });
+      console.error('[N0ctane Push] Deployment content scan failed; delivery remains retryable:', message);
     }
   })());
   return new Response('Deployment accepted.', { status: 202 });

@@ -10,7 +10,9 @@ A Cloudflare Worker that receives authenticated GitHub deployment webhooks and s
 4. It fetches the published n0ct-notifications.json manifest and Blog RSS feed, detects new content, and sends encrypted Web Push. Published assets are fetched with cache-busting and bounded retries to tolerate GitHub Pages/CDN propagation immediately after a successful workflow.
 5. The service worker displays the notification even when the PWA is closed.
 
-The first successful scan seeds existing Blog URLs and announcement ID/content pairs without notifying subscribers about historical content. Later scans notify only newly discovered entries. The `/health` response exposes a safe `lastSync` summary with scan counts and queue-accepted message counts; it never returns subscription endpoints or secret values.
+The first successful scan seeds existing Blog URLs and announcement ID/content pairs without notifying subscribers about historical content. Later scans notify only newly discovered entries. The `/health` response exposes a safe `lastSync` summary with scan counts and queue-accepted message counts, and a `lastWebhook` summary showing the last webhook match and processing state; neither returns subscription endpoints or secret values.
+
+Webhook delivery IDs are considered complete only after the content scan succeeds. Legacy pre-scan markers from earlier Worker versions are treated as retryable, and scan errors are recorded in `lastSync.status = "failed"` so a failed feed fetch cannot be silently mistaken for a completed scan.
 
 The Worker does not poll the site or use Periodic Background Sync. A Cloudflare Queue handles fan-out and retries so a single webhook invocation does not have to send every push request itself.
 
