@@ -482,7 +482,8 @@ async function handleQueue(batch: QueueBatch, env: Env) {
       })();
       const rawMessage = error instanceof Error ? error.message : String(error);
       const safeMessage = rawMessage
-        .replace(/https?:\\/\\/[^\\s"'<>]+/g, '[push endpoint]')
+        .split('https://').join('[push endpoint]')
+        .split('http://').join('[push endpoint]')
         .slice(0, 500);
       failures.push({
         title: entry.body.message.title,
