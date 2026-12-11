@@ -13,13 +13,14 @@ const tags = tagsEnabled && Array.isArray(entryData.tags)
 ---
 
 {tags.length > 0 && (
-  tagOptions?.show === false ? (
-    <span data-pagefind-meta="tags" data-pagefind-ignore hidden>{tags.join(' ')}</span>
-  ) : (
-    <ul class="n0ct-page-tags" data-pagefind-meta="tags" data-pagefind-ignore aria-label="Page tags">
-      {tags.map((tag) => <li><span>{tag}</span></li>)}
-    </ul>
-  )
+  <div class="n0ct-page-tags-container" data-pagefind-ignore>
+    {tagOptions?.show !== false && (
+      <ul class="n0ct-page-tags" aria-label="Page tags">
+        {tags.map((tag) => <li><span>{tag}</span></li>)}
+      </ul>
+    )}
+    <span class="n0ct-page-tags-meta" data-pagefind-meta="tags">{tags.join(' ')}</span>
+  </div>
 )}
 
 <style>
@@ -49,5 +50,17 @@ const tags = tagsEnabled && Array.isArray(entryData.tags)
     font-size: .72rem;
     font-weight: 600;
     line-height: 1.25;
+  }
+
+  .n0ct-page-tags-meta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 </style>
