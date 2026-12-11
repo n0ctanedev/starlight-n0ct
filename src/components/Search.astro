@@ -4,6 +4,14 @@ import type { NormalizedN0ctSearchConfig } from '../search-ranking.js';
 
 const runtime = (Astro.locals as any).n0ctane ?? {};
 const searchConfig = runtime.search as NormalizedN0ctSearchConfig | false | undefined;
+const blogConfig = runtime.integrations?.blog as { title?: string; prefix?: string } | false | undefined;
+const blogEnabled = Boolean(blogConfig && blogConfig !== false);
+const blogLabel = blogEnabled && typeof blogConfig.title === 'string' && blogConfig.title.trim()
+  ? blogConfig.title.trim()
+  : 'Blog';
+const blogPrefix = blogEnabled && typeof blogConfig.prefix === 'string'
+  ? blogConfig.prefix.replace(/^\\/+|\\/+$/g, '')
+  : '';
 const enabled = starlightConfig.pagefind !== false && searchConfig !== false;
 const configLiteral = JSON.stringify(searchConfig ?? {}).replace(/</g, '\\u003c');
 const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
@@ -15,6 +23,7 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
   <n0ct-site-search
     data-config={configLiteral}
     data-base-url={baseUrl}
+    data-blog-prefix={blogEnabled ? blogPrefix : undefined}
     data-dev={import.meta.env.DEV ? 'true' : 'false'}
   >
     <button class="n0ct-search-trigger" type="button" data-open-search aria-haspopup="dialog" aria-label={searchLabel}>
@@ -30,7 +39,20 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
       <div class="n0ct-search-frame">
         <div class="n0ct-search-top">
           <label class="n0ct-search-label" for="n0ct-search-input">{searchLabel}</label>
-          <button class="n0ct-search-close" type="button" data-close-search>{cancelLabel}</button>
+          <div class="n0ct-search-top-actions">
+            {blogEnabled && (
+              <label class="n0ct-search-blog-filter">
+                <span>{blogLabel}</span>
+                <input
+                  type="checkbox"
+                  data-blog-filter
+                  aria-label={'Include ' + blogLabel + ' results'}
+                  title={'Include ' + blogLabel + ' results'}
+                />
+              </label>
+            )}
+            <button class="n0ct-search-close" type="button" data-close-search>{cancelLabel}</button>
+          </div>
         </div>
         <div class="n0ct-search-input-wrap">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -49,6 +71,7 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
 
 <script>
   import {
+    isSearchPathWithinPrefix,
     rankSearchResults,
   } from '../search-ranking.js';
   import { moveSearchDialog } from '../search-dialog.js';
@@ -138,6 +161,7 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
     private input!: HTMLInputElement;
     private status!: HTMLElement;
     private results!: HTMLOListElement;
+    private blogFilter?: HTMLInputElement;
     private initialized = false;
 
     private readonly handleGlobalKeydown = (event: KeyboardEvent) => {
@@ -187,6 +211,7 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
       const input = this.querySelector<HTMLInputElement>('[data-search-input]');
       const status = this.querySelector<HTMLElement>('[data-search-status]');
       const results = this.querySelector<HTMLOListElement>('[data-search-results]');
+      const blogFilter = this.querySelector<HTMLInputElement>('[data-blog-filter]');
       const closeButton = this.querySelector<HTMLButtonElement>('[data-close-search]');
 
       if (!trigger || !dialog || !input || !status || !results || !closeButton) {
@@ -199,6 +224,7 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
       this.input = input;
       this.status = status;
       this.results = results;
+      this.blogFilter = blogFilter ?? undefined;
       this.initialized = true;
 
       const platformKey = this.querySelector<HTMLElement>('[data-platform-key]');
@@ -219,6 +245,7 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
         moveSearchDialog(this.dialog, this);
       });
       this.input.addEventListener('input', () => this.scheduleSearch());
+      this.blogFilter?.addEventListener('change', () => this.scheduleSearch());
       this.results.addEventListener('click', (event) => {
         if ((event.target as Element | null)?.closest('a')) this.dialog.close();
       });
@@ -301,8 +328,13 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
         if (request !== this.activeSearch) return;
 
         const validEntries = entries.filter((entry): entry is SearchEntry => Boolean(entry));
+        const includeBlog = this.blogFilter?.checked === true;
+        const blogPrefix = this.dataset.blogPrefix;
+        const filteredEntries = includeBlog || !blogPrefix
+          ? validEntries
+          : validEntries.filter((entry) => !isSearchPathWithinPrefix(entry.url, blogPrefix, this.baseUrl));
         const ranked = rankSearchResults(
-          validEntries,
+          filteredEntries,
           window.location.pathname,
           this.config,
           this.baseUrl,
@@ -488,6 +520,33 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
   }
 
   .n0ct-search-label { font-weight: 650; }
+  .n0ct-search-top-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .8rem;
+  }
+
+  .n0ct-search-blog-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: .38rem;
+    color: var(--n0ct-text-secondary, var(--sl-color-gray-2));
+    font-size: .78rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .n0ct-search-blog-filter input {
+    width: .86rem;
+    height: .86rem;
+    margin: 0;
+    accent-color: var(--n0ct-brand-primary, var(--sl-color-accent));
+    cursor: pointer;
+  }
+
   .n0ct-search-close {
     border: 0;
     background: transparent;
