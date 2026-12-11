@@ -8,6 +8,7 @@ import { createN0ctanePlugin } from './plugin.js';
 import { createN0ctSidebarTopics } from './sidebar-topics.js';
 import { createN0ctaneCodeThemeSet } from './code-themes.js';
 import { normalizeN0ctSearchConfig } from './search-ranking.js';
+import { n0ctTagsSchema } from './tags.js';
 import type { N0ctConfig, N0ctaneOptions } from './types.js';
 
 export type {
@@ -27,11 +28,13 @@ export type {
   N0ctSearchConfig,
   N0ctSearchScope,
   N0ctPagefindRanking,
+  N0ctTagsConfig,
 } from './types.js';
 export { normalizeN0ctConfig, topicToSidebar } from './config.js';
 export { createN0ctIntegrations, createN0ctVersioning } from './integrations.js';
 export { createN0ctSidebarTopics } from './sidebar-topics.js';
 export { DEFAULT_SEARCH_PRIORITY, normalizeN0ctSearchConfig, normalizeSearchPath, rankSearchResults } from './search-ranking.js';
+export { n0ctTagsSchema } from './tags.js';
 export type { NormalizedN0ctSearchConfig, RankedSearchResult } from './search-ranking.js';
 export { createN0ctAstroIntegrations } from './astro-integrations.js';
 export { resolveN0ctThemeColors, resolveN0ctThemeConfig, generateN0ctThemeCss, generateN0ctThemeSetCss, validateN0ctThemeColors } from './theme-colors.js';
