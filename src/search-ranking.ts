@@ -249,8 +249,10 @@ export function rankSearchResults<T extends { url: string }>(
   config: Pick<NormalizedN0ctSearchConfig, 'proximity'>,
   basePath = '/',
 ): RankedSearchResult<T>[] {
+  const uniqueResults = dedupeSearchResults(results, basePath);
+
   if (config.proximity === false) {
-    return results.map((result, relevance) => ({
+    return uniqueResults.map((result, relevance) => ({
       result,
       scope: 'global',
       distance: Number.POSITIVE_INFINITY,
@@ -261,7 +263,7 @@ export function rankSearchResults<T extends { url: string }>(
   const maxParentLevels = config.proximity.maxParentLevels;
   const priority = new Map(config.proximity.priority.map((scope, index) => [scope, index]));
 
-  return results
+  return uniqueResults
     .map((result, relevance) => ({
       result,
       relevance,
