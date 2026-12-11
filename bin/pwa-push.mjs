@@ -1,14 +1,15 @@
 import { randomBytes, generateKeyPairSync } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { basename, dirname, join, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setPwaPushEndpoint } from './add-feature.mjs';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const templateRoot = join(packageRoot, 'templates', 'pwa-push');
+const templateWorkerName = 'n0ctane-pwa-push';
 
 function ask(question, fallback) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) return Promise.resolve(fallback);
@@ -40,14 +41,229 @@ function run(command, args, cwd, input) {
   });
 }
 
+function parseGitHubRepository(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  const raw = value.trim().replace(/^git\+/, '');
+  const match = /(?:github\.com[:/])([^/\s?#]+)\/([^/\s?#]+?)(?:\.git)?(?:[?#].*)?$/i.exec(raw);
+  if (!match) return '';
+  const repository = match[1] + '/' + match[2].replace(/\.git$/i, '');
+  return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository) ? repository : '';
+}
+
 async function detectRepository(directory) {
   try {
     const { stdout } = await run('git', ['remote', 'get-url', 'origin'], directory, '');
-    const match = /github\.com[:/]([^/]+\/[^/.]+?)(?:\.git)?$/.exec(stdout.trim());
-    return match?.[1] || '';
+    return parseGitHubRepository(stdout.trim());
   } catch {
     return '';
   }
+}
+
+function normalizeProjectName(value) {
+  const raw = String(value ?? '').trim().replace(/^@[^/]+\//, '').split('/').at(-1) ?? '';
+  return raw.toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-+/g, '-')
+    .slice(0, 48) || 'n0ctane-docs';
+}
+
+function asRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? value
+    : {};
+}
+
+async function readJson(path) {
+  try {
+    return JSON.parse(await readFile(path, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+async function importDefaultConfig(path) {
+  try {
+    const loaded = await import(pathToFileURL(path).href);
+    let config = loaded.default ?? loaded.config ?? {};
+    if (typeof config === 'function') {
+      const mode = process.env.NODE_ENV || 'production';
+      config = await config({
+        mode,
+        command: mode === 'development' ? 'dev' : 'build',
+        isDev: mode === 'development',
+        isProduction: mode !== 'development',
+      });
+    }
+    return asRecord(config);
+  } catch {
+    return {};
+  }
+}
+
+function validSiteUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return undefined;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) {
+      return undefined;
+    }
+    if (url.hostname.endsWith('example.com') || url.hostname.endsWith('example.org') || url.search || url.hash) {
+      return undefined;
+    }
+    return url;
+  } catch {
+    return undefined;
+  }
+}
+
+function withBasePath(siteValue, baseValue = '/') {
+  const site = validSiteUrl(String(siteValue ?? ''));
+  if (!site) return '';
+  const base = String(baseValue || '/').trim();
+  if (!base || base === '/') return site.origin + '/';
+  if (/[?#\\\s\u0000-\u001f]/.test(base)) return '';
+  const path = base.startsWith('/') ? base : '/' + base;
+  return new URL(path.replace(/\/+$/, '') + '/', site.origin).href;
+}
+
+function emailFrom(value) {
+  if (value && typeof value === 'object' && typeof value.email === 'string') {
+    return emailFrom(value.email);
+  }
+  if (typeof value !== 'string') return '';
+  const bracketed = /<([^<>\s]+@[^<>\s]+)>/.exec(value)?.[1];
+  const email = bracketed || (/^[^\s<>]+@[^\s<>]+$/.test(value.trim()) ? value.trim() : '');
+  return email && !/example\.(?:com|org)$/i.test(email) ? email : '';
+}
+
+function inferGitHubPagesRepository(siteUrl) {
+  if (!siteUrl) return '';
+  try {
+    const url = new URL(siteUrl);
+    const suffix = '.github.io';
+    if (!url.hostname.toLowerCase().endsWith(suffix)) return '';
+    const owner = url.hostname.slice(0, -suffix.length);
+    if (!owner) return '';
+    const firstPathSegment = url.pathname.split('/').filter(Boolean)[0];
+    return owner + '/' + (firstPathSegment || owner + '.github.io');
+  } catch {
+    return '';
+  }
+}
+
+async function detectDeploymentWorkflow(directory) {
+  const workflowsDirectory = join(directory, '.github', 'workflows');
+  let files = [];
+  try {
+    files = (await readdir(workflowsDirectory))
+      .filter((file) => /\.ya?ml$/i.test(file))
+      .sort();
+  } catch {
+    return '.github/workflows/docs.yml';
+  }
+
+  const candidates = [];
+  for (const file of files) {
+    const path = join(workflowsDirectory, file);
+    let source = '';
+    try { source = await readFile(path, 'utf8'); } catch { continue; }
+    let score = 0;
+    if (/actions\/deploy-pages@/i.test(source)) score += 100;
+    if (/actions\/upload-pages-artifact@/i.test(source)) score += 90;
+    if (/peaceiris\/actions-gh-pages@/i.test(source)) score += 80;
+    if /actions\/configure-pages@/i.test(source) score += 30;
+    if (/astro\s+(?:build|check)|npm\s+run\s+(?:docs:build|build)/i.test(source)) score += 15;
+    if (/deploy|pages|docs/i.test(file)) score += 5;
+    if (file === 'docs.yml') score += 3;
+    if (file === 'n0ct-pwa-push.yml') score = 0;
+    if (score > 0) candidates.push({ path: '.github/workflows/' + file, score });
+  }
+  candidates.sort((a, b) => b.score - a.score || a.path.localeCompare(b.path));
+  return candidates[0]?.path || (files.includes('docs.yml') ? '.github/workflows/docs.yml' : '.github/workflows/docs.yml');
+}
+
+async function detectDeploymentBranch(directory) {
+  try {
+    const { stdout } = await run('git', ['symbolic-ref', '--quiet', '--short', 'refs/remotes/origin/HEAD'], directory, '');
+    const branch = stdout.trim().replace(/^origin\//, '');
+    if (branch) return branch;
+  } catch {}
+  try {
+    const { stdout } = await run('git', ['branch', '--show-current'], directory, '');
+    if (stdout.trim()) return stdout.trim();
+  } catch {}
+  return 'main';
+}
+
+/**
+ * Detect useful defaults from the initialized project before asking setup
+ * questions. Astro's site + base form the published URL; Git/package metadata
+ * provide the repository and maintainer contact; project package name provides
+ * the default Cloudflare Worker slug.
+ */
+export async function detectPwaPushDefaults(directory = '.') {
+  const projectDirectory = resolve(directory);
+  const packageJson = await readJson(join(projectDirectory, 'package.json'));
+  const n0ctConfig = await importDefaultConfig(join(projectDirectory, 'n0ct.config.mjs'));
+  const astroConfig = await (async () => {
+    for (const filename of ['astro.config.mjs', 'astro.config.js', 'astro.config.cjs', 'astro.config.ts']) {
+      const path = join(projectDirectory, filename);
+      if (existsSync(path)) return importDefaultConfig(path);
+    }
+    return {};
+  })();
+
+  const projectName = normalizeProjectName(
+    packageJson.name || n0ctConfig.projectName || n0ctConfig.title || basename(projectDirectory),
+  );
+  const astroSite = astroConfig.site || process.env.SITE_URL;
+  const astroBase = astroConfig.base ?? process.env.BASE_PATH ?? '/';
+  const detectedSiteUrl = withBasePath(astroSite, astroBase)
+    || (() => {
+      for (const candidate of [n0ctConfig.siteUrl, n0ctConfig.site, packageJson.homepage]) {
+        const url = validSiteUrl(typeof candidate === 'string' ? candidate : '');
+        if (url) return url.href.endsWith('/') ? url.href : url.href + '/';
+      }
+      return '';
+    })();
+
+  const gitRepository = await detectRepository(projectDirectory);
+  const metadataRepository = parseGitHubRepository(
+    typeof packageJson.repository === 'string'
+      ? packageJson.repository
+      : packageJson.repository?.url,
+  );
+  const configuredRepository = parseGitHubRepository(
+    n0ctConfig.repository || n0ctConfig.github?.repository,
+  );
+  const repository = gitRepository || metadataRepository || configuredRepository
+    || inferGitHubPagesRepository(detectedSiteUrl);
+
+  const contact = emailFrom(packageJson.author) || emailFrom(n0ctConfig.author);
+  let gitEmail = '';
+  if (!contact) {
+    try {
+      const result = await run('git', ['config', 'user.email'], projectDirectory, '');
+      gitEmail = emailFrom(result.stdout.trim());
+    } catch {}
+  }
+
+  return {
+    projectName,
+    siteUrl: detectedSiteUrl,
+    repository,
+    workflow: await detectDeploymentWorkflow(projectDirectory),
+    branch: await detectDeploymentBranch(projectDirectory),
+    subject: contact || gitEmail ? 'mailto:' + (contact || gitEmail) : '',
+  };
+}
+
+function isTemplateWorkerConfig(config) {
+  return !config?.name
+    || config.vars?.SITE_URL === 'https://docs.example.com/'
+    || config.vars?.GITHUB_REPOSITORY === 'owner/repository'
+    || config.kv_namespaces?.some((namespace) => namespace.id === 'REPLACE_WITH_KV_NAMESPACE_ID');
 }
 
 function generateVapidPair() {
@@ -117,14 +333,33 @@ export async function setupPwaPush({ directory = '.' } = {}) {
     console.log('Created .github/workflows/n0ct-pwa-push.yml for automatic Worker deployments.');
   }
 
-  const repositoryDefault = await detectRepository(projectDirectory);
-  const siteUrlInput = await ask('Published site URL, including its Astro base path', 'https://docs.example.com/');
-  const repository = await ask('GitHub repository (owner/name)', repositoryDefault || 'owner/repository');
-  const workflow = await ask('Deployment workflow path', '.github/workflows/docs.yml');
-  const branch = await ask('Deployment branch', 'main');
-  const workerName = (await ask('Cloudflare Worker name', 'n0ctane-pwa-push'))
-    .trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
-  const subject = await ask('VAPID contact (mailto: or https: URL)', 'mailto:you@example.com');
+  const defaults = await detectPwaPushDefaults(projectDirectory);
+  const existingConfigPath = join(workerDirectory, 'wrangler.jsonc');
+  const existingConfig = await readJson(existingConfigPath);
+  const workerConfigIsTemplate = isTemplateWorkerConfig(existingConfig);
+  const existingWorkerName = !workerConfigIsTemplate && typeof existingConfig.name === 'string'
+    ? existingConfig.name
+    : '';
+
+  console.log('\nDetected project defaults. Press Enter to accept a value or type a replacement.');
+  const siteUrlInput = await ask(
+    'Published site URL, including its Astro base path',
+    defaults.siteUrl || 'https://docs.example.com/',
+  );
+  const repository = await ask(
+    'GitHub repository (owner/name)',
+    defaults.repository || 'owner/repository',
+  );
+  const workflow = await ask('Deployment workflow path', defaults.workflow);
+  const branch = await ask('Deployment branch', defaults.branch);
+  const workerName = (await ask(
+    'Cloudflare Worker name',
+    existingWorkerName || defaults.projectName + '-push',
+  )).trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+  const subject = await ask(
+    'VAPID contact (mailto: or https: URL)',
+    defaults.subject || 'mailto:you@example.com',
+  );
 
   let siteUrl;
   try {
@@ -166,9 +401,6 @@ export async function setupPwaPush({ directory = '.' } = {}) {
     await run('npx', ['wrangler', 'whoami'], workerDirectory);
   }
 
-  const existingConfigPath = join(workerDirectory, 'wrangler.jsonc');
-  let existingConfig;
-  try { existingConfig = JSON.parse(await readFile(existingConfigPath, 'utf8')); } catch {}
   let namespaceId = existingConfig?.kv_namespaces?.find((entry) => entry.binding === 'SUBSCRIPTIONS')?.id;
   let publicKey = existingConfig?.vars?.VAPID_PUBLIC_KEY;
   let privateKey;
@@ -191,12 +423,11 @@ export async function setupPwaPush({ directory = '.' } = {}) {
   // A public key in wrangler.jsonc does not prove that its matching private
   // key is present in the deployed Worker. Inspect secret names before deciding
   // whether the existing VAPID pair can be reused.
-  const configuredWorkerName = existingConfig?.name || workerName;
   let existingSecretNames = [];
   try {
     const secretList = await run(
       'npx',
-      ['wrangler', 'secret', 'list', '--name', configuredWorkerName, '--format', 'json'],
+      ['wrangler', 'secret', 'list', '--name', workerName, '--format', 'json'],
       workerDirectory,
       '',
     );
@@ -220,12 +451,14 @@ export async function setupPwaPush({ directory = '.' } = {}) {
     privateKey = vapid.privateKey;
   }
   const queueName = existingConfig?.queues?.producers?.find((entry) => entry.binding === 'PUSH_QUEUE')?.queue
-    || 'n0ctane-pwa-push-deliveries';
+    || workerName + '-deliveries';
+  const deadLetterQueue = existingConfig?.queues?.consumers?.find((entry) => entry.dead_letter_queue)?.dead_letter_queue
+    || workerName + '-dead-letter';
   if (!existingConfig?.queues?.producers?.some((entry) => entry.binding === 'PUSH_QUEUE')) {
-    console.log('Creating the Cloudflare Queue for reliable push fan-out...');
+    console.log('\nCreating the Cloudflare Queue for reliable push fan-out...');
     try {
       await run('npx', ['wrangler', 'queues', 'create', queueName], workerDirectory, '');
-      await run('npx', ['wrangler', 'queues', 'create', 'n0ctane-pwa-push-dead-letter'], workerDirectory, '');
+      await run('npx', ['wrangler', 'queues', 'create', deadLetterQueue], workerDirectory, '');
     } catch (error) {
       if (!/already exists|already been created/i.test(error.message)) throw error;
     }
@@ -234,7 +467,7 @@ export async function setupPwaPush({ directory = '.' } = {}) {
   const webhookSecret = randomBytes(32).toString('base64url');
   const config = {
     $schema: 'node_modules/wrangler/config-schema.json',
-    name: existingConfig?.name || workerName,
+    name: workerName,
     main: 'src/index.ts',
     compatibility_date: new Date().toISOString().slice(0, 10),
     vars: {
@@ -253,7 +486,7 @@ export async function setupPwaPush({ directory = '.' } = {}) {
         max_batch_size: 20,
         max_batch_timeout: 1,
         max_retries: 5,
-        dead_letter_queue: 'n0ctane-pwa-push-dead-letter',
+        dead_letter_queue: deadLetterQueue,
       }],
     },
   };
