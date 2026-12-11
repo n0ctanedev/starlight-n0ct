@@ -198,7 +198,7 @@ async function notifyChannel(
   sender: string,
   items: Array<{ key: string; body: string; url: string }>,
 ) {
-  if (!items.length) return;
+  if (!items.length) return 0;
   const subscriptions = await getSubscriptions(env);
   const messages: Array<{ body: PushQueueMessage }> = [];
   for (const item of items.slice(0, 5)) {
@@ -220,14 +220,47 @@ async function notifyChannel(
   for (let index = 0; index < messages.length; index += 100) {
     await env.PUSH_QUEUE.sendBatch(messages.slice(index, index + 100));
   }
+  return messages.length;
+}
+
+async function fetchPublished(url: string, label: string) {
+  const retryDelays = [0, 1500, 3500, 7000];
+  let lastError: unknown;
+  for (let attempt = 0; attempt < retryDelays.length; attempt++) {
+    if (retryDelays[attempt]) {
+      await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+    }
+    try {
+      const target = new URL(url);
+      // A unique query key avoids stale GitHub Pages/CDN responses immediately
+      // after the deployment workflow reports success.
+      target.searchParams.set('_n0ct_push_refresh', Date.now() + '-' + attempt);
+      const response = await fetch(target, {
+        headers: {
+          'cache-control': 'no-cache, no-store, max-age=0',
+          pragma: 'no-cache',
+        },
+      });
+      if (!response.ok) {
+        throw new Error(label + ' returned HTTP ' + response.status);
+      }
+      return response;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw new Error(
+    'Could not fetch published ' + label + ' after ' + retryDelays.length
+    + ' attempts: ' + String(lastError),
+  );
 }
 
 async function readManifest(env: Env) {
   const base = env.SITE_URL.endsWith('/') ? env.SITE_URL : env.SITE_URL + '/';
-  const response = await fetch(new URL('n0ct-notifications.json', base), {
-    headers: { 'cache-control': 'no-cache' },
-  });
-  if (!response.ok) throw new Error('Published notification manifest returned HTTP ' + response.status);
+  const response = await fetchPublished(
+    new URL('n0ct-notifications.json', base).href,
+    'notification manifest',
+  );
   const manifest = await response.json() as NotificationManifest;
   if (manifest.version !== 2) throw new Error('Unsupported notification manifest version.');
   return { base, manifest };
@@ -235,11 +268,14 @@ async function readManifest(env: Env) {
 
 async function processPublishedSite(env: Env) {
   const { base, manifest } = await readManifest(env);
+  const summary = {
+    blog: { enabled: Boolean(manifest.blog?.enabled), scanned: 0, fresh: 0, queued: 0 },
+    announcements: { enabled: Boolean(manifest.announcements?.enabled), scanned: 0, fresh: 0, queued: 0 },
+  };
 
   if (manifest.blog?.enabled && manifest.blog.feedUrl) {
     const feedUrl = new URL(manifest.blog.feedUrl, base).href;
-    const response = await fetch(feedUrl, { headers: { 'cache-control': 'no-cache' } });
-    if (!response.ok) throw new Error('Published Blog RSS returned HTTP ' + response.status);
+    const response = await fetchPublished(feedUrl, 'Blog RSS feed');
     const items = parseFeed(await response.text(), feedUrl);
     const key = 'state:blog';
     const previous = await env.SUBSCRIPTIONS.get<string[]>(key, 'json');
@@ -247,7 +283,9 @@ async function processPublishedSite(env: Env) {
     const fresh = previous
       ? items.filter((item) => !seen.has(item.key)).slice(0, 5).reverse()
       : [];
-    await notifyChannel(env, 'blog', manifest.blog.sender || 'News', fresh.map((item) => ({
+    summary.blog.scanned = items.length;
+    summary.blog.fresh = fresh.length;
+    summary.blog.queued = await notifyChannel(env, 'blog', manifest.blog.sender || 'News', fresh.map((item) => ({
       key: item.key,
       body: item.title,
       url: item.url,
@@ -270,22 +308,21 @@ async function processPublishedSite(env: Env) {
     const fresh = previous
       ? items.filter((item) => !seen.has(item.key)).slice(0, 5).reverse()
       : [];
-    await notifyChannel(env, 'announcements', manifest.announcements.sender || 'Updates', fresh);
+    summary.announcements.scanned = items.length;
+    summary.announcements.fresh = fresh.length;
+    summary.announcements.queued = await notifyChannel(env, 'announcements', manifest.announcements.sender || 'Updates', fresh);
     await env.SUBSCRIPTIONS.put(key, JSON.stringify([...items.map((item) => item.key), ...(previous || [])].slice(0, 250)));
   }
+
+  const syncSummary = { ...summary, completedAt: new Date().toISOString() };
+  await env.SUBSCRIPTIONS.put('state:last-sync', JSON.stringify(syncSummary));
+  return syncSummary;
 }
 
 async function handleWebhook(request: Request, env: Env, context: WorkerContext) {
   const rawBody = await request.text();
   if (!await verifyGitHubSignature(rawBody, request.headers.get('X-Hub-Signature-256'), env.WEBHOOK_SECRET)) {
     return new Response('Invalid webhook signature.', { status: 401 });
-  }
-
-  const deliveryId = request.headers.get('X-GitHub-Delivery');
-  if (deliveryId) {
-    const deliveryKey = 'delivery:' + deliveryId;
-    if (await env.SUBSCRIPTIONS.get(deliveryKey)) return new Response('Already processed.', { status: 202 });
-    await env.SUBSCRIPTIONS.put(deliveryKey, '1', { expirationTtl: 60 * 60 * 24 * 7 });
   }
 
   const event = request.headers.get('X-GitHub-Event');
@@ -297,14 +334,40 @@ async function handleWebhook(request: Request, env: Env, context: WorkerContext)
   }
 
   const workflowRun = payload.workflow_run;
+  const reportedWorkflowPath = typeof workflowRun?.path === 'string'
+    ? workflowRun.path.split('@')[0]
+    : '';
   const successfulDeploy = event === 'workflow_run'
     && payload.action === 'completed'
     && workflowRun?.conclusion === 'success'
     && workflowRun?.head_branch === env.DEPLOY_BRANCH
-    && workflowRun?.path === env.DEPLOY_WORKFLOW;
+    && reportedWorkflowPath === env.DEPLOY_WORKFLOW;
 
   if (!successfulDeploy) return new Response('Event ignored.', { status: 202 });
-  context.waitUntil(processPublishedSite(env));
+
+  const deliveryId = request.headers.get('X-GitHub-Delivery');
+  const deliveryKey = deliveryId ? 'delivery:' + deliveryId : undefined;
+  if (deliveryKey && await env.SUBSCRIPTIONS.get(deliveryKey)) {
+    return new Response('Already processed.', { status: 202 });
+  }
+
+  // Do not permanently mark a delivery before scanning the published site.
+  // A transient fetch/Queue error should leave the delivery eligible for retry.
+  context.waitUntil((async () => {
+    try {
+      const summary = await processPublishedSite(env);
+      if (deliveryKey) {
+        await env.SUBSCRIPTIONS.put(
+          deliveryKey,
+          JSON.stringify({ status: 'processed', completedAt: new Date().toISOString() }),
+          { expirationTtl: 60 * 60 * 24 * 7 },
+        );
+      }
+      console.log('[N0ctane Push] Deployment content scan completed:', summary);
+    } catch (error) {
+      console.error('[N0ctane Push] Deployment content scan failed; delivery remains retryable:', error);
+    }
+  })());
   return new Response('Deployment accepted.', { status: 202 });
 }
 
@@ -338,7 +401,8 @@ export default {
     if (request.method === 'OPTIONS') return withCors(new Response(null, { status: 204 }), request, env);
 
     if (url.pathname === '/health' && request.method === 'GET') {
-      return json({ ok: true, service: 'n0ctane-web-push' });
+      const lastSync = await env.SUBSCRIPTIONS.get<Record<string, unknown>>('state:last-sync', 'json');
+      return json({ ok: true, service: 'n0ctane-web-push', lastSync: lastSync || null });
     }
 
     if (url.pathname === '/webhook' && request.method === 'POST') {

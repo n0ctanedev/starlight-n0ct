@@ -93,6 +93,15 @@ const config = {
           link: { text: 'Test notification links', href: '/blog/pwa-web-push-clickthrough-test/' },
           dismissible: true,
         },
+        {
+          id: 'pwa-github-feed-verified-2026-12-11',
+          variant: 'tip',
+          content: 'LIVE TEST: This is a new announcement published after the Cloudflare notification baseline. It verifies the GitHub deployment webhook, manifest feed, and automatic Updates notification path.',
+          startDate: '2026-12-11',
+          endDate: '2026-12-18',
+          link: { text: 'Read the Blog feed test', href: '/blog/pwa-github-blog-feed-verification/' },
+          dismissible: true,
+        },
       ],
     },
     // The keyboard layout selector appears in the header only when explicitly enabled.
