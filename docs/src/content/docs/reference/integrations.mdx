@@ -16,6 +16,7 @@ Each feature is configured under `integrations` in `n0ct.config.mjs`. Starlight 
 | sidebarSwipe | starlight-sidebar-swipe | Mobile sidebar gestures |
 | linksValidator | starlight-links-validator | Internal link validation |
 | blog | starlight-blog | Blog routes and metadata |
+| tags | N0ctane PageTags component + n0ctTagsSchema | Page-frontmatter tag chips and weighted Pagefind metadata |
 | imageZoom | starlight-image-zoom | Image zoom viewer |
 | quiz | starlight-quiz | Interactive quizzes and progress/results |
 | codeblocks | starlight-codeblocks | Advanced Expressive Code features |
@@ -30,6 +31,7 @@ Set a key to `false` to disable it. An empty object enables upstream defaults. U
 - Codeblocks is enabled by default in N0ctane with its existing notation, line-state, word-diff, shell-copy, and code-tab options. Other features follow upstream defaults; use `integrations.codeblocks.only` to allowlist a smaller set or `integrations.codeblocks: false` to disable the plugin.
 - Quiz is opt-in. Set `integrations.quiz: {}` to register Starlight Quiz.
 - KaTeX and Mermaid are opt-in Astro integrations. Enable them with `integrations.katex: {}` and `integrations.mermaid: {}`; both are registered by `n0ctaneAstro(n0ctConfig)`.
+- Page tags are opt-in. Run `n0ct add tags` to merge `n0ctTagsSchema` into the docs collection; when enabled, Pagefind uses a default metadata weight of 6 for tag matches. Override it with `search.ranking.metaWeights.tags`.
 - PWA is opt-in. Enable `integrations.pwa: {}`; N0ctane adds manifest metadata and production-only service-worker registration through the built-in Starlight integration.
 - The `n0ctaneAstro()` helper must appear before `starlight(n0ctane(...))` in the Astro integrations array. N0ctane's generated templates already include it.
 
