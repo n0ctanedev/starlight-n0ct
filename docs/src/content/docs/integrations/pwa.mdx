@@ -80,7 +80,17 @@ The CLI provisions the Worker, generates VAPID and webhook secrets, creates its 
    npx @n0ctanedev/starlight-n0ct pwa push setup
    ~~~
 
-   The setup command asks for your published site URL (include Astro's base path), GitHub repository, deployment workflow path, deployment branch, and a VAPID contact address. It installs the Worker dependencies and opens Wrangler's Cloudflare login if needed.
+   Before prompting, the CLI inspects your project files and Git metadata to prefill the setup:
+
+   - **Published URL:** combines `site` and `base` from `astro.config.*`, so GitHub Pages subpaths are included automatically.
+   - **Repository:** detects the `origin` Git remote first, then `package.json` repository metadata, and finally a GitHub Pages URL when available.
+   - **Workflow and branch:** finds a Pages/deployment workflow in `.github/workflows/` and reads the remote's default branch (falling back to the checked-out branch or `main`).
+   - **VAPID contact:** uses the package author's email or `git config user.email`.
+   - **Worker name:** derives `<project-name>-push` from the package name (or the N0ctane project title when no package name is set).
+
+   Detected values appear in the prompt's brackets. Press **Enter** to accept them or type a replacement. Existing non-template Worker names are preserved as the default. The delivery and dead-letter queues are named after the selected Worker to avoid collisions between projects.
+
+   The CLI then installs the Worker dependencies and opens Wrangler's Cloudflare login if needed.
 
 2. **Let the CLI deploy the Worker.**
 
