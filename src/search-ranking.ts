@@ -1,5 +1,8 @@
 import type { N0ctPagefindRanking, N0ctSearchConfig, N0ctSearchScope } from './types.js';
-import { DEFAULT_TAG_SEARCH_WEIGHT } from './tags.js';
+
+
+/** Default Pagefind metadata weight for page tags when the tags integration is enabled. */
+export const DEFAULT_TAG_SEARCH_WEIGHT = 6;
 
 export const DEFAULT_SEARCH_PRIORITY: readonly N0ctSearchScope[] = [
   'same-page',
