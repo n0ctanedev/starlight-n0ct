@@ -40,6 +40,12 @@ export type N0ctNativeSidebarItem =
 
 export type N0ctPluginOptions = false | Record<string, unknown>;
 
+/** Page-level frontmatter tags, rendered below the title and indexed by Pagefind. */
+export interface N0ctTagsConfig {
+  /** Set false to hide the tag chips. Tags remain available as Pagefind metadata. */
+  show?: boolean;
+}
+
 /** Enable and customize server-originated PWA notification channels. */
 export interface N0ctPwaNotificationsConfig {
   /** Disable notification controls and push subscription support. Defaults to true when this object is present. */
@@ -441,6 +447,8 @@ export interface N0ctConfig {
     /** Checks links in documentation during the build. */
     linksValidator?: N0ctPluginOptions;
     /** Adds the Starlight Blog integration and routes. */
+    /** Enables page-frontmatter tags and their Pagefind metadata. */
+    tags?: false | N0ctTagsConfig;
     blog?: N0ctPluginOptions;
     /** Enables image zoom for supported documentation images. */
     imageZoom?: N0ctPluginOptions;
