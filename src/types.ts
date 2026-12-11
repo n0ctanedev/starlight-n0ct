@@ -40,6 +40,16 @@ export type N0ctNativeSidebarItem =
 
 export type N0ctPluginOptions = false | Record<string, unknown>;
 
+/** Options for the Starlight Blog integration. */
+export interface N0ctBlogConfig extends Record<string, unknown> {
+  /** Text used for the Blog navigation link and its search filter. Defaults to `Blog`. */
+  title?: string;
+  /** Route prefix for blog pages. Defaults to `blog`. */
+  prefix?: string;
+  /** Where the Blog navigation link appears in the header. */
+  navigation?: 'header-start' | 'header-end' | 'none';
+}
+
 /** Page-level frontmatter tags, rendered below the title and indexed by Pagefind. */
 export interface N0ctTagsConfig {
   /** Set false to hide the tag chips. Tags remain available as Pagefind metadata. */
@@ -448,8 +458,8 @@ export interface N0ctConfig {
     linksValidator?: N0ctPluginOptions;
     /** Enables page-frontmatter tags and their Pagefind metadata. */
     tags?: false | N0ctTagsConfig;
-    /** Adds the Starlight Blog integration and routes. */
-    blog?: N0ctPluginOptions;
+    /** Adds the Starlight Blog integration and routes. Set title to rename its navbar link and search filter label. */
+    blog?: false | N0ctBlogConfig;
     /** Enables image zoom for supported documentation images. */
     imageZoom?: N0ctPluginOptions;
     /** Adds interactive quizzes to MDX pages through starlight-quiz. */
