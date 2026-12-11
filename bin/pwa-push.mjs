@@ -266,6 +266,13 @@ function isTemplateWorkerConfig(config) {
     || config.kv_namespaces?.some((namespace) => namespace.id === 'REPLACE_WITH_KV_NAMESPACE_ID');
 }
 
+export function getDefaultWorkerName(projectName, existingConfig = {}) {
+  const existingName = !isTemplateWorkerConfig(existingConfig) && typeof existingConfig.name === 'string'
+    ? existingConfig.name
+    : '';
+  return existingName || normalizeProjectName(projectName) + '-push';
+}
+
 function generateVapidPair() {
   const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
   const publicJwk = pair.publicKey.export({ format: 'jwk' });
@@ -354,7 +361,7 @@ export async function setupPwaPush({ directory = '.' } = {}) {
   const branch = await ask('Deployment branch', defaults.branch);
   const workerName = (await ask(
     'Cloudflare Worker name',
-    existingWorkerName || defaults.projectName + '-push',
+    getDefaultWorkerName(defaults.projectName, existingConfig),
   )).trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
   const subject = await ask(
     'VAPID contact (mailto: or https: URL)',
