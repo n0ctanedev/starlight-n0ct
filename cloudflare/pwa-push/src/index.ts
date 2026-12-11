@@ -333,7 +333,7 @@ async function handleWebhook(request: Request, env: Env, context: WorkerContext)
   const repository = String(payload.repository?.full_name || '').toLowerCase();
   const expectedRepository = env.GITHUB_REPOSITORY.toLowerCase();
   const normalizeWorkflowPath = (value: unknown) => typeof value === 'string'
-    ? value.split('@')[0].replace(/^\\/+/, '').toLowerCase()
+    ? value.split('@')[0].replace(/^\/+/, '').toLowerCase()
     : '';
   const expectedWorkflowPath = normalizeWorkflowPath(env.DEPLOY_WORKFLOW);
   const expectedWorkflowFile = expectedWorkflowPath.split('/').pop();
@@ -345,8 +345,8 @@ async function handleWebhook(request: Request, env: Env, context: WorkerContext)
   const workflowPathMatches = reportedWorkflowPaths.some((path) =>
     path === expectedWorkflowPath || path === expectedWorkflowFile
   );
-  const reportedBranch = String(workflowRun?.head_branch || '').replace(/^refs\\/heads\\//, '');
-  const expectedBranch = env.DEPLOY_BRANCH.replace(/^refs\\/heads\\//, '');
+  const reportedBranch = String(workflowRun?.head_branch || '').replace(/^refs\/heads\//, '');
+  const expectedBranch = env.DEPLOY_BRANCH.replace(/^refs\/heads\//, '');
   const repositoryMatches = repository === expectedRepository;
   const actionMatches = event === 'workflow_run' && payload.action === 'completed';
   const conclusionMatches = workflowRun?.conclusion === 'success';
