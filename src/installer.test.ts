@@ -103,7 +103,7 @@ describe('project installer', () => {
     const contentPath = join(target, 'src/content.config.ts');
     let contentConfig = await readFile(contentPath, 'utf8');
     contentConfig = contentConfig
-      .replace("import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';\\n", '')
+      .replace("import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';\n", '')
       .replace('.merge(n0ctTagsSchema)', '');
     await writeFile(contentPath, contentConfig, 'utf8');
 
