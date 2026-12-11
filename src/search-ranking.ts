@@ -170,6 +170,30 @@ export function normalizeSearchPath(value: string, basePath = '/'): string {
   return segments.length ? '/' + segments.join('/') : '/';
 }
 
+/**
+ * Remove repeated Pagefind hits for the same canonical page.
+ *
+ * URL query strings, fragments, trailing slashes, and the configured Astro
+ * base path do not create distinct page results. Pagefind's first occurrence
+ * is retained because its input order represents its relevance order.
+ */
+export function dedupeSearchResults<T extends { url: string }>(
+  results: T[],
+  basePath = '/',
+): T[] {
+  const seen = new Set<string>();
+  const unique: T[] = [];
+
+  for (const result of results) {
+    const key = normalizeSearchPath(result.url, basePath);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(result);
+  }
+
+  return unique;
+}
+
 function equalSegments(left: string[], right: string[]): boolean {
   return left.length === right.length && left.every((segment, index) => segment === right[index]);
 }
