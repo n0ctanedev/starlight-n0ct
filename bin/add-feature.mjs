@@ -8,7 +8,7 @@ import { scaffoldPwaAssets } from './pwa-assets.mjs';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageData = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
-const integrationNames = ['basePath', 'announcement', 'kbd', 'llmsTxt', 'scrollToTop', 'llmActions', 'sidebarSwipe', 'linksValidator', 'imageZoom', 'quiz', 'codeblocks', 'katex', 'mermaid', 'pwa'];
+const integrationNames = ['basePath', 'announcement', 'kbd', 'llmsTxt', 'scrollToTop', 'llmActions', 'sidebarSwipe', 'linksValidator', 'tags', 'imageZoom', 'quiz', 'codeblocks', 'katex', 'mermaid', 'pwa'];
 
 function skipString(text, start) {
   const quote = text[start];
@@ -289,16 +289,19 @@ async function updateContentConfig(directory, options) {
   if (!path) {
     path = join(directory, 'src/content.config.ts');
     await mkdir(dirname(path), { recursive: true });
+    const schemaExtension = (options.blog ? 'blogSchema(context).merge(topicSchema)' : 'topicSchema')
+      + (options.tags ? '.merge(n0ctTagsSchema)' : '');
     const lines = [
       "import { defineCollection } from 'astro:content';",
       "import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';",
       "import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';",
       ...(options.blog ? ["import { blogSchema } from 'starlight-blog/schema';"] : []),
       "import { topicSchema } from 'starlight-sidebar-topics/schema';",
+      ...(options.tags ? ["import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';"] : []),
       ...(options.versioning ? ["import { docsVersionsLoader } from 'starlight-versions/loader';"] : []),
       '',
       'export const collections = {',
-      '  docs: defineCollection({ loader: docsLoader(), schema: docsSchema({ extend: (context) => ' + (options.blog ? 'blogSchema(context).merge(topicSchema)' : 'topicSchema') + ' }) }),',
+      '  docs: defineCollection({ loader: docsLoader(), schema: docsSchema({ extend: (context) => ' + schemaExtension + ' }) }),',
       '  i18n: defineCollection({ loader: i18nLoader(), schema: i18nSchema() }),',
       ...(options.versioning ? ['  versions: defineCollection({ loader: docsVersionsLoader() }),'] : []),
       '};',
@@ -312,6 +315,7 @@ async function updateContentConfig(directory, options) {
   const hasTopicSchemaExtension = text.includes('merge(topicSchema)') || text.includes('extend: () => topicSchema');
   if (options.blog) text = addImport(text, "import { blogSchema } from 'starlight-blog/schema';", 'starlight-blog/schema');
   text = addImport(text, "import { topicSchema } from 'starlight-sidebar-topics/schema';", 'starlight-sidebar-topics/schema');
+  if (options.tags) text = addImport(text, "import { n0ctTagsSchema } from '@n0ctanedev/starlight-n0ct';", '@n0ctanedev/starlight-n0ct');
   if (options.versioning) text = addImport(text, "import { docsVersionsLoader } from 'starlight-versions/loader';", 'starlight-versions/loader');
 
   if (options.blog && !text.includes('blogSchema(')) {
@@ -320,6 +324,18 @@ async function updateContentConfig(directory, options) {
     else throw new Error('Custom docs schema detected. Add blogSchema(context).merge(topicSchema) to docsSchema({ extend }) manually, then rerun n0ct add blog.');
   } else if (!hasTopicSchemaExtension && text.includes('docsSchema()')) {
     text = text.replace('docsSchema()', 'docsSchema({ extend: () => topicSchema })');
+  }
+
+  if (options.tags && !/\.merge\(\s*n0ctTagsSchema\s*\)/.test(text)) {
+    if (text.includes('blogSchema(context).merge(topicSchema)')) {
+      text = text.replace('blogSchema(context).merge(topicSchema)', 'blogSchema(context).merge(topicSchema).merge(n0ctTagsSchema)');
+    } else if (text.includes('extend: () => topicSchema')) {
+      text = text.replace('extend: () => topicSchema', 'extend: () => topicSchema.merge(n0ctTagsSchema)');
+    } else if (text.includes('docsSchema()')) {
+      text = text.replace('docsSchema()', 'docsSchema({ extend: () => topicSchema.merge(n0ctTagsSchema) })');
+    } else {
+      throw new Error('Custom docs schema detected. Add n0ctTagsSchema to the docsSchema({ extend }) schema manually, then rerun n0ct add tags.');
+    }
   }
 
   if (options.versioning && !text.includes('docsVersionsLoader()')) {
