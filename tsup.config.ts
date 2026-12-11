@@ -16,7 +16,7 @@ const bundledStarlightPlugins = [
 ];
 
 export default defineConfig({
-  entry: ['src/index.ts', 'src/sidebar-topics-middleware.ts', 'src/pomodoro.ts', 'src/search-ranking.ts'],
+  entry: ['src/index.ts', 'src/sidebar-topics-middleware.ts', 'src/pomodoro.ts'],
   format: ['esm'],
   target: 'node22',
   platform: 'node',

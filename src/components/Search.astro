@@ -51,6 +51,7 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
   import {
     rankSearchResults,
   } from '../search-ranking.js';
+  import { moveSearchDialog } from '../search-dialog.js';
   import type { NormalizedN0ctSearchConfig, RankedSearchResult } from '../search-ranking.js';
 
   interface PagefindSection {
@@ -130,30 +131,82 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
     private pagefindPromise?: Promise<PagefindApi>;
     private timer?: number;
     private activeSearch = 0;
-    private readonly config: NormalizedN0ctSearchConfig;
-    private readonly baseUrl: string;
-    private readonly trigger: HTMLButtonElement;
-    private readonly dialog: HTMLDialogElement;
-    private readonly input: HTMLInputElement;
-    private readonly status: HTMLElement;
-    private readonly results: HTMLOListElement;
+    private config!: NormalizedN0ctSearchConfig;
+    private baseUrl = '/';
+    private trigger!: HTMLButtonElement;
+    private dialog!: HTMLDialogElement;
+    private input!: HTMLInputElement;
+    private status!: HTMLElement;
+    private results!: HTMLOListElement;
+    private initialized = false;
+
+    private readonly handleGlobalKeydown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (this.dialog.open) this.dialog.close();
+      else this.open();
+    };
+
+    private readonly initializeWhenReady = () => {
+      if (!this.isConnected) return;
+      if (!this.initialized) this.initialize();
+      if (this.initialized) window.addEventListener('keydown', this.handleGlobalKeydown);
+    };
 
     constructor() {
       super();
+    }
+
+    connectedCallback() {
+      // Avoid reading descendants in the custom-element constructor. When an
+      // element is upgraded during parsing, its child markup may not exist yet.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', this.initializeWhenReady, { once: true });
+      } else {
+        this.initializeWhenReady();
+      }
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('DOMContentLoaded', this.initializeWhenReady);
+      window.removeEventListener('keydown', this.handleGlobalKeydown);
+      if (this.dialog?.open) this.dialog.close();
+      if (this.dialog?.parentElement === document.body) {
+        moveSearchDialog(this.dialog, this);
+      }
+    }
+
+    private initialize() {
+      // Read host attributes only after the custom element has been connected;
+      // they are not guaranteed to be available during constructor upgrades.
       this.config = JSON.parse(this.dataset.config || '{}') as NormalizedN0ctSearchConfig;
       this.baseUrl = this.dataset.baseUrl || '/';
-      this.trigger = this.querySelector('[data-open-search]')!;
-      this.dialog = this.querySelector('dialog')!;
-      this.input = this.querySelector('[data-search-input]')!;
-      this.status = this.querySelector('[data-search-status]')!;
-      this.results = this.querySelector('[data-search-results]')!;
 
-      const closeButton = this.querySelector<HTMLButtonElement>('[data-close-search]')!;
+      const trigger = this.querySelector<HTMLButtonElement>('[data-open-search]');
+      const dialog = this.querySelector<HTMLDialogElement>('dialog');
+      const input = this.querySelector<HTMLInputElement>('[data-search-input]');
+      const status = this.querySelector<HTMLElement>('[data-search-status]');
+      const results = this.querySelector<HTMLOListElement>('[data-search-results]');
+      const closeButton = this.querySelector<HTMLButtonElement>('[data-close-search]');
+
+      if (!trigger || !dialog || !input || !status || !results || !closeButton) {
+        console.error('[starlight-n0ct] Search markup is incomplete; the search panel was not initialized.');
+        return;
+      }
+
+      this.trigger = trigger;
+      this.dialog = dialog;
+      this.input = input;
+      this.status = status;
+      this.results = results;
+      this.initialized = true;
+
       const platformKey = this.querySelector<HTMLElement>('[data-platform-key]');
       if (platformKey && /(Mac|iPhone|iPad|iPod)/i.test(navigator.platform)) {
         platformKey.textContent = '⌘';
       }
 
+      this.trigger.setAttribute('aria-expanded', 'false');
       this.trigger.addEventListener('click', () => this.open());
       closeButton.addEventListener('click', () => this.dialog.close());
       this.dialog.addEventListener('click', (event) => {
@@ -161,17 +214,13 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
       });
       this.dialog.addEventListener('close', () => {
         this.trigger.setAttribute('aria-expanded', 'false');
+        // Return the dialog to its component after closing so Astro page
+        // transitions cannot leave a detached modal behind in document.body.
+        moveSearchDialog(this.dialog, this);
       });
       this.input.addEventListener('input', () => this.scheduleSearch());
       this.results.addEventListener('click', (event) => {
         if ((event.target as Element | null)?.closest('a')) this.dialog.close();
-      });
-
-      window.addEventListener('keydown', (event) => {
-        if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
-        event.preventDefault();
-        if (this.dialog.open) this.dialog.close();
-        else this.open();
       });
 
       if (this.dataset.dev === 'true') {
@@ -180,6 +229,9 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
     }
 
     private open() {
+      // A modal inside the Starlight header can inherit its clipping/stacking
+      // context. Portal it to the body before promoting it to the top layer.
+      moveSearchDialog(this.dialog, document.body);
       if (!this.dialog.open) this.dialog.showModal();
       this.trigger.setAttribute('aria-expanded', 'true');
       this.input.focus();
