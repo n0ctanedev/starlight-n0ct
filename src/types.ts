@@ -362,7 +362,7 @@ export interface N0ctThemeConfig {
 export type N0ctSearchScope = 'same-page' | 'same-directory' | 'same-parent' | 'global';
 
 export interface N0ctPagefindRanking {
-  /** Weight for document length. Pagefind accepts values from 0 to 1. */
+  /** Page-length bias from 0 to 1: `0` ignores document length; `1` strongly favours shorter-than-average pages. Defaults to Pagefind's 0.75. */
   pageLength?: number;
   /** Balance term frequency against weighted term count (0 to 1). */
   termFrequency?: number;
@@ -387,7 +387,7 @@ export interface N0ctSearchConfig {
   proximity?: false | {
     /** Scope order; each of the four scopes must appear exactly once. */
     priority?: N0ctSearchScope[];
-    /** Additional shared-parent levels to include beyond the page's immediate directory. Omit for all ancestors. */
+    /** Additional ancestors above the immediate containing directory. `0` keeps matches within that directory; `1` also allows its parent. Omit to allow all shared ancestors. */
     maxParentLevels?: number;
   };
   /** Optional Pagefind relevance tuning; omitted values retain Pagefind defaults. */
