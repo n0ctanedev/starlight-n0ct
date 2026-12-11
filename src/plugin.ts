@@ -69,9 +69,11 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
         const blogConfig = config.integrations?.blog;
         const blogEnabled = blogConfig !== false;
         const blogOptions = blogConfig && typeof blogConfig === 'object' ? blogConfig : {};
-        const blogTitle = typeof blogOptions.title === 'string' && blogOptions.title.trim()
-          ? blogOptions.title.trim()
-          : 'Blog';
+        const blogTitle = typeof blogOptions.title === 'string'
+          ? (blogOptions.title.trim() || 'Blog')
+          : blogOptions.title && typeof blogOptions.title === 'object'
+            ? blogOptions.title
+            : 'Blog';
         const blogPrefix = typeof blogOptions.prefix === 'string'
           ? blogOptions.prefix.split('/').filter(Boolean).join('/')
           : 'blog';
