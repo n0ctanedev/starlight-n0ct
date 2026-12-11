@@ -53,6 +53,13 @@ const config = {
           link: { text: 'Read the release notes', href: '/changelog/' },
           dismissible: true,
         },
+        {
+          id: 'starlight-n0ct-getting-started',
+          variant: 'note',
+          content: 'Building a Starlight site? Explore the guides, integrations, and ready-to-use N0ctane templates.',
+          link: { text: 'Get started', href: '/getting-started/' },
+          dismissible: true,
+        },
       ],
     },
     // The keyboard layout selector appears in the header only when explicitly enabled.
