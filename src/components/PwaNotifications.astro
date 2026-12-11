@@ -101,7 +101,18 @@ const serializedOptions = JSON.stringify(options).replace(/</g, '\\u003c');
   function loadPreferences(options: NotificationOptions): NotificationPreferences {
     const defaults = { blog: false, announcements: false };
     try {
-      const saved = JSON.parse(localStorage.getItem(preferenceKey) || 'null');
+      const stored = localStorage.getItem(preferenceKey);
+      // A browser permission grant is already an explicit opt-in. If this
+      // device has no saved channel choices yet (for example, after upgrading
+      // the site or rotating VAPID keys), enable the configured channels so
+      // startup can register/reconcile the device with Cloudflare automatically.
+      // Keep an explicitly saved all-off choice untouched.
+      if (stored === null) {
+        return 'Notification' in window && Notification.permission === 'granted'
+          ? { blog: options.blog.enabled, announcements: options.announcements.enabled }
+          : defaults;
+      }
+      const saved = JSON.parse(stored);
       if (!saved || typeof saved !== 'object') return defaults;
       return {
         blog: options.blog.enabled && saved.blog === true,
