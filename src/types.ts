@@ -43,7 +43,7 @@ export type N0ctPluginOptions = false | Record<string, unknown>;
 /** Options for the Starlight Blog integration. */
 export interface N0ctBlogConfig extends Record<string, unknown> {
   /** Text used for the Blog navigation link and its search filter. Defaults to `Blog`. */
-  title?: string;
+  title?: string | Record<string, string>;
   /** Route prefix for blog pages. Defaults to `blog`. */
   prefix?: string;
   /** Where the Blog navigation link appears in the header. */
