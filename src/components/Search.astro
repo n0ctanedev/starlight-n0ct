@@ -148,8 +148,8 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
     };
 
     private readonly initializeWhenReady = () => {
-      if (!this.isConnected || this.initialized) return;
-      this.initialize();
+      if (!this.isConnected) return;
+      if (!this.initialized) this.initialize();
       if (this.initialized) window.addEventListener('keydown', this.handleGlobalKeydown);
     };
 
