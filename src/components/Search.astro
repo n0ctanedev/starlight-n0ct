@@ -13,7 +13,7 @@ const blogEnabled = Boolean(blogOptions);
 const blogTitle = blogOptions?.title;
 const blogLocale = (Astro.locals as any).starlightRoute?.lang as string | undefined;
 const localizedBlogTitle = typeof blogTitle === 'object' && blogTitle !== null
-  ? blogTitle[blogLocale ?? ''] ?? Object.values(blogTitle)[0]
+  ? blogTitle[blogLocale ?? ''] ?? blogTitle.en ?? Object.values(blogTitle)[0]
   : undefined;
 const blogLabel = typeof blogTitle === 'string' && blogTitle.trim()
   ? blogTitle.trim()
