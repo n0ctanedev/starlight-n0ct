@@ -170,6 +170,16 @@ export function normalizeSearchPath(value: string, basePath = '/'): string {
   return segments.length ? '/' + segments.join('/') : '/';
 }
 
+/** Check whether a Pagefind URL belongs to a configured route prefix. */
+export function isSearchPathWithinPrefix(value: string, prefix: string, basePath = '/'): boolean {
+  const cleanPrefix = prefix.trim().replace(/^\\/+|\\/+$/g, '');
+  if (!cleanPrefix) return false;
+
+  const normalizedPrefix = normalizeSearchPath('/' + cleanPrefix, basePath);
+  const normalizedPath = normalizeSearchPath(value, basePath);
+  return normalizedPath === normalizedPrefix || normalizedPath.startsWith(normalizedPrefix + '/');
+}
+
 /**
  * Remove repeated Pagefind hits for the same canonical page.
  *
