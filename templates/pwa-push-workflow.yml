@@ -52,7 +52,7 @@ jobs:
             console.log('Worker deployment is not configured yet; setup placeholders were detected.');
             console.log('Complete the n0ct pwa push setup command to provision KV, queues, and VAPID settings.');
           }
-          appendFileSync(process.env.GITHUB_OUTPUT, 'ready=' + String(ready) + '\\n');
+          appendFileSync(process.env.GITHUB_OUTPUT, 'ready=' + String(ready) + '\n');
           NODE
       - name: Skip deployment until Cloudflare credentials are configured
         if: ${{ env.CF_API_TOKEN == '' || env.CF_ACCOUNT_ID == '' }}
