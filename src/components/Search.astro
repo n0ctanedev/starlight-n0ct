@@ -11,7 +11,7 @@ const blogLabel = typeof blogOptions?.title === 'string' && blogOptions.title.tr
   ? blogOptions.title.trim()
   : 'Blog';
 const blogPrefix = typeof blogOptions?.prefix === 'string'
-  ? blogOptions.prefix.replace(/^\\/+|\\/+$/g, '')
+  ? blogOptions.prefix.split('/').filter(Boolean).join('/')
   : 'blog';
 const enabled = starlightConfig.pagefind !== false && searchConfig !== false;
 const configLiteral = JSON.stringify(searchConfig ?? {}).replace(/</g, '\\u003c');
