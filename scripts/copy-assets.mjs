@@ -39,6 +39,15 @@ try {
 
 await mkdir(dist, { recursive: true });
 
+// Search.astro imports these as browser modules. Keep Node-only shims out of
+// their generated files; the main tsup config intentionally has a Node banner.
+for (const file of ['search-ranking.js', 'search-dialog.js']) {
+  const content = await readFile(join(dist, file), 'utf8');
+  if (/from\\s+['"]node:|require\\(['"]node:/.test(content)) {
+    throw new Error('[copy-assets] Browser helper ' + file + ' contains a Node-only import.');
+  }
+}
+
 // ------------------------------------------------------------
 // Theme components and styles
 // ------------------------------------------------------------
