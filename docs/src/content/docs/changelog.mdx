@@ -3,6 +3,12 @@ title: Changelog
 description: Release history for Starlight-N0ct.
 ---
 
+## v1.6.4 — Browser-safe search helpers
+
+- Expose the contextual search and duplicate-result helpers through the browser-safe `@n0ctanedev/starlight-n0ct/search-ranking` subpath.
+- Build search helpers separately from the package root so client-side search does not pull Astro integrations or native Tailwind dependencies into the browser bundle.
+- Keep both canonical duplicate guards and section-match merging from 1.6.3.
+
 ## v1.6.3 — Duplicate-free search results
 
 - Fix duplicate search cards when Pagefind reports directory-index and HTML URL aliases for the same page.

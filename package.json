@@ -1,6 +1,6 @@
 {
   "name": "@n0ctanedev/starlight-n0ct",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "description": "A polished Astro Starlight theme and toolkit with contextual search, reusable components, integrations, and a project installer",
   "type": "module",
   "license": "MIT",
@@ -51,11 +51,15 @@
     "./theme-playground": {
       "types": "./dist/theme-playground.d.ts",
       "import": "./dist/theme-playground.js"
+    },
+    "./search-ranking": {
+      "types": "./dist/search-ranking.d.ts",
+      "import": "./dist/search-ranking.js"
     }
   },
   "scripts": {
     "clean": "node ./scripts/clean.mjs",
-    "build": "npm run clean && tsup && tsup --config tsup.playground.config.ts && node ./scripts/copy-assets.mjs",
+    "build": "npm run clean && tsup && tsup --config tsup.search.config.ts && tsup --config tsup.playground.config.ts && node ./scripts/copy-assets.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

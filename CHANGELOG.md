@@ -1,10 +1,9 @@
 # Changelog
 
-## 1.6.3
+## 1.6.4
 
-- Fix duplicate search cards across directory-index and HTML URL aliases, query strings, fragments, trailing slashes, and deployment base paths.
-- Merge unique Pagefind section matches from duplicate page hits while preserving the highest-ranked page result.
-- Add two independent deduplication guards: one immediately after Pagefind results are loaded and another in contextual ranking.
+- Expose the contextual search and duplicate-result helpers through a browser-safe package subpath.
+- Build the search module independently from Astro integrations and native Tailwind dependencies to support client-side use.
 
 ## 1.6.3
 
