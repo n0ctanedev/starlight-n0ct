@@ -45,6 +45,7 @@ const config = {
     sidebarSwipe: {},
     linksValidator: false,
     blog: false,
+    tags: false,
     imageZoom: {},
     quiz: {},
     codeblocks: {},
