@@ -20,9 +20,10 @@ function ask(question, fallback) {
 
 function run(command, args, cwd, input) {
   return new Promise((resolvePromise, rejectPromise) => {
+    const hasInput = typeof input === 'string' && input.length > 0;
     const child = spawn(command, args, {
       cwd,
-      stdio: input === undefined ? 'inherit' : ['pipe', 'pipe', 'pipe'],
+      stdio: input === undefined ? 'inherit' : [hasInput ? 'pipe' : 'ignore', 'pipe', 'pipe'],
       shell: process.platform === 'win32',
     });
     let stdout = '';
@@ -30,7 +31,7 @@ function run(command, args, cwd, input) {
     if (input !== undefined) {
       child.stdout.on('data', (chunk) => { stdout += chunk; });
       child.stderr.on('data', (chunk) => { stderr += chunk; });
-      child.stdin.end(input);
+      if (hasInput) child.stdin.end(input);
     }
     child.once('error', (error) => rejectPromise(new Error('Could not start ' + command + ': ' + error.message)));
     child.once('close', (code) => {
