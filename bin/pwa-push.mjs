@@ -9,7 +9,6 @@ import { setPwaPushEndpoint } from './add-feature.mjs';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const templateRoot = join(packageRoot, 'templates', 'pwa-push');
-const templateWorkerName = 'n0ctane-pwa-push';
 
 function ask(question, fallback) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) return Promise.resolve(fallback);
@@ -343,10 +342,6 @@ export async function setupPwaPush({ directory = '.' } = {}) {
   const defaults = await detectPwaPushDefaults(projectDirectory);
   const existingConfigPath = join(workerDirectory, 'wrangler.jsonc');
   const existingConfig = await readJson(existingConfigPath);
-  const workerConfigIsTemplate = isTemplateWorkerConfig(existingConfig);
-  const existingWorkerName = !workerConfigIsTemplate && typeof existingConfig.name === 'string'
-    ? existingConfig.name
-    : '';
 
   console.log('\nDetected project defaults. Press Enter to accept a value or type a replacement.');
   const siteUrlInput = await ask(
