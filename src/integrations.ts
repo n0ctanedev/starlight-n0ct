@@ -11,6 +11,7 @@ import starlightQuiz from 'starlight-quiz';
 import { starlightBasePath } from 'starlight-base-path';
 import starlightVersions from 'starlight-versions';
 import type { StarlightPlugin } from '@astrojs/starlight/types';
+import { resolveBasePathHref } from './components/docs/resolve-base-path.js';
 import type { N0ctConfig, N0ctPluginOptions } from './types.js';
 
 // These packages export Starlight plugin factories. They are registered in the
@@ -32,6 +33,59 @@ const factories: Record<StarlightIntegrationName, PluginFactory> = {
   imageZoom: imageZoom as PluginFactory,
   quiz: starlightQuiz as PluginFactory,
 };
+
+/**
+ * Starlight Announcement renders its configured link href directly instead of
+ * passing it through Astro's base URL handling. Prefix only internal,
+ * root-relative announcement links so GitHub Pages subpath deployments work.
+ *
+ * The PWA notification manifest deliberately keeps the original configured
+ * hrefs; the Cloudflare Worker resolves those against the site's full URL.
+ */
+export function resolveAnnouncementOptionsWithBasePath(
+  options: Record<string, unknown>,
+  baseUrl: string,
+): Record<string, unknown> {
+  if (!Array.isArray(options.announcements)) return options;
+
+  return {
+    ...options,
+    announcements: options.announcements.map((value) => {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+
+      const item = value as Record<string, unknown>;
+      const link = item.link;
+      if (!link || typeof link !== 'object' || Array.isArray(link)) return value;
+
+      const linkOptions = link as Record<string, unknown>;
+      if (typeof linkOptions.href !== 'string') return value;
+
+      const href = resolveBasePathHref(linkOptions.href, baseUrl);
+      return href === linkOptions.href
+        ? value
+        : { ...item, link: { ...linkOptions, href } };
+    }),
+  };
+}
+
+/** Wrap the upstream plugin so its banner links receive Astro's configured base. */
+function basePathAwareAnnouncement(options: Record<string, unknown>): StarlightPlugin {
+  const plugin = announcement(options);
+  return {
+    ...plugin,
+    hooks: {
+      ...plugin.hooks,
+      'config:setup': (context) => {
+        const basePathOptions = resolveAnnouncementOptionsWithBasePath(
+          options,
+          context.astroConfig.base,
+        );
+        const basePathPlugin = announcement(basePathOptions);
+        return basePathPlugin.hooks?.['config:setup']?.(context);
+      },
+    },
+  };
+}
 
 const defaultKeyboardTypes = [
   { id: 'mac', label: 'macOS', detector: 'apple' },
@@ -73,7 +127,8 @@ export function createN0ctIntegrations(config: N0ctConfig['integrations'] = {}):
       if (name === 'llmActions' && options.llmsTxt === undefined) {
         options.llmsTxt = !dedicatedLlmsTxtEnabled;
       }
-      return [factory(options)];
+
+      return [name === 'announcement' ? basePathAwareAnnouncement(options) : factory(options)];
     });
 }
 
