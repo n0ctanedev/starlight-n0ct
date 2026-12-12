@@ -35,7 +35,11 @@ The manifest uses the root `favicon` configured in `n0ct.config.mjs` (or `/favic
 
 The notification worker reads the icon list from `manifest.webmanifest` and selects the configured SVG favicon when one is present. It passes that same source to both the notification `icon` and `badge` fields. The operating system/browser decides how each surface is rendered; compact notification surfaces may mask or monochromatise the image differently from the full notification artwork. Using the same source avoids introducing an unrelated second logo, but cannot override platform-specific notification rendering.
 
-The separate **app icon badge** is a count of active notifications. The service worker calls `setAppBadge(count)`, updates the count after push delivery and dismissal, and clears it when the installed app is opened. The Badging API is not available in every browser or operating system; Android launchers generally derive their badge from active notifications instead of this API, while some Linux desktop environments do not expose app-icon badging.
+The separate **app icon badge** tracks unread push notifications. The service worker stores unique unread notification tags in IndexedDB, increments the badge when a new push arrives, removes an item when its notification is clicked or dismissed, and clears the unread count when the installed app is opened. This keeps the count independent of how long the operating system keeps a notification visible. The Badging API is not available in every browser or operating system; Android launchers generally derive their badge from active notifications instead of this API, while some Linux desktop environments do not expose app-icon badging.
+
+### Pop-up alerts and permission
+
+The permission request enables Web Notifications for the site. Push notifications request visible, non-silent presentation and persistent interaction where the platform supports it; vibration is also requested on compatible devices. **The website cannot override operating-system notification settings.** If banners/pop-ups or app icon badges are disabled for the browser or installed PWA, enable them in the device's notification settings. The browser's permission prompt does not expose separate controls for those OS-level settings.
 
 ## Configure notification channels
 
