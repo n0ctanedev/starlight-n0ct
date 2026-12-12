@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import SidebarRestorePoint from '@astrojs/starlight/components/SidebarRestorePoint.astro';
+import { isSidebarGroupOpen, shouldRestorePersistedSidebarGroups } from './sidebar-auto-collapse.js';
 
 interface Entry {
   type: 'link' | 'group';
@@ -21,6 +22,7 @@ const splitIcon = (label: string) => {
 };
 const hasCurrent = (entry: Entry): boolean =>
   entry.type === 'link' ? Boolean(entry.isCurrent) : Boolean(entry.entries?.some(hasCurrent));
+const restorePersistedGroups = shouldRestorePersistedSidebarGroups(autoCollapse);
 ---
 <ul class:list={['n0ct-sidebar-list', nestedCount > 0 && 'n0ct-sidebar-list--nested']}>
   {sublist.map((entry) => {
@@ -29,14 +31,14 @@ const hasCurrent = (entry: Entry): boolean =>
       const active = hasCurrent(entry);
       return (
         <li class:list={['n0ct-sidebar-group', active && 'is-active']}>
-          <details open={active || (!autoCollapse && !entry.collapsed)}>
+          <details open={isSidebarGroupOpen(active, entry.collapsed, autoCollapse)}>
             <summary>
               {parsed.icon && <Icon name={parsed.icon} class="n0ct-sidebar-icon" />}
               <span class="n0ct-sidebar-label">{parsed.text}</span>
               {entry.badge && <span class:list={['n0ct-sidebar-badge', `n0ct-badge--${entry.badge.variant ?? 'default'}`, entry.badge.class]}>{entry.badge.text}</span>}
               <svg class="n0ct-sidebar-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
             </summary>
-            <SidebarRestorePoint />
+            {restorePersistedGroups && <SidebarRestorePoint />}
             <Astro.self sublist={entry.entries ?? []} nestedCount={nestedCount + 1} autoCollapse={autoCollapse} />
           </details>
         </li>
