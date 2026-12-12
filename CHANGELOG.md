@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+- Fix the mobile install-query flow by moving the install dialog out of the responsive header before opening it, preventing an invisible modal from blocking page interaction.
+- Add regression coverage to ensure the dialog is reparented to `document.body` before `showModal()` is called.
+
 ## 2.0.0
 
 - Make the navbar Share action independently configurable with `shareButton`, and available whether or not PWA support is enabled.

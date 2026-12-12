@@ -185,6 +185,14 @@ const n0ctOpenInstallQueryDialog = () => {
   if (!n0ctInstallQueryPending || n0ctAppInstalled || !n0ctInstallCheckComplete) return;
   const dialog = n0ctInstallQueryDialog();
   if (!dialog) return;
+
+  // The dialog is rendered beside the header social icons. Mobile header layouts
+  // can hide that ancestor while showModal() still makes the document inert.
+  // Move it to the document body first so the modal and backdrop remain visible.
+  if (dialog.parentElement !== document.body) {
+    document.body.append(dialog);
+  }
+
   n0ctInstallQueryPending = false;
   if (typeof dialog.showModal === 'function') dialog.showModal();
   else dialog.setAttribute('open', '');

@@ -1,0 +1,144 @@
+---
+title: Showcase
+description: A practical tour of the theme, components, code frames, and integrations.
+sidebar:
+  label: Overview
+topic: showcase
+---
+
+import Callout from '@n0ctanedev/starlight-n0ct/components/docs/Callout.astro';
+import DocCard from '@n0ctanedev/starlight-n0ct/components/docs/DocCard.astro';
+import DocGrid from '@n0ctanedev/starlight-n0ct/components/docs/DocGrid.astro';
+import FileTree from '@n0ctanedev/starlight-n0ct/components/docs/FileTree.astro';
+import Kbd from '@n0ctanedev/starlight-n0ct/components/docs/Kbd.astro';
+import Steps from '@n0ctanedev/starlight-n0ct/components/docs/Steps.astro';
+import { Quiz, QuizResults } from 'starlight-quiz/components';
+
+The live demo is a real Starlight site built with this package. These examples are rendered by the same components and theme tokens available to package consumers.
+
+## Semantic messages
+
+<Callout tone="note" title="Context">Callouts use semantic tones and support Markdown in their body.</Callout>
+<Callout tone="tip">Use a tip for a recommended action.</Callout>
+<Callout tone="warning">Use a warning for a risk or prerequisite.</Callout>
+<Callout tone="danger">Use danger only for destructive or high-impact guidance.</Callout>
+<Callout tone="info">Use info for extra context.</Callout>
+
+## Navigation cards
+
+<DocGrid columns={2}>
+  <DocCard title="Getting started" eyebrow="Setup" description="Install the package and connect it to Starlight." href="/getting-started/" />
+  <DocCard title="Theme system" eyebrow="Customize" description="Build a palette with separate dark and light values." href="/reference/theme/" />
+  <DocCard title="Components" eyebrow="Build" description="Read component usage and CSS references." href="/components/" />
+  <DocCard title="Integrations" eyebrow="Extend" description="Add publishing, AI, navigation, and media workflows." href="/guides/integrations/" />
+</DocGrid>
+
+## Ordered procedures
+
+<Steps>
+  1. Install the package and Lucide collection.
+  2. Add n0ctane(n0ctConfig) to your Starlight config.
+  3. Configure the docs collection and sidebar topics.
+  4. Start the dev server and choose a palette.
+</Steps>
+
+## Project structure
+
+<FileTree>
+- src/
+  - components/
+  - styles/
+- docs/
+  - src/
+    - content/
+      - docs/
+        - components/
+        - guides/
+        - reference/
+- n0ct.config.mjs
+- astro.config.mjs
+- package.json
+</FileTree>
+
+## Keyboard labels
+
+Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> to search. Use <Kbd>Esc</Kbd> to dismiss an open dialog.
+
+## Code tabs
+
+:::code-tabs{sync="showcase-languages"}
+
+~~~js label="JavaScript"
+const title = 'Starlight-N0ct';
+console.log(title);
+~~~
+
+~~~ts label="TypeScript"
+const title: string = 'Starlight-N0ct';
+console.log(title);
+~~~
+
+~~~py label="Python"
+title = 'Starlight-N0ct'
+print(title)
+~~~
+
+:::
+
+## Mathematical and chemical notation
+
+Inline math: $E = mc^2$.
+
+Display math:
+
+$
+\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
+$
+
+mhchem chemistry notation:
+
+$
+\ce{2H2 + O2 -> 2H2O}
+$
+
+## Mermaid diagrams
+
+```mermaid
+flowchart LR
+  A[Write a Mermaid block] --> B[Build with Astro]
+  B --> C[Render the diagram]
+```
+
+## Interactive quizzes
+
+<Quiz>
+Which of these are included in Starlight-N0ct 1.2.0?
+
+- [x] KaTeX + mhchem
+- [x] Interactive quizzes
+- [x] Mermaid diagrams
+- [ ] A built-in database engine
+
+The first three are documented on the new Integrations pages.
+</Quiz>
+
+<QuizResults />
+
+## Advanced code blocks
+
+Focus attributes highlight the lines that matter in a longer example:
+
+```ts focus={2-3} title="src/square.ts"
+export function square(value: number) {
+  const result = value * value;
+  return result;
+}
+```
+
+## Theme and appearance
+
+Switch between named palettes and Dark/Light in the site header. Then visit the [theme playground](/reference/theme/#live-theme-playground) to edit the palette and inspect the preview.
+
+## Enabled integrations
+
+The demo enables Blog, Quiz, KaTeX + mhchem, Codeblocks, Mermaid, LLM page actions, llms.txt generation, image zoom, keyboard hints, swipe navigation, link validation, announcements, and scroll-to-top. Documentation versioning is enabled with v1.4.0 current and v0.2.0 archived.

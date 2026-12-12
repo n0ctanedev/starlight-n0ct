@@ -30,7 +30,11 @@ function runInjectedPwaScript(
     removeAttribute: vi.fn(),
     querySelector: (selector: string) => selector === '[data-n0ct-share-status]' ? shareStatus : null,
   };
+  const body = {
+    append: vi.fn((element: any) => { element.parentElement = body; }),
+  };
   const dialog = {
+    parentElement: { hidden: true },
     open: false,
     showModal: vi.fn(function (this: { open: boolean }) { this.open = true; }),
     close: vi.fn(function (this: { open: boolean }) { this.open = false; }),
@@ -60,7 +64,7 @@ function runInjectedPwaScript(
   };
   const documentMock: Record<string, any> = {
     title: 'Example page',
-    body: { append: vi.fn() },
+    body,
     addEventListener: (name: string, listener: (event: any) => unknown) => {
       const registered = listeners.get(name) ?? [];
       registered.push(listener);
@@ -109,6 +113,7 @@ function runInjectedPwaScript(
     clipboardWrite,
     shareStatus,
     dialog,
+    body,
     installButton,
     clickShare: async () => {
       for (const listener of listeners.get('click') ?? []) {
@@ -239,6 +244,8 @@ expect(script).toContain('void checkN0ctInstalled()');
     });
 
     expect(browser.dialog.showModal).toHaveBeenCalledOnce();
+    expect(browser.body.append).toHaveBeenCalledWith(browser.dialog);
+    expect(browser.dialog.parentElement).toBe(browser.body);
     expect(browser.window.location.search).toBe('?lang=en');
     expect(install).not.toHaveBeenCalled();
 

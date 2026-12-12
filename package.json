@@ -1,6 +1,6 @@
 {
   "name": "@n0ctanedev/starlight-n0ct",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A polished Astro Starlight theme and toolkit with contextual search, reusable components, integrations, and a project installer",
   "type": "module",
   "license": "MIT",
