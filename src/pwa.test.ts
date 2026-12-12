@@ -2,8 +2,119 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
 import { buildN0ctShareUrl, createN0ctPwaIntegration } from './pwa.js';
+
+
+function runInjectedPwaScript(
+  script: string,
+  { href = 'https://example.com/docs/page/', share, canShare, install }:
+    { href?: string; share?: (data: ShareData) => Promise<void>; canShare?: (data: ShareData) => boolean; install?: () => Promise<void> } = {},
+) {
+  const listeners = new Map<string, (event: any) => unknown>();
+  const shareStatus = {
+    textContent: '',
+    classList: { add: vi.fn(), remove: vi.fn() },
+  };
+  const installButton = {
+    hidden: true,
+    hasAttribute: () => false,
+    setAttribute: vi.fn(),
+    removeAttribute: vi.fn(),
+  };
+  const installHelp = { hidden: true };
+  const button = {
+    hasAttribute: () => false,
+    setAttribute: vi.fn(),
+    removeAttribute: vi.fn(),
+    querySelector: (selector: string) => selector === '[data-n0ct-share-status]' ? shareStatus : null,
+  };
+  const dialog = {
+    open: false,
+    showModal: vi.fn(function (this: { open: boolean }) { this.open = true; }),
+    close: vi.fn(function (this: { open: boolean }) { this.open = false; }),
+    setAttribute: vi.fn(function (this: { open: boolean }) { this.open = true; }),
+    removeAttribute: vi.fn(function (this: { open: boolean }) { this.open = false; }),
+  };
+  const location = new URL(href);
+  const clipboardWrite = vi.fn(async (_text: string) => {});
+  const navigatorMock: Record<string, any> = {
+    clipboard: { writeText: clipboardWrite },
+    ...(share ? { share } : {}),
+    ...(canShare ? { canShare } : {}),
+    ...(install ? { install } : {}),
+  };
+  const windowMock: Record<string, any> = {
+    location,
+    history: {
+      state: null,
+      replaceState: vi.fn((_state: unknown, _title: string, nextUrl: string) => {
+        windowMock.location = new URL(nextUrl);
+      }),
+    },
+    matchMedia: () => ({ matches: false }),
+    addEventListener: vi.fn(),
+    setTimeout: vi.fn(() => 1),
+    clearTimeout: vi.fn(),
+  };
+  const documentMock: Record<string, any> = {
+    title: 'Example page',
+    body: { append: vi.fn() },
+    addEventListener: (name: string, listener: (event: any) => unknown) => listeners.set(name, listener),
+    querySelector: (selector: string) => {
+      if (selector === 'meta[name="description"]') return { getAttribute: () => 'Page description' };
+      if (selector === '[data-n0ct-pwa-install-query-dialog]') return dialog;
+      return null;
+    },
+    querySelectorAll: (selector: string) => selector === '[data-n0ct-pwa-install]'
+      ? [installButton]
+      : selector === '[data-n0ct-pwa-install-help]' ? [installHelp] : [],
+    createElement: () => ({
+      style: {},
+      setAttribute: vi.fn(),
+      select: vi.fn(),
+      remove: vi.fn(),
+    }),
+    execCommand: () => true,
+  };
+  class MockElement {
+    closest(selector: string) {
+      if (selector === '[data-n0ct-pwa-share]') return button;
+      if (selector === '[data-n0ct-pwa-install]') return installButton;
+      if (selector === '[data-n0ct-pwa-install-dismiss]') return null;
+      return null;
+    }
+  }
+  class MockAnchorElement {}
+  runInNewContext(script, {
+    window: windowMock,
+    document: documentMock,
+    navigator: navigatorMock,
+    URL,
+    URLSearchParams,
+    Element: MockElement,
+    HTMLAnchorElement: MockAnchorElement,
+    console: { warn: vi.fn() },
+  });
+  return {
+    listeners,
+    window: windowMock,
+    navigator: navigatorMock,
+    clipboardWrite,
+    shareStatus,
+    dialog,
+    installButton,
+    clickShare: async () => {
+      const listener = listeners.get('click');
+      await listener?.({ target: new MockElement(), preventDefault: vi.fn() });
+    },
+    clickInstall: async () => {
+      const listener = listeners.get('click');
+      await listener?.({ target: new MockElement(), preventDefault: vi.fn() });
+    },
+  };
+}
 
 describe('N0ctane PWA integration', () => {
   it('injects the optional header install bridge when explicitly enabled', () => {
@@ -81,6 +192,79 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(script).toContain('register("/docs/sw.js"');
     expect(script).not.toContain('beforeinstallprompt');
     expect(script).not.toContain('data-n0ct-pwa-install');
+  });
+
+
+  it('executes PWA share fallback with the install query and visible confirmation', async () => {
+    const injectScript = vi.fn();
+    createN0ctPwaIntegration({
+      shareButton: true,
+      installButton: false,
+      installQueryParameter: true,
+    }).hooks['astro:config:setup']?.({ command: 'build', injectScript } as never);
+    const script = injectScript.mock.calls[0]?.[1] as string;
+    const browser = runInjectedPwaScript(script, {
+      href: 'https://example.com/docs/page/?lang=en#section',
+    });
+
+    await browser.clickShare();
+
+    expect(browser.clipboardWrite).toHaveBeenCalledWith(
+      'https://example.com/docs/page/?lang=en&n0ct-install=1#section',
+    );
+    expect(browser.shareStatus.textContent).toBe('Link copied to clipboard');
+    expect(browser.shareStatus.classList.add).toHaveBeenCalledWith('is-visible');
+  });
+
+  it('opens the install panel from the shared query and waits for a user action', async () => {
+    const injectScript = vi.fn();
+    const install = vi.fn(async () => {});
+    createN0ctPwaIntegration({
+      serviceWorkerUrl: undefined,
+      shareButton: false,
+      installButton: false,
+      installQueryParameter: true,
+    }).hooks['astro:config:setup']?.({ command: 'build', injectScript } as never);
+    const script = injectScript.mock.calls[0]?.[1] as string;
+    const browser = runInjectedPwaScript(script, {
+      href: 'https://example.com/docs/page/?n0ct-install=1&lang=en#section',
+      install,
+    });
+
+    expect(browser.dialog.showModal).toHaveBeenCalledOnce();
+    expect(browser.window.location.search).toBe('?lang=en');
+    expect(install).not.toHaveBeenCalled();
+
+    await browser.clickInstall();
+
+    expect(install).toHaveBeenCalledOnce();
+    expect(browser.dialog.close).toHaveBeenCalledOnce();
+  });
+
+  it('keeps native sharing on clean URLs when PWA support is disabled', async () => {
+    const injectScript = vi.fn();
+    const share = vi.fn(async (_data: ShareData) => {});
+    const canShare = vi.fn(() => true);
+    createN0ctPwaIntegration({
+      serviceWorkerUrl: undefined,
+      shareButton: true,
+      installButton: false,
+      installQueryParameter: false,
+    }).hooks['astro:config:setup']?.({ command: 'build', injectScript } as never);
+    const script = injectScript.mock.calls[0]?.[1] as string;
+    const browser = runInjectedPwaScript(script, {
+      href: 'https://example.com/docs/page/?lang=en&n0ct-install=1#section',
+      share,
+      canShare,
+    });
+
+    await browser.clickShare();
+
+    expect(canShare).toHaveBeenCalledOnce();
+    expect(share).toHaveBeenCalledWith(expect.objectContaining({
+      url: 'https://example.com/docs/page/?lang=en#section',
+    }));
+    expect(browser.clipboardWrite).not.toHaveBeenCalled();
   });
 
   it('renders the share action independently from PWA support and allows it to be hidden', async () => {
