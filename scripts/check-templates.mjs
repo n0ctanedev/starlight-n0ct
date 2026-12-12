@@ -105,12 +105,10 @@ try {
   const pwaManifest = JSON.parse(await readFile(join(starter, 'public/manifest.webmanifest'), 'utf8'));
   assert.match(pwaConfig, /pwa: \{\}/);
   assert.equal(pwaManifest.display, 'standalone');
-  assert.ok(pwaManifest.icons.some((icon) => icon.sizes === '192x192'));
-  assert.ok(pwaManifest.icons.some((icon) => icon.sizes === '512x512'));
   assert.ok(pwaManifest.icons.some((icon) =>
-    icon.sizes === '72x72' && icon.purpose === 'monochrome'
+    icon.type === 'image/svg+xml' && icon.src.endsWith('favicon.svg')
   ));
-  assert.ok(await readFile(join(starter, 'public/pwa-badge-72.png')));
+  assert.equal(pwaManifest.icons.some((icon) => /pwa-.*\\.png$/i.test(icon.src)), false);
   const generatedWorker = await readFile(join(starter, 'public/sw.js'), 'utf8');
   assert.match(generatedWorker, /importScripts\(['"]\.\/n0ctane-notifications-sw\.js['"]\)/);
   const generatedNotificationWorker = await readFile(join(starter, 'public/n0ctane-notifications-sw.js'), 'utf8');
@@ -211,7 +209,7 @@ try {
   const upgradedLegacySchema = await readFile(legacyContentSchemaPath, 'utf8');
   assert.match(upgradedLegacySchema, /n0ctTagsSchema/);
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
-  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.9.0');
+  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^2.0.0');
   for (const dependency of [
     'starlight-quiz',
     'starlight-codeblocks',
@@ -230,7 +228,8 @@ try {
   assert.equal(upgradedLegacyPackage.overrides['css-what'], '^8.1.0');
   assert.equal(upgradedLegacyPackage.resolutions['css-what'], '^8.1.0');
   assert.ok(await readFile(join(legacy, 'public/manifest.webmanifest'), 'utf8'));
-  assert.ok(await readFile(join(legacy, 'public/pwa-192.png')));
+  const legacyPwaManifest = JSON.parse(await readFile(join(legacy, 'public/manifest.webmanifest'), 'utf8'));
+  assert.ok(legacyPwaManifest.icons.some((icon) => icon.type === 'image/svg+xml'));
 
   // Verify the reverse feature order: versioning first, then Blog.
   await addFeature({ feature: 'versioning', directory: reverseOrder, versionSlug: '2.0.0', install: false });
