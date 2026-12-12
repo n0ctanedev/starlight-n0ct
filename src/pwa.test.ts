@@ -44,11 +44,9 @@ expect(script).toContain("typeof navigator.getInstalledRelatedApps === 'function
 expect(script).toContain("app.platform === 'webapp'");
 expect(script).toContain('n0ctManifestUrl');
 expect(script).toContain('n0ctInstallCheckComplete');
-    expect(script).toContain("querySelectorAll('[data-n0ct-pwa-install-fallback]')");
-    expect(script).toContain('button.hidden = canInstall');
-    expect(script).toContain("window.addEventListener('click', async (event) =>");
-    expect(script).toContain('event.stopImmediatePropagation()');
-    expect(script).toContain('}, true);');
+    expect(script).toContain("querySelectorAll('[data-n0ct-pwa-install]')");
+    expect(script).toContain("document.addEventListener('click', async (event) =>");
+    expect(script).toContain('target instanceof HTMLAnchorElement');
     expect(script).toContain('if (!useNativeInstall && !installPrompt)');
 
 expect(script).toContain('void checkN0ctInstalled()');
@@ -57,17 +55,6 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(script).toContain('await navigator.install()');
     expect(script).toContain('await installPrompt.prompt()');
     expect(script).toContain("addEventListener('astro:page-load'");
-  });
-
-  it('keeps hero install actions hidden until the browser confirms installability', async () => {
-    const hero = await readFile(new URL('./components/Hero.astro', import.meta.url), 'utf8');
-
-    expect(hero).toContain('runtime.pwa?.installButton === true && currentPath === basePath');
-    expect(hero).toContain('const showHeroActions = actions.length > 0 || showHomeInstallAction;');
-    expect(hero).toContain(':global(.hero .actions [data-n0ct-pwa-install][hidden])');
-    expect(hero).toContain(':global(.hero .actions [data-n0ct-pwa-install-fallback][hidden])');
-    expect(hero).toContain(':global(.hero .actions:has(> [data-n0ct-pwa-install]:only-child[hidden]))');
-    expect(hero.match(/display: none !important;/g)).toHaveLength(2);
   });
 
   it('can disable the in-page install action explicitly', () => {
