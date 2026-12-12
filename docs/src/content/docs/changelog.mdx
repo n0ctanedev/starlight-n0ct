@@ -3,6 +3,18 @@ title: Changelog
 description: Release history for Starlight-N0ct.
 ---
 
+## v1.7.0 — Conditional PWA install and search navigation
+
+- Add a homepage hero **Install app** action that appears only when the PWA is installable and not already installed.
+- Reuse the header's browser-native installation handler; the original **Get started** action returns when installation is unavailable or already installed.
+- Open the best-matching Pagefind section from the main search result card instead of navigating to the top of its page.
+- Upgrade existing 1.6.x projects through the CLI, including the latest 1.6.4 and 1.6.5 patch releases.
+
+## v1.6.5 — Browser-native PWA install
+
+- Keep Chromium's browser-native installation flow as the default and provide a header action that opens its native confirmation when the browser exposes it.
+- Detect already-installed PWAs in supported Chromium browsers and avoid displaying a redundant install action.
+
 ## v1.6.4 — Browser-safe search helpers
 
 - Expose the contextual search and duplicate-result helpers through the browser-safe `@n0ctanedev/starlight-n0ct/search-ranking` subpath.
