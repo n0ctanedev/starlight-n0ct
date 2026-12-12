@@ -201,6 +201,27 @@ expect(script).toContain('void checkN0ctInstalled()');
     }
   });
 
+  it('updates the notification worker when a custom manifest filename is configured', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'n0ct-pwa-custom-manifest-'));
+    try {
+      await writeFile(join(directory, 'custom.webmanifest'), JSON.stringify({ icons: [] }), 'utf8');
+      await writeFile(
+        join(directory, 'n0ctane-notifications-sw.js'),
+        "const N0CT_PUSH_MANIFEST_URL = new URL('manifest.webmanifest', N0CT_PUSH_APP_ROOT);",
+        'utf8',
+      );
+      const integration = createN0ctPwaIntegration({
+        manifestFile: 'custom.webmanifest',
+        manifestIconUrl: '/favicon.svg',
+      });
+      await integration.hooks['astro:build:done']?.({ dir: pathToFileURL(directory + '/') } as never);
+      const worker = await readFile(join(directory, 'n0ctane-notifications-sw.js'), 'utf8');
+      expect(worker).toContain("new URL(\"custom.webmanifest\", N0CT_PUSH_APP_ROOT)");
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
   it('writes the configured notification manifest into the production output', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'n0ct-pwa-notifications-'));
     try {
