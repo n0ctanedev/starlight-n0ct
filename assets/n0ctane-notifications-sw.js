@@ -137,7 +137,7 @@ async function clearN0ctUnreadNotifications() {
 function n0ctPushTarget(value) {
   try {
     const raw = String(value || '');
-    const relative = raw.startsWith('/') ? raw.replace(/^\\/+/, '') : raw;
+    const relative = raw.startsWith('/') ? raw.replace(/^\/+/, '') : raw;
     const target = new URL(relative || './', N0CT_PUSH_APP_ROOT);
     if (target.origin !== self.location.origin || !['https:', 'http:'].includes(target.protocol)) return N0CT_PUSH_APP_ROOT.href;
     return target.href;
