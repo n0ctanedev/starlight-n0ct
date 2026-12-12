@@ -80,10 +80,24 @@ async function writeN0ctUnreadTags(tags) {
 }
 
 async function updateN0ctUnreadTags(transform) {
-  const current = await readN0ctUnreadTags();
-  const updated = transform(current);
-  await writeN0ctUnreadTags(updated);
-  return updated;
+  const database = await openN0ctBadgeDatabase();
+  return new Promise((resolve, reject) => {
+    // Read and write in one transaction so concurrent push/close events cannot
+    // overwrite each other's unread counts.
+    const transaction = database.transaction(N0CT_BADGE_STORE, 'readwrite');
+    const store = transaction.objectStore(N0CT_BADGE_STORE);
+    const request = store.get(N0CT_BADGE_KEY);
+    let updated = [];
+    request.onsuccess = () => {
+      const current = Array.isArray(request.result) ? request.result : [];
+      updated = transform(current);
+      store.put(updated, N0CT_BADGE_KEY);
+    };
+    request.onerror = () => reject(request.error || new Error('Could not update unread notification state.'));
+    transaction.oncomplete = () => resolve(updated);
+    transaction.onerror = () => reject(transaction.error || new Error('Could not update unread notification state.'));
+    transaction.onabort = () => reject(transaction.error || new Error('Updating unread notification state was aborted.'));
+  });
 }
 
 async function syncN0ctPushAppBadge() {
