@@ -25,17 +25,11 @@ describe('N0ctane configuration expansion', () => {
     expect(config.plugins?.some((plugin) => plugin.name === 'starlight-codeblocks')).toBe(true);
   });
 
-  it('adds the conditional homepage install action only when PWA support is enabled', () => {
+  it('keeps PWA installation in the navbar and leaves the native homepage Hero untouched', () => {
     const enabled = n0ctane({ title: 'Docs', integrations: { blog: false, pwa: {} } });
-    const disabled = n0ctane({ title: 'Docs', integrations: { blog: false, pwa: false } });
-    const installActionDisabled = n0ctane({
-      title: 'Docs',
-      integrations: { blog: false, pwa: { installButton: false } },
-    });
 
-    expect(enabled.components?.Hero).toContain('/components/Hero.astro');
-    expect(disabled.components?.Hero).toBeUndefined();
-    expect(installActionDisabled.components?.Hero).toBeUndefined();
+    expect(enabled.components?.Hero).toBeUndefined();
+    expect(enabled.components?.SocialIcons).toContain('/components/PwaSocialIcons.astro');
   });
 
   it('installs contextual search by default and preserves the native opt-out', () => {
