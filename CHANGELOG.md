@@ -1,3 +1,10 @@
+## 2.0.2
+
+- Request visible, non-silent Web Push alerts with persistent notification presentation and vibration where supported; operating-system notification preferences remain authoritative.
+- Track unread push notifications in IndexedDB so app-icon badges persist across service-worker events and remain accurate when notifications with the same tag replace one another.
+- Clear persisted unread state and the app badge when a notification is opened or dismissed, or when the installed PWA becomes visible; serialize state changes to avoid lost updates.
+- Synchronize the package and demo service-worker assets and add Blog/announcement fixtures for pop-up, badge, and notification-click testing.
+
 # Changelog
 
 ## 2.0.1
