@@ -310,7 +310,7 @@ void checkN0ctInstalled();
             const iconUrl = new URL(options.manifestIconUrl, 'https://n0ct.invalid');
             const iconOutputPath = join(
               outputDirectory,
-              decodeURIComponent(iconUrl.pathname.replace(/^\\/+/, '')),
+              decodeURIComponent(iconUrl.pathname.replace(/^\/+/, '')),
             );
             const iconDirectory = dirname(iconOutputPath);
             const iconUrlDirectory = iconUrl.pathname.slice(0, iconUrl.pathname.lastIndexOf('/')) || '';
