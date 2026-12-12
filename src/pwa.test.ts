@@ -338,6 +338,7 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(worker).toContain('requireInteraction: true');
     expect(worker).toContain('silent: false');
     expect(worker).toContain("addEventListener('notificationclose'");
+    expect(worker).toContain("getNotifications({ tag: event.notification.tag })");
     expect(worker).toContain('addN0ctUnreadNotification(tag)');
     expect(worker).toContain('removeN0ctUnreadNotification(event.notification.tag)');
   });
