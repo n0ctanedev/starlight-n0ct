@@ -23,6 +23,9 @@ describe('N0ctane PWA integration', () => {
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('beforeinstallprompt'));
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('event.preventDefault()'));
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining("addEventListener('astro:page-load'"));
+    expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('navigator.canShare(shareData)'));
+    expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('navigator.share(shareData)'));
+    expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('n0ctCopyShareUrl'));
   });
 
   it('enables the browser-native install action by default', () => {
@@ -74,6 +77,14 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(script).toContain('register("/docs/sw.js"');
     expect(script).not.toContain('beforeinstallprompt');
     expect(script).not.toContain('data-n0ct-pwa-install');
+  });
+
+  it('renders the share action only inside the PWA header integration', async () => {
+    const component = await readFile(new URL('./components/PwaSocialIcons.astro', import.meta.url), 'utf8');
+    expect(component).toContain('{pwa && (');
+    expect(component).toContain('data-n0ct-pwa-share');
+    expect(component).toContain('Share this page');
+    expect(component).toContain('<DefaultSocialIcons />');
   });
 
   it('uses separate full-colour and monochrome icons and keeps app badges in sync', async () => {
@@ -148,7 +159,7 @@ expect(script).toContain('void checkN0ctInstalled()');
     }
   });
 
-  it('supports manifest-only installations without a service worker or custom install button', () => {
+  it('supports page sharing without a service worker or install button', () => {
     const injectScript = vi.fn();
     const integration = createN0ctPwaIntegration({
       serviceWorkerUrl: undefined,
@@ -158,6 +169,12 @@ expect(script).toContain('void checkN0ctInstalled()');
 
     setup?.({ command: 'build', injectScript } as never);
 
-    expect(injectScript).not.toHaveBeenCalled();
+    expect(injectScript).toHaveBeenCalledOnce();
+    const script = injectScript.mock.calls[0]?.[1] as string;
+    expect(script).toContain('navigator.canShare(shareData)');
+    expect(script).toContain('navigator.share(shareData)');
+    expect(script).toContain('n0ctCopyShareUrl');
+    expect(script).not.toContain('beforeinstallprompt');
+    expect(script).not.toContain('register("/sw.js"');
   });
 });
