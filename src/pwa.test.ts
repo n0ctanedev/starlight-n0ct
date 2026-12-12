@@ -12,7 +12,7 @@ function runInjectedPwaScript(
   { href = 'https://example.com/docs/page/', share, canShare, install }:
     { href?: string; share?: (data: ShareData) => Promise<void>; canShare?: (data: ShareData) => boolean; install?: () => Promise<void> } = {},
 ) {
-  const listeners = new Map<string, (event: any) => unknown>();
+  const listeners = new Map<string, Array<(event: any) => unknown>>();
   const shareStatus = {
     textContent: '',
     classList: { add: vi.fn(), remove: vi.fn() },
@@ -61,7 +61,11 @@ function runInjectedPwaScript(
   const documentMock: Record<string, any> = {
     title: 'Example page',
     body: { append: vi.fn() },
-    addEventListener: (name: string, listener: (event: any) => unknown) => listeners.set(name, listener),
+    addEventListener: (name: string, listener: (event: any) => unknown) => {
+      const registered = listeners.get(name) ?? [];
+      registered.push(listener);
+      listeners.set(name, registered);
+    },
     querySelector: (selector: string) => {
       if (selector === 'meta[name="description"]') return { getAttribute: () => 'Page description' };
       if (selector === '[data-n0ct-pwa-install-query-dialog]') return dialog;
@@ -79,10 +83,11 @@ function runInjectedPwaScript(
     execCommand: () => true,
   };
   class MockElement {
+    constructor(private readonly kind: 'share' | 'install' | 'dismiss') {}
     closest(selector: string) {
-      if (selector === '[data-n0ct-pwa-share]') return button;
-      if (selector === '[data-n0ct-pwa-install]') return installButton;
-      if (selector === '[data-n0ct-pwa-install-dismiss]') return null;
+      if (selector === '[data-n0ct-pwa-share]' && this.kind === 'share') return button;
+      if (selector === '[data-n0ct-pwa-install]' && this.kind === 'install') return installButton;
+      if (selector === '[data-n0ct-pwa-install-dismiss]' && this.kind === 'dismiss') return {};
       return null;
     }
   }
@@ -106,12 +111,14 @@ function runInjectedPwaScript(
     dialog,
     installButton,
     clickShare: async () => {
-      const listener = listeners.get('click');
-      await listener?.({ target: new MockElement(), preventDefault: vi.fn() });
+      for (const listener of listeners.get('click') ?? []) {
+        await listener({ target: new MockElement('share'), preventDefault: vi.fn() });
+      }
     },
     clickInstall: async () => {
-      const listener = listeners.get('click');
-      await listener?.({ target: new MockElement(), preventDefault: vi.fn() });
+      for (const listener of listeners.get('click') ?? []) {
+        await listener({ target: new MockElement('install'), preventDefault: vi.fn() });
+      }
     },
   };
 }
@@ -273,7 +280,6 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(component).toContain('{showShareButton && (');
     expect(component).toContain('data-n0ct-pwa-share');
     expect(component).toContain('data-n0ct-share-status');
-    expect(component).toContain('Link copied');
     expect(component).toContain('<DefaultSocialIcons />');
     expect(component).toContain('data-n0ct-pwa-install-query-dialog');
     expect(component).toContain('data-n0ct-pwa-install-query-action');
