@@ -313,7 +313,7 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(worker).toContain("new URL('manifest.webmanifest', N0CT_PUSH_APP_ROOT)");
     expect(worker).toContain("icon: iconUrl, badge: iconUrl");
     expect(worker).toContain("new URL('favicon.svg', N0CT_PUSH_APP_ROOT)");
-    expect(worker).not.toContain('pwa-192.png');
+    expect(worker).not.toContain('n0ctane-pwa-192.png');
     expect(worker).not.toContain('pwa-badge-72.png');
     expect(worker).toContain('self.navigator?.setAppBadge');
     expect(worker).toContain('self.navigator.clearAppBadge');
@@ -384,20 +384,20 @@ expect(script).toContain('void checkN0ctInstalled()');
           purpose: 'any',
         },
         {
-          src: '/docs/favicons/pwa-192.png',
+          src: '/docs/favicons/n0ctane-pwa-192.png',
           sizes: '192x192',
           type: 'image/png',
           purpose: 'any',
         },
         {
-          src: '/docs/favicons/pwa-512.png',
+          src: '/docs/favicons/n0ctane-pwa-512.png',
           sizes: '512x512',
           type: 'image/png',
           purpose: 'any',
         },
       ]);
-      expect((await readFile(join(directory, 'docs/favicons/pwa-192.png'))).length).toBeGreaterThan(0);
-      expect((await readFile(join(directory, 'docs/favicons/pwa-512.png'))).length).toBeGreaterThan(0);
+      expect((await readFile(join(directory, 'docs/favicons/n0ctane-pwa-192.png'))).length).toBeGreaterThan(0);
+      expect((await readFile(join(directory, 'docs/favicons/n0ctane-pwa-512.png'))).length).toBeGreaterThan(0);
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
