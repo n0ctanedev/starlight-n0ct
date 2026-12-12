@@ -19,7 +19,7 @@ function runInjectedPwaScript(
   };
   const installButton = {
     hidden: true,
-    hasAttribute: () => false,
+    hasAttribute: (name: string) => name === 'data-n0ct-pwa-install-query-action',
     setAttribute: vi.fn(),
     removeAttribute: vi.fn(),
   };
