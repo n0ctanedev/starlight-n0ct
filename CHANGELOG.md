@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+
+- Make the navbar Share action independently configurable with `shareButton`, and available whether or not PWA support is enabled.
+- Add `n0ct-install=1` to links shared from PWA-enabled sites; opening the link displays an install panel with a user-activated native install action where supported.
+- Show a visible clipboard confirmation when native sharing is unavailable, and retain a clean URL for non-PWA sites.
+- Reuse the configured SVG favicon in the PWA manifest and Web Push notification icon/badge; stop generating separate PWA PNG artwork.
+- Keep custom manifest paths and optional Apple touch icons supported.
+
 ## 1.9.0
 
 - Add a conditional **Share** action to the right-side navbar whenever PWA support is enabled.
