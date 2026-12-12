@@ -10,6 +10,7 @@ const { title = data.title, tagline, image, actions = [] } = data.hero || {};
 const basePath = new URL(import.meta.env.BASE_URL || '/', Astro.url).pathname.replace(/\/?$/, '/');
 const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 const showHomeInstallAction = runtime.pwa?.installButton === true && currentPath === basePath;
+const showHeroActions = actions.length > 0 || showHomeInstallAction;
 
 const imageAttrs = {
   loading: 'eager' as const,
@@ -51,7 +52,7 @@ if (image) {
       {data.draft && <DraftContentNotice />}
       {tagline && <div class="tagline" set:html={tagline} />}
     </div>
-    {actions.length > 0 && <div class="sl-flex actions">
+    {showHeroActions && <div class="sl-flex actions">
       {showHomeInstallAction && (
         <LinkButton
           href="#install"
@@ -130,6 +131,11 @@ if (image) {
     .tagline {
       font-size: clamp(var(--sl-text-base), calc(0.0625rem + 2vw), var(--sl-text-xl));
       color: var(--sl-color-gray-2);
+    }
+
+    .actions [data-n0ct-pwa-install][hidden],
+    .actions [data-n0ct-pwa-install-fallback][hidden] {
+      display: none !important;
     }
 
     .actions {
