@@ -46,15 +46,37 @@ if ('serviceWorker' in navigator) {
           scripts.push(`
 let n0ctDeferredInstallPrompt;
 let n0ctAppInstalled = false;
+let n0ctInstallCheckComplete = false;
 const n0ctIsStandalone = () =>
   window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const n0ctHasNativeInstall = () => typeof navigator.install === 'function';
+const n0ctManifestUrl = document.querySelector('link[rel="manifest"]')?.href;
 const syncN0ctInstallButtons = () => {
-  const canInstall = !n0ctAppInstalled && !n0ctIsStandalone() &&
+  const canInstall = n0ctInstallCheckComplete && !n0ctAppInstalled && !n0ctIsStandalone() &&
     (n0ctHasNativeInstall() || Boolean(n0ctDeferredInstallPrompt));
   document.querySelectorAll('[data-n0ct-pwa-install]').forEach((button) => {
     button.hidden = !canInstall;
   });
+};
+const checkN0ctInstalled = async () => {
+  if (n0ctIsStandalone()) {
+    n0ctAppInstalled = true;
+  } else if (typeof navigator.getInstalledRelatedApps === 'function' && n0ctManifestUrl) {
+    try {
+      const installedApps = await navigator.getInstalledRelatedApps();
+      const currentManifestUrl = new URL(n0ctManifestUrl, document.baseURI).href;
+      n0ctAppInstalled = installedApps.some((app) =>
+        app.platform === 'webapp' &&
+        app.url &&
+        new URL(app.url, document.baseURI).href === currentManifestUrl
+      );
+    } catch (error) {
+      console.warn('[N0ctane PWA] Could not check installed app state.', error);
+    }
+  }
+  if (n0ctAppInstalled) n0ctDeferredInstallPrompt = undefined;
+  n0ctInstallCheckComplete = true;
+  syncN0ctInstallButtons();
 };
 window.addEventListener('beforeinstallprompt', (event) => {
   // Prefer the newer Web Install API when the browser provides it.
@@ -63,7 +85,7 @@ window.addEventListener('beforeinstallprompt', (event) => {
   n0ctDeferredInstallPrompt = event;
   syncN0ctInstallButtons();
 });
-document.addEventListener('astro:page-load', syncN0ctInstallButtons);
+document.addEventListener('astro:page-load', () => {\n  syncN0ctInstallButtons();\n  void checkN0ctInstalled();\n});
 if (!window.__n0ctPwaInstallListener) {
   window.__n0ctPwaInstallListener = true;
   document.addEventListener('click', async (event) => {
@@ -97,7 +119,7 @@ if (!window.__n0ctPwaInstallListener) {
     }
   });
 }
-window.addEventListener('appinstalled', () => {
+window.addEventListener('pageshow', () => { void checkN0ctInstalled(); });\nwindow.addEventListener('appinstalled', () => {
   n0ctAppInstalled = true;
   n0ctDeferredInstallPrompt = undefined;
   syncN0ctInstallButtons();

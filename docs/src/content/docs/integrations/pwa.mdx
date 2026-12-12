@@ -187,6 +187,22 @@ The Worker health endpoint is https://YOUR-WORKER.workers.dev/health. It should 
 
 **Browser-native installation is enabled by default.** When the browser makes the site installable, Starlight-N0ct reveals an **Install app** action in the header. Selecting it opens the browser's own installation confirmation; Starlight-N0ct does not draw a fake install dialog or silently install anything.
 
+Before showing the action, Starlight-N0ct checks whether this PWA is already installed. It first checks standalone display mode, then uses `navigator.getInstalledRelatedApps()` when the browser supports it. The manifest must include a self-reference in `related_applications` that matches its own app ID and manifest URL. The demo includes this relationship. For an existing project, add the equivalent entry to `manifest.webmanifest`:
+
+~~~json
+{
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "./manifest.webmanifest",
+      "id": "YOUR_CANONICAL_PWA_ID"
+    }
+  ]
+}
+~~~
+
+Use the same canonical ID as the manifest's `id` (resolved against the site's origin). The check is supported by recent Chromium browsers, including Chrome 140+ on desktop. Browsers without this API fall back to standalone-mode detection and the browser's install event; they cannot reliably detect a separately installed app from a regular tab.
+
 The integration uses the browser's Web Install API (`navigator.install()`) when available. On older Chromium versions, it falls back to `beforeinstallprompt`: the event is retained until the visitor selects **Install app**, then its `prompt()` method opens the same browser-managed confirmation. The fallback button remains hidden until the browser says installation is available.
 
 Chrome does not guarantee an automatic install popup on every visit. The browser evaluates the manifest, secure origin, app state, and user engagement before making the install action available. In Chromium versions using `beforeinstallprompt`, the visitor generally needs to interact with the page and spend time using it before the event is dispatched. A website cannot bypass those browser checks or open the confirmation without a user gesture. The browser's own address-bar and menu installation entries remain available.

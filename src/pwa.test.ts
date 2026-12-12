@@ -40,6 +40,11 @@ describe('N0ctane PWA integration', () => {
     expect(script).toContain('register("/docs/sw.js"');
     expect(script).toContain('scope: "/docs/"');
     expect(script).toContain("typeof navigator.install === 'function'");
+expect(script).toContain("typeof navigator.getInstalledRelatedApps === 'function'");
+expect(script).toContain("app.platform === 'webapp'");
+expect(script).toContain('n0ctManifestUrl');
+expect(script).toContain('n0ctInstallCheckComplete');
+expect(script).toContain('void checkN0ctInstalled()');
     expect(script).toContain("addEventListener('beforeinstallprompt'");
     expect(script).toContain('event.preventDefault()');
     expect(script).toContain('await navigator.install()');
