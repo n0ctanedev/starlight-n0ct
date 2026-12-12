@@ -209,7 +209,7 @@ try {
   const upgradedLegacySchema = await readFile(legacyContentSchemaPath, 'utf8');
   assert.match(upgradedLegacySchema, /n0ctTagsSchema/);
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
-  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^2.0.0');
+  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^2.0.1');
   for (const dependency of [
     'starlight-quiz',
     'starlight-codeblocks',
