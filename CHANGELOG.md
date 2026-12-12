@@ -2,7 +2,7 @@
 
 ## 1.7.1
 
-- Keep browser-native PWA installation exclusively in the navbar; leave the homepage on Starlight's native Hero component.
+- Keep browser-native PWA installation exclusive to the existing navbar control.
 - Preserve the existing navbar install prompt and installed-app detection.
 
 ## 1.7.0
