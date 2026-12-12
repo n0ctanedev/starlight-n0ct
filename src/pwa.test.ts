@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -183,6 +183,8 @@ expect(script).toContain('void checkN0ctInstalled()');
     const directory = await mkdtemp(join(tmpdir(), 'n0ct-pwa-icon-'));
     try {
       await writeFile(join(directory, 'manifest.webmanifest'), JSON.stringify({ icons: [] }), 'utf8');
+      await mkdir(join(directory, 'docs/favicons'), { recursive: true });
+      await writeFile(join(directory, 'docs/favicons/brand.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#123456"/></svg>', 'utf8');
       const integration = createN0ctPwaIntegration({
         manifestFile: 'manifest.webmanifest',
         manifestIconUrl: '/docs/favicons/brand.svg',
@@ -190,12 +192,28 @@ expect(script).toContain('void checkN0ctInstalled()');
       const buildDone = integration.hooks['astro:build:done'];
       await buildDone?.({ dir: pathToFileURL(directory + '/') } as never);
       const written = JSON.parse(await readFile(join(directory, 'manifest.webmanifest'), 'utf8'));
-      expect(written.icons).toEqual([{
-        src: '/docs/favicons/brand.svg',
-        sizes: 'any',
-        type: 'image/svg+xml',
-        purpose: 'any',
-      }]);
+      expect(written.icons).toEqual([
+        {
+          src: '/docs/favicons/brand.svg',
+          sizes: 'any',
+          type: 'image/svg+xml',
+          purpose: 'any',
+        },
+        {
+          src: '/docs/favicons/pwa-192.png',
+          sizes: '192x192',
+          type: 'image/png',
+          purpose: 'any',
+        },
+        {
+          src: '/docs/favicons/pwa-512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'any',
+        },
+      ]);
+      expect((await readFile(join(directory, 'docs/favicons/pwa-192.png'))).length).toBeGreaterThan(0);
+      expect((await readFile(join(directory, 'docs/favicons/pwa-512.png'))).length).toBeGreaterThan(0);
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
@@ -205,6 +223,7 @@ expect(script).toContain('void checkN0ctInstalled()');
     const directory = await mkdtemp(join(tmpdir(), 'n0ct-pwa-custom-manifest-'));
     try {
       await writeFile(join(directory, 'custom.webmanifest'), JSON.stringify({ icons: [] }), 'utf8');
+      await writeFile(join(directory, 'favicon.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#123456"/></svg>', 'utf8');
       await writeFile(
         join(directory, 'n0ctane-notifications-sw.js'),
         "const N0CT_PUSH_MANIFEST_URL = new URL('manifest.webmanifest', N0CT_PUSH_APP_ROOT);",
@@ -212,6 +231,7 @@ expect(script).toContain('void checkN0ctInstalled()');
       );
       const integration = createN0ctPwaIntegration({
         manifestFile: 'custom.webmanifest',
+        manifestUrl: '/custom.webmanifest',
         manifestIconUrl: '/favicon.svg',
       });
       await integration.hooks['astro:build:done']?.({ dir: pathToFileURL(directory + '/') } as never);
