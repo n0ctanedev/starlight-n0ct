@@ -153,9 +153,17 @@ if ('serviceWorker' in navigator) {
   const clearN0ctAppBadge = () => {
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
       navigator.standalone === true;
-    if (isStandalone && typeof navigator.clearAppBadge === 'function') {
+    if (!isStandalone) return;
+
+    if (typeof navigator.clearAppBadge === 'function') {
       void navigator.clearAppBadge().catch(() => {});
     }
+    // Clear the worker's persistent unread counter as well as the platform badge.
+    // The worker may not be ready yet during the first page execution, so wait
+    // for the active registration instead of relying only on navigator.clearAppBadge().
+    void navigator.serviceWorker.ready.then((registration) => {
+      registration.active?.postMessage({ type: 'N0CT_CLEAR_APP_BADGE' });
+    }).catch(() => {});
   };
   // Opening the installed app marks its accumulated notifications as seen.
   clearN0ctAppBadge();
