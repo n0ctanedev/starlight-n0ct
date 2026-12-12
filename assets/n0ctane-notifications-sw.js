@@ -3,7 +3,11 @@
  */
 const N0CT_PUSH_APP_ROOT = new URL('./', self.registration.scope);
 const N0CT_PUSH_MANIFEST_URL = new URL('manifest.webmanifest', N0CT_PUSH_APP_ROOT);
+const N0CT_BADGE_DB_NAME = 'n0ctane-pwa-notifications';
+const N0CT_BADGE_STORE = 'state';
+const N0CT_BADGE_KEY = 'unread-tags';
 let n0ctPushIconsPromise;
+let n0ctBadgeDatabasePromise;
 
 async function getN0ctPushIcons() {
   if (!n0ctPushIconsPromise) {
@@ -29,15 +33,65 @@ async function getN0ctPushIcons() {
   return n0ctPushIconsPromise;
 }
 
-async function syncN0ctPushAppBadge(excludedTag) {
+function openN0ctBadgeDatabase() {
+  if (!n0ctBadgeDatabasePromise) {
+    n0ctBadgeDatabasePromise = new Promise((resolve, reject) => {
+      if (!('indexedDB' in self)) {
+        reject(new Error('IndexedDB is unavailable.'));
+        return;
+      }
+      const request = indexedDB.open(N0CT_BADGE_DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains(N0CT_BADGE_STORE)) {
+          database.createObjectStore(N0CT_BADGE_STORE);
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Could not open notification badge storage.'));
+      request.onblocked = () => reject(new Error('Notification badge storage is blocked.'));
+    }).catch((error) => {
+      n0ctBadgeDatabasePromise = undefined;
+      throw error;
+    });
+  }
+  return n0ctBadgeDatabasePromise;
+}
+
+async function readN0ctUnreadTags() {
+  const database = await openN0ctBadgeDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(N0CT_BADGE_STORE, 'readonly');
+    const request = transaction.objectStore(N0CT_BADGE_STORE).get(N0CT_BADGE_KEY);
+    request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : []);
+    request.onerror = () => reject(request.error || new Error('Could not read unread notification state.'));
+  });
+}
+
+async function writeN0ctUnreadTags(tags) {
+  const database = await openN0ctBadgeDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(N0CT_BADGE_STORE, 'readwrite');
+    transaction.objectStore(N0CT_BADGE_STORE).put(tags, N0CT_BADGE_KEY);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error('Could not save unread notification state.'));
+    transaction.onabort = () => reject(transaction.error || new Error('Saving unread notification state was aborted.'));
+  });
+}
+
+async function updateN0ctUnreadTags(transform) {
+  const current = await readN0ctUnreadTags();
+  const updated = transform(current);
+  await writeN0ctUnreadTags(updated);
+  return updated;
+}
+
+async function syncN0ctPushAppBadge() {
   if (typeof self.navigator?.setAppBadge !== 'function') return;
   try {
-    const notifications = await self.registration.getNotifications();
-    const unreadCount = notifications.filter((notification) =>
-      !excludedTag || notification.tag !== excludedTag
-    ).length;
-    if (unreadCount > 0) {
-      await self.navigator.setAppBadge(unreadCount);
+    const unreadTags = await readN0ctUnreadTags();
+    if (unreadTags.length > 0) {
+      await self.navigator.setAppBadge(unreadTags.length);
     } else if (typeof self.navigator.clearAppBadge === 'function') {
       await self.navigator.clearAppBadge();
     }
@@ -47,10 +101,43 @@ async function syncN0ctPushAppBadge(excludedTag) {
   }
 }
 
+async function addN0ctUnreadNotification(tag) {
+  try {
+    await updateN0ctUnreadTags((tags) => tags.includes(tag) ? tags : [...tags, tag].slice(-500));
+    await syncN0ctPushAppBadge();
+  } catch (error) {
+    console.warn('[N0ctane PWA] Could not record an unread notification.', error);
+  }
+}
+
+async function removeN0ctUnreadNotification(tag) {
+  try {
+    await updateN0ctUnreadTags((tags) => tags.filter((item) => item !== tag));
+    await syncN0ctPushAppBadge();
+  } catch (error) {
+    console.warn('[N0ctane PWA] Could not update unread notification state.', error);
+  }
+}
+
+async function clearN0ctUnreadNotifications() {
+  try {
+    await writeN0ctUnreadTags([]);
+  } catch (error) {
+    console.warn('[N0ctane PWA] Could not clear unread notification state.', error);
+  }
+  if (typeof self.navigator?.clearAppBadge === 'function') {
+    try {
+      await self.navigator.clearAppBadge();
+    } catch (error) {
+      console.warn('[N0ctane PWA] Could not clear the app icon badge.', error);
+    }
+  }
+}
+
 function n0ctPushTarget(value) {
   try {
     const raw = String(value || '');
-    const relative = raw.startsWith('/') ? raw.replace(/^\/+/, '') : raw;
+    const relative = raw.startsWith('/') ? raw.replace(/^\\/+/, '') : raw;
     const target = new URL(relative || './', N0CT_PUSH_APP_ROOT);
     if (target.origin !== self.location.origin || !['https:', 'http:'].includes(target.protocol)) return N0CT_PUSH_APP_ROOT.href;
     return target.href;
@@ -69,19 +156,27 @@ self.addEventListener('push', (event) => {
   const title = typeof message.title === 'string' && message.title.trim() ? message.title.trim().slice(0, 80) : 'New updates';
   const body = typeof message.body === 'string' ? message.body.slice(0, 180) : '';
   const target = n0ctPushTarget(message.url);
+  const tag = typeof message.tag === 'string' && message.tag
+    ? message.tag.slice(0, 120)
+    : 'n0ctane-content-update-' + Date.now();
+
   event.waitUntil((async () => {
     const icons = await getN0ctPushIcons();
     await self.registration.showNotification(title, {
       body,
       icon: icons.icon,
       badge: icons.badge,
-      tag: typeof message.tag === 'string' && message.tag
-        ? message.tag.slice(0, 120)
-        : 'n0ctane-content-update-' + Date.now(),
+      tag,
       renotify: false,
+      // Ask the platform to keep the notification visible until the visitor
+      // interacts with it. The OS can still override banner/popup preferences.
+      requireInteraction: true,
+      silent: false,
+      vibrate: [180, 80, 180],
+      timestamp: Date.now(),
       data: { url: target },
     });
-    await syncN0ctPushAppBadge();
+    await addN0ctUnreadNotification(tag);
   })());
 });
 
@@ -89,7 +184,7 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const target = n0ctPushTarget(event.notification.data?.url);
   event.waitUntil((async () => {
-    await syncN0ctPushAppBadge(event.notification.tag);
+    await removeN0ctUnreadNotification(event.notification.tag);
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
       if (client.url === target && 'focus' in client) return client.focus();
@@ -100,5 +195,12 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 self.addEventListener('notificationclose', (event) => {
-  event.waitUntil(syncN0ctPushAppBadge(event.notification.tag));
+  event.waitUntil(removeN0ctUnreadNotification(event.notification.tag));
+});
+
+// The installed app sends this when it becomes visible, marking all accumulated
+// push notifications as seen and clearing the persistent launcher badge.
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'N0CT_CLEAR_APP_BADGE') return;
+  event.waitUntil(clearN0ctUnreadNotifications());
 });
