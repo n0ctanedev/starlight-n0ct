@@ -108,14 +108,14 @@ try {
   assert.ok(pwaManifest.icons.some((icon) =>
     icon.type === 'image/svg+xml' && icon.src.endsWith('favicon.svg')
   ));
-  assert.equal(pwaManifest.icons.some((icon) => /\\.png$/i.test(icon.src)), false);
+  assert.equal(pwaManifest.icons.some((icon) => /\.png$/i.test(icon.src)), false);
   const generatedWorker = await readFile(join(starter, 'public/sw.js'), 'utf8');
   assert.match(generatedWorker, /importScripts\(['"]\.\/n0ctane-notifications-sw\.js['"]\)/);
   const generatedNotificationWorker = await readFile(join(starter, 'public/n0ctane-notifications-sw.js'), 'utf8');
   assert.match(generatedNotificationWorker, /addEventListener\(['"]push['"]/);
   assert.match(generatedNotificationWorker, /addEventListener\(['"]notificationclick['"]/);
-  assert.match(generatedNotificationWorker, /pwa-192\.png/);
-  assert.match(generatedNotificationWorker, /pwa-badge-72\.png/);
+  assert.match(generatedNotificationWorker, /manifest\.webmanifest/);
+  assert.match(generatedNotificationWorker, /icon: iconUrl, badge: iconUrl/);
   assert.match(generatedNotificationWorker, /setAppBadge/);
   assert.doesNotMatch(generatedNotificationWorker, /periodicsync|N0CT_NOTIFICATION_PREFERENCES|pollInterval/);
   assert.ok(await readFile(join(starter, 'public/offline.html'), 'utf8'));
