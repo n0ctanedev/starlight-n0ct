@@ -91,8 +91,8 @@ export interface N0ctPwaConfig {
   installButton?: boolean;
   /** Browser UI theme color. Defaults to `#0B0D17`. */
   themeColor?: string;
-  /** Public icon filename used by Apple touch-icon metadata. Defaults to `pwa-192.png`. */
-  appleTouchIcon?: string;
+  /** Optional Apple touch icon file in public/. Omit to reuse the configured favicon without generating another image. */
+  appleTouchIcon?: string | false;
   /** Opt-in notifications delivered by a server-side Web Push backend. */
   notifications?: false | N0ctPwaNotificationsConfig;
 }
@@ -419,6 +419,8 @@ export interface N0ctNormalizedConfig {
 export interface N0ctConfig {
   /** Global favicon path relative to the consumer project's public/ directory. Named themes may override it. */
   favicon?: string;
+  /** Show the navbar Share action. Set false to hide it; defaults to true, including when PWA support is disabled. */
+  shareButton?: boolean;
   /** Required documentation site title, passed to Starlight. */
   title: string;
   /** Optional description used by Starlight metadata and search previews. */

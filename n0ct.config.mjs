@@ -20,11 +20,12 @@ const config = {
   },
   versioning: {
     versions: [
+      { slug: '1.9.0', label: 'v1.9.0', redirect: 'same-page' },
       { slug: '1.5.0', label: 'v1.5.0', redirect: 'same-page' },
       { slug: '1.4.0', label: 'v1.4.0', redirect: 'same-page' },
       { slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' },
     ],
-    current: { label: 'v1.9.0', redirect: 'same-page' },
+    current: { label: 'v2.0.0', redirect: 'same-page' },
     exclude: ['blog/**'],
   },
   search: {

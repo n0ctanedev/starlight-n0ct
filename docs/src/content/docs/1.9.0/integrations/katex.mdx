@@ -1,0 +1,77 @@
+---
+title: KaTeX + mhchem
+slug: 1.9.0/integrations/katex
+description: Render mathematical expressions and chemistry notation in Markdown and MDX.
+topic: integrations
+---
+
+N0ctane adds [KaTeX](https://katex.org/) rendering to Markdown and MDX. The [mhchem extension](https://mhchem.github.io/MathJax-mhchem/) adds chemistry commands such as `\\ce{H2O}`.
+
+## Configuration
+
+KaTeX is opt-in. Set `integrations.katex` to an options object to enable it, or to `false` to keep it disabled.
+
+~~~js
+integrations: {
+  katex: {
+    strict: 'warn',
+  },
+},
+~~~
+
+Add `n0ctaneAstro(n0ctConfig)` before `starlight(n0ctane(n0ctConfig))` in the Astro integrations array. The official N0ctane templates already do this.
+
+Astro 7 uses Sätteri as its default Markdown processor. N0ctane keeps that processor in place, enables its math feature, and adds `satteri-katex` as an MDAST plugin. This keeps Astro's native MDX import and JSX handling intact while rendering inline and display math. Existing Sätteri plugins and feature options are preserved.
+
+Projects that explicitly configure Astro's Unified processor keep that choice: N0ctane adds `remark-math` and `rehype-katex` to the existing Unified pipeline. A custom processor with a different API must add math parsing and KaTeX rendering itself.
+
+## Dependency pin
+
+The `satteri-katex` plugin depends on KaTeX. Pin the project to the patched KaTeX `0.19.1` release so the main renderer and mhchem extension use the same version:
+
+~~~json
+{
+  "overrides": {
+    "katex": "^0.19.1"
+  },
+  "resolutions": {
+    "katex": "^0.19.1"
+  }
+}
+~~~
+
+Use `overrides` with npm, pnpm, and Bun; Yarn uses `resolutions`. The N0ctane templates and `n0ct add katex` configure these automatically.
+
+## Mathematical expressions
+
+Use single dollar signs for inline expressions:
+
+The quadratic formula is $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$.
+
+Use bracket delimiters for a display equation:
+
+$
+\\int_{0}^{\\infty} e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}
+$
+
+## Chemical notation
+
+The mhchem extension provides the `\\ce` command:
+
+$$
+\\ce{2H2 + O2 -> 2H2O}
+$$
+
+It also handles ions and equilibrium notation:
+
+$$
+\\ce{Ag+ + Cl- -> AgCl v}
+$$
+
+Invalid expressions are shown as a highlighted KaTeX error span rather than aborting the whole page build.
+
+## Full documentation
+
+- [KaTeX documentation](https://katex.org/docs)
+- [satteri-katex API and options](https://github.com/Ashish-CodeJourney/satteri-plugins/tree/main/packages/satteri-katex)
+- [mhchem syntax reference](https://mhchem.github.io/MathJax-mhchem/)

@@ -24,6 +24,7 @@ export default config;
 | title | string | Required | Starlight site title |
 | description | string | — | Site description and metadata |
 | favicon | string | /favicon.svg at runtime | Root-relative path to a file in public/ |
+| shareButton | boolean | true | Show the navbar Share action; set false to hide it |
 | sidebar | object | Starlight defaults | Topic display, topics, and extra entries |
 | versioning | false or N0ctVersioningConfig | false | Native Starlight Versions options |
 | integrations | object | All built-in integrations enabled unless false | Per-plugin options |
@@ -32,6 +33,20 @@ export default config;
 | search | false or N0ctSearchConfig | Context-aware Pagefind search | Proximity priority, parent depth, result count, debounce, and Pagefind relevance weights |
 | theme | N0ctThemeConfig | N0ctane defaults | Named palettes, layout, and effects |
 | starlight | `Partial<StarlightUserConfig>` | — | Advanced native Starlight escape hatch |
+
+
+## Sharing
+
+The navbar Share action is independent of PWA support and is enabled by default. Disable it with the top-level setting:
+
+~~~js
+export default {
+  title: 'Project docs',
+  shareButton: false,
+};
+~~~
+
+When `integrations.pwa` is enabled, shared links include `n0ct-install=1` and opening the link displays the N0ctane install panel. Without PWA support, the shared link stays clean. Browsers that cannot open a native share sheet use the clipboard fallback and show a visible confirmation.
 
 ## Astro site settings
 

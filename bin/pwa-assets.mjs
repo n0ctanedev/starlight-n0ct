@@ -37,9 +37,7 @@ export async function scaffoldPwaAssets(directory, { name = 'Documentation', des
     background_color: '#0B0D17',
     theme_color: '#0B0D17',
     icons: [
-      { src: './pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: './pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: './pwa-badge-72.png', sizes: '72x72', type: 'image/png', purpose: 'monochrome' },
+      { src: './favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
     ],
   };
 
@@ -170,19 +168,7 @@ self.addEventListener('fetch', (event) => {
     updated.push('sw.js');
   }
 
-  for (const [filename, packageFilename] of [
-    ['pwa-192.png', 'pwa-192.png'],
-    ['pwa-512.png', 'pwa-512.png'],
-    ['pwa-badge-72.png', 'pwa-badge-72.png'],
-  ]) {
-    const path = join(publicDirectory, filename);
-    if (existsSync(path)) {
-      preserved.push(filename);
-      continue;
-    }
-    await copyFile(join(packageRoot, 'assets', packageFilename), path);
-    created.push(filename);
-  }
+
 
   return { created, preserved, updated };
 }

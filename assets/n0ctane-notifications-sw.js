@@ -2,8 +2,32 @@
  * Imported by the site's existing service worker; it does not register a second worker.
  */
 const N0CT_PUSH_APP_ROOT = new URL('./', self.registration.scope);
-const N0CT_PUSH_ICON = new URL('pwa-192.png', N0CT_PUSH_APP_ROOT).href;
-const N0CT_PUSH_BADGE = new URL('pwa-badge-72.png', N0CT_PUSH_APP_ROOT).href;
+const N0CT_PUSH_MANIFEST_URL = new URL('manifest.webmanifest', N0CT_PUSH_APP_ROOT);
+let n0ctPushIconsPromise;
+
+async function getN0ctPushIcons() {
+  if (!n0ctPushIconsPromise) {
+    n0ctPushIconsPromise = (async () => {
+      try {
+        const response = await fetch(N0CT_PUSH_MANIFEST_URL, { cache: 'no-store' });
+        if (!response.ok) throw new Error('The app manifest could not be loaded.');
+        const manifest = await response.json();
+        const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
+        const selectedIcon = icons.find((icon) => icon.type === 'image/svg+xml') || icons[0];
+        if (selectedIcon && typeof selectedIcon.src === 'string') {
+          const iconUrl = new URL(selectedIcon.src, N0CT_PUSH_MANIFEST_URL).href;
+          // Reuse the exact configured app icon for both notification surfaces.
+          return { icon: iconUrl, badge: iconUrl };
+        }
+      } catch (error) {
+        console.warn('[N0ctane PWA] Could not resolve the notification icon from the app manifest.', error);
+      }
+      const fallback = new URL('favicon.svg', N0CT_PUSH_APP_ROOT).href;
+      return { icon: fallback, badge: fallback };
+    })();
+  }
+  return n0ctPushIconsPromise;
+}
 
 async function syncN0ctPushAppBadge(excludedTag) {
   if (typeof self.navigator?.setAppBadge !== 'function') return;
@@ -46,10 +70,11 @@ self.addEventListener('push', (event) => {
   const body = typeof message.body === 'string' ? message.body.slice(0, 180) : '';
   const target = n0ctPushTarget(message.url);
   event.waitUntil((async () => {
+    const icons = await getN0ctPushIcons();
     await self.registration.showNotification(title, {
       body,
-      icon: N0CT_PUSH_ICON,
-      badge: N0CT_PUSH_BADGE,
+      icon: icons.icon,
+      badge: icons.badge,
       tag: typeof message.tag === 'string' && message.tag
         ? message.tag.slice(0, 120)
         : 'n0ctane-content-update-' + Date.now(),

@@ -1,0 +1,121 @@
+---
+title: Changelog
+slug: 1.9.0/changelog
+description: Release history for Starlight-N0ct.
+---
+
+## v1.9.0 — Native page sharing
+
+- Add a **Share** action to the right side of the navbar whenever PWA support is enabled.
+- Check `navigator.canShare()` before calling `navigator.share()`, with a copy-link fallback for unsupported browsers or share data.
+- Share the current page title, description, and URL using the operating system's native share sheet.
+
+## v1.8.0 — Branded push notifications and app icon badges
+
+- Show the PWA's full-colour icon in system notifications and a dedicated monochrome badge in compact notification surfaces.
+- Sync the number of active push notifications to installed app icons where the Badging API is supported; clear the count when notifications are dismissed or the app is opened.
+- Scaffold a transparent monochrome PWA badge asset and upgrade all existing 1.x projects through the feature CLI.
+
+## v1.7.1 — Navbar-only PWA installation
+
+- Keep the browser-native **Install app** action in the navbar only.
+- Preserve the existing navbar installation behavior and installed-app detection.
+
+## v1.7.0 — Search navigation and CLI upgrades
+
+- Open the best-matching Pagefind section from the main search result card instead of navigating to the top of its page.
+- Upgrade existing 1.6.x projects through the CLI, including the latest 1.6.4 and 1.6.5 patch releases.
+
+## v1.6.5 — Browser-native PWA install
+
+- Keep Chromium's browser-native installation flow as the default and provide a header action that opens its native confirmation when the browser exposes it.
+- Detect already-installed PWAs in supported Chromium browsers and avoid displaying a redundant install action.
+
+## v1.6.4 — Browser-safe search helpers
+
+- Expose the contextual search and duplicate-result helpers through the browser-safe `@n0ctanedev/starlight-n0ct/search-ranking` subpath.
+- Build search helpers separately from the package root so client-side search does not pull Astro integrations or native Tailwind dependencies into the browser bundle.
+- Keep both canonical duplicate guards and section-match merging from 1.6.3.
+
+## v1.6.3 — Duplicate-free search results
+
+- Fix duplicate search cards when Pagefind reports directory-index and HTML URL aliases for the same page.
+- Merge distinct section matches from duplicate hits while retaining the best-ranked page result.
+- Add two independent deduplication passes in the shared search component and contextual ranker.
+- Extend search regression coverage for HTML files, index.html, base paths, and unique section anchors.
+
+## v1.6.2 — Search cards and rotating announcements
+
+- Restore distinct elevated search result cards while keeping the improved full-row and section links.
+- Rotate announcement banners every 3 seconds.
+- Add a configurable Blog navbar title and a matching search checkbox to include Blog results only when requested.
+- Upgrade existing 1.6.0 and 1.6.1 projects to the 1.6.2 patch release through the feature CLI.
+
+## v1.6.1 — Search result UX
+
+- Make the complete primary search result row clickable.
+- Show section matches as `Page › Heading` breadcrumbs that open the matching section directly.
+- Use compact result rows instead of oversized cards.
+- Remove duplicate canonical Pagefind page hits before applying contextual scope ranking.
+- Upgrade existing 1.6.0 projects to the 1.6.1 patch release through the feature CLI.
+
+## v1.6.0 — Context-aware search
+
+- Add a N0ctane search interface powered by the existing Pagefind index.
+- Rank results by proximity to the current page: same page, same directory, nearest shared parents, then site-wide matches.
+- Expose configurable scope priority, parent depth, result limits, query behavior, and Pagefind relevance weights.
+- Add page-frontmatter tags, title-adjacent tag chips, Pagefind metadata indexing, and a default tag weight of 6.
+
+## v1.5.3 — Project-scoped Web Push namespace
+
+- Name newly provisioned Cloudflare KV namespaces `<project>-SUBSCRIPTIONS` to avoid collisions between projects.
+- Keep the internal Wrangler binding as `SUBSCRIPTIONS`, so the Worker runtime remains compatible.
+
+## v1.5.2 — Reliable push setup configuration
+
+- Persist detected project settings and the real KV namespace ID before provisioning later Worker resources.
+- Validate the saved Wrangler configuration before deployment and reject stale template placeholders.
+- Add GitHub Actions validation so unconfigured Worker templates are not deployed accidentally.
+
+The complete package changelog is maintained in the repository's [CHANGELOG.md](https://github.com/n0ctanedev/starlight-n0ct/blob/main/CHANGELOG.md).
+
+## v1.5.1 — PWA setup reliability and test coverage
+
+- Fix push setup to detect a missing Cloudflare VAPID private key and regenerate a matching key pair.
+- Add independent Blog and announcement test entries for multi-item Web Push and notification-link testing.
+
+## v1.5.0 — Event-driven PWA Web Push
+
+- Replace client-side polling and Periodic Background Sync with encrypted server-originated Web Push.
+- Add a Cloudflare Worker that receives signed GitHub deployment webhooks, detects newly published Blog and announcement content, queues push fan-out with retries, and sends notifications to subscribed devices.
+- Add n0ct pwa push setup to deploy the Worker, provision KV, generate secrets, configure the site, and register the webhook.
+- Remove the configurable polling interval and request notification permission after PWA installation/first standalone launch.
+- Add complete Cloudflare, GitHub webhook, CLI, and deployment automation documentation.
+
+## v1.4.0 — PWA notifications and demo improvements
+
+- Add opt-in PWA notifications for Blog RSS and hardcoded announcements, with customizable sender labels, visitor channel preferences, and configurable polling intervals.
+
+## v1.3.0 — Installable Progressive Web Apps
+
+- Add an opt-in PWA integration with a manifest, 192px/512px icons, scoped offline service worker, and offline fallback page.
+- Add a browser install button that appears when Chromium exposes its native install prompt event.
+- Extend the project installer and existing-project CLI to scaffold PWA assets safely.
+- Add PWA setup, base-path, deployment, and browser compatibility guidance.
+
+## v1.2.0 — Technical authoring integrations
+
+- Add KaTeX + mhchem for mathematical expressions and chemical notation.
+- Add interactive quizzes with Starlight Quiz, including page progress and results.
+- Expose Codeblocks configuration while keeping N0ctane's curated code-block preset enabled by default.
+- Add Mermaid diagrams through an Astro integration that composes with KaTeX's Unified Markdown processor.
+- Extend the installer and n0ct add to upgrade existing N0ctane 1.1.x projects.
+- Add dedicated guides and working examples for all four features.
+
+## v1.0.0 — First stable release
+
+- Rebuilt the documentation around focused guides, reference pages, and a complete component library.
+- Added a theme playground with a structured editor, live interface preview, reset, copy, and JSON download.
+- Added keyboard-driven project and integration selectors to the installer.
+- Added the Blog + Documentation template alongside the documentation starter.
+- Added themed favicons, palette-specific brand gradients, and a refreshed homepage and README.
