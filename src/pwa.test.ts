@@ -342,6 +342,14 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(worker).toContain('removeN0ctUnreadNotification(event.notification.tag)');
   });
 
+  it('explains notification presentation limits in the permission panel', async () => {
+    const component = await readFile(new URL('./components/PwaNotifications.astro', import.meta.url), 'utf8');
+    expect(component).toContain('Notification.requestPermission()');
+    expect(component).toContain('Pop-up alerts are requested where supported');
+    expect(component).toContain('app icon badge tracks unread notifications');
+    expect(component).toContain('enable banners and app icon badges in your device notification settings');
+  });
+
   it('does not register a worker or install listener in development', () => {
     const injectScript = vi.fn();
     const integration = createN0ctPwaIntegration({ serviceWorkerUrl: '/sw.js' });
