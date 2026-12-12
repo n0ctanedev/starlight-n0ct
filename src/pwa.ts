@@ -63,6 +63,9 @@ const syncN0ctInstallButtons = () => {
   document.querySelectorAll('[data-n0ct-pwa-install]').forEach((button) => {
     button.hidden = !canInstall;
   });
+  document.querySelectorAll('[data-n0ct-pwa-install-fallback]').forEach((button) => {
+    button.hidden = canInstall;
+  });
 };
 const checkN0ctInstalled = async () => {
   if (n0ctIsStandalone()) {
@@ -102,6 +105,7 @@ if (!window.__n0ctPwaInstallListener) {
       ? event.target.closest('[data-n0ct-pwa-install]')
       : null;
     if (!target || target.hasAttribute('disabled')) return;
+    if (target instanceof HTMLAnchorElement) event.preventDefault();
 
     const useNativeInstall = n0ctHasNativeInstall();
     const installPrompt = n0ctDeferredInstallPrompt;
