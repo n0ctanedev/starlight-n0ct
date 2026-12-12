@@ -1,6 +1,6 @@
 import type { AstroIntegration } from 'astro';
 import { readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { N0ctPwaNotificationsManifest } from './pwa-notifications.js';
 
@@ -307,12 +307,48 @@ void checkN0ctInstalled();
           let manifestChanged = false;
 
           if (options.manifestIconUrl) {
-            manifest.icons = [{
-              src: options.manifestIconUrl,
-              sizes: 'any',
-              type: 'image/svg+xml',
-              purpose: 'any',
-            }];
+            const iconUrl = new URL(options.manifestIconUrl, 'https://n0ct.invalid');
+            const iconOutputPath = join(
+              outputDirectory,
+              decodeURIComponent(iconUrl.pathname.replace(/^\\/+/, '')),
+            );
+            const iconDirectory = dirname(iconOutputPath);
+            const iconUrlDirectory = iconUrl.pathname.slice(0, iconUrl.pathname.lastIndexOf('/')) || '';
+            let sharp: typeof import('sharp').default;
+            try {
+              const sharpModule = await import('sharp');
+              sharp = sharpModule.default;
+            } catch {
+              throw new Error(
+                'PWA icon fallback generation requires the optional "sharp" package. Install sharp in your site project, then rebuild so N0ctane can rasterize your configured favicon into the 192x192 and 512x512 Chromium install icons.',
+              );
+            }
+            const faviconBytes = await readFile(iconOutputPath);
+            const generatedIconEntries = [];
+            for (const size of [192, 512]) {
+              const filename = `pwa-${size}.png`;
+              const outputPath = join(iconDirectory, filename);
+              const png = await sharp(faviconBytes, { density: Math.max(size, 192) })
+                .resize(size, size, { fit: 'contain' })
+                .png()
+                .toBuffer();
+              await writeFile(outputPath, png);
+              generatedIconEntries.push({
+                src: `${iconUrlDirectory}/${filename}`,
+                sizes: `${size}x${size}`,
+                type: 'image/png',
+                purpose: 'any',
+              });
+            }
+            manifest.icons = [
+              {
+                src: options.manifestIconUrl,
+                sizes: 'any',
+                type: /\\.svg(?:$|\\?)/i.test(iconUrl.pathname) ? 'image/svg+xml' : 'image/*',
+                purpose: 'any',
+              },
+              ...generatedIconEntries,
+            ];
             manifestChanged = true;
           }
 
