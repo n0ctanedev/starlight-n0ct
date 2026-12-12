@@ -170,6 +170,7 @@ describe('N0ctane PWA integration', () => {
     expect(script).toContain('register("/docs/sw.js"');
     expect(script).toContain('scope: "/docs/"');
     expect(script).toContain("typeof navigator.clearAppBadge === 'function'");
+    expect(script).toContain("postMessage({ type: 'N0CT_CLEAR_APP_BADGE' })");
     expect(script).toContain("document.addEventListener('visibilitychange'");
     expect(script).toContain("typeof navigator.install === 'function'");
 expect(script).toContain("typeof navigator.getInstalledRelatedApps === 'function'");
@@ -330,8 +331,13 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(worker).not.toContain('pwa-badge-72.png');
     expect(worker).toContain('self.navigator?.setAppBadge');
     expect(worker).toContain('self.navigator.clearAppBadge');
+    expect(worker).toContain("indexedDB.open(N0CT_BADGE_DB_NAME, 1)");
+    expect(worker).toContain("N0CT_CLEAR_APP_BADGE");
+    expect(worker).toContain('requireInteraction: true');
+    expect(worker).toContain('silent: false');
     expect(worker).toContain("addEventListener('notificationclose'");
-    expect(worker).toContain('getNotifications()');
+    expect(worker).toContain('addN0ctUnreadNotification(tag)');
+    expect(worker).toContain('removeN0ctUnreadNotification(event.notification.tag)');
   });
 
   it('does not register a worker or install listener in development', () => {
