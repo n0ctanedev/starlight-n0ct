@@ -100,30 +100,16 @@ document.addEventListener('astro:page-load', () => {
 });
 if (!window.__n0ctPwaInstallListener) {
   window.__n0ctPwaInstallListener = true;
-  window.addEventListener('click', async (event) => {
+  document.addEventListener('click', async (event) => {
     const target = event.target instanceof Element
       ? event.target.closest('[data-n0ct-pwa-install]')
       : null;
     if (!target || target.hasAttribute('disabled')) return;
-
-    // Run before Astro's delegated link navigation so the hero's install CTA
-    // cannot be mistaken for a normal hash link.
-    event.preventDefault();
-    event.stopImmediatePropagation();
-
-    if (n0ctAppInstalled || n0ctIsStandalone()) {
-      n0ctAppInstalled = true;
-      n0ctDeferredInstallPrompt = undefined;
-      syncN0ctInstallButtons();
-      return;
-    }
+    if (target instanceof HTMLAnchorElement) event.preventDefault();
 
     const useNativeInstall = n0ctHasNativeInstall();
     const installPrompt = n0ctDeferredInstallPrompt;
-    if (!useNativeInstall && !installPrompt) {
-      syncN0ctInstallButtons();
-      return;
-    }
+    if (!useNativeInstall && !installPrompt) return;
 
     if (!useNativeInstall) n0ctDeferredInstallPrompt = undefined;
     target.setAttribute('disabled', '');
@@ -144,7 +130,7 @@ if (!window.__n0ctPwaInstallListener) {
       target.removeAttribute('disabled');
       syncN0ctInstallButtons();
     }
-  }, true);
+  });
 }
 window.addEventListener('pageshow', () => { void checkN0ctInstalled(); });
 window.addEventListener('appinstalled', () => {
