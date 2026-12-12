@@ -1,0 +1,23 @@
+---
+title: 'PWA test: unread app icon badges'
+description: A demo Blog entry for testing persistent unread counts on supported PWA launchers.
+date: 2026-12-13
+authors: [team]
+tags: [PWA, App Badges, Testing]
+excerpt: Verify that each new push updates the installed app badge and that opening the app clears the unread count.
+---
+
+This is a **PWA app icon badge test** for the Starlight-N0ct demo.
+
+The service worker keeps a persistent list of unread push notification tags. Each new notification should update the app icon badge on platforms that support the Badging API. Clicking or dismissing a notification removes that item from the unread count; opening the installed app clears the accumulated count.
+
+Check the following:
+
+1. Receive this **News** notification and note the app icon badge.
+2. Receive the separate **Updates** notifications from the announcement channel.
+3. Confirm that the unread count increases as distinct notifications arrive.
+4. Open the installed app and confirm that its badge clears.
+
+Badge support depends on the browser, launcher, and operating system. Android launchers commonly derive badges from active notifications, while some desktop environments do not expose app icon badging.
+
+This is test content, not a product release announcement.

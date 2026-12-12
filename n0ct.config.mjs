@@ -63,6 +63,27 @@ const config = {
           link: { text: 'Get started', href: '/getting-started/' },
           dismissible: true,
         },
+        {
+          id: 'pwa-popup-test-2026-12-13',
+          variant: 'tip',
+          content: 'PWA test 1/3: checking visible pop-up alerts for new News and Updates notifications.',
+          link: { text: 'View the pop-up test', href: '/blog/pwa-popup-alert-test/' },
+          dismissible: true,
+        },
+        {
+          id: 'pwa-badge-test-2026-12-13',
+          variant: 'note',
+          content: 'PWA test 2/3: unread app icon badges should increase with new notifications and clear when the app is opened.',
+          link: { text: 'View the badge test', href: '/blog/pwa-app-badge-test/' },
+          dismissible: true,
+        },
+        {
+          id: 'pwa-click-test-2026-12-13',
+          variant: 'tip',
+          content: 'PWA test 3/3: open a push notification to check its article link and unread badge behavior.',
+          link: { text: 'View the click-through test', href: '/blog/pwa-notification-click-test/' },
+          dismissible: true,
+        },
       ],
     },
     // The keyboard layout selector appears in the header only when explicitly enabled.

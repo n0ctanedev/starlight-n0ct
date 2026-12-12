@@ -1,0 +1,21 @@
+---
+title: 'PWA test: notification click-through'
+description: A demo Blog entry for checking push notification destinations and unread-state cleanup.
+date: 2026-12-13
+authors: [team]
+tags: [PWA, Web Push, Testing]
+excerpt: Test that selecting a notification opens its matching article and updates the app's unread badge.
+---
+
+This is a **PWA notification click-through test** for the Starlight-N0ct demo.
+
+The notification should link directly to this article. Selecting it should close the notification, remove it from the persistent unread badge count, and focus an existing app window or open the article in a new one.
+
+Check the following:
+
+1. Receive this **News** notification.
+2. Select it from the system notification surface.
+3. Confirm that this article opens rather than the site homepage.
+4. Confirm that the clicked notification no longer contributes to the unread badge.
+
+This test covers the notification destination and unread-state lifecycle together.

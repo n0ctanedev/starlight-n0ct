@@ -1,0 +1,23 @@
+---
+title: 'PWA test: pop-up notification presentation'
+description: A demo Blog entry for checking visible Web Push alerts on supported devices.
+date: 2026-12-13
+authors: [team]
+tags: [PWA, Web Push, Testing]
+excerpt: Check that new News notifications request visible, non-silent presentation and remain available for interaction.
+---
+
+This is a **PWA notification presentation test** for the Starlight-N0ct demo.
+
+When this post appears in the published Blog RSS feed, the Cloudflare Worker should detect it after the successful documentation deployment and send a **News** notification to devices subscribed to that channel.
+
+Check the following:
+
+1. The notification title is **News**.
+2. Its body contains this post's title.
+3. The notification requests visible, non-silent presentation and persistent interaction where the platform supports it.
+4. The notification opens this article when selected.
+
+The website cannot override operating-system banner settings. If the notification appears only in the notification centre, check that banners/pop-ups are enabled for the browser or installed PWA in device settings.
+
+This is test content for the demo notification pipeline.

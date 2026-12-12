@@ -170,6 +170,7 @@ describe('N0ctane PWA integration', () => {
     expect(script).toContain('register("/docs/sw.js"');
     expect(script).toContain('scope: "/docs/"');
     expect(script).toContain("typeof navigator.clearAppBadge === 'function'");
+    expect(script).toContain("postMessage({ type: 'N0CT_CLEAR_APP_BADGE' })");
     expect(script).toContain("document.addEventListener('visibilitychange'");
     expect(script).toContain("typeof navigator.install === 'function'");
 expect(script).toContain("typeof navigator.getInstalledRelatedApps === 'function'");
@@ -323,6 +324,8 @@ expect(script).toContain('void checkN0ctInstalled()');
 
   it('reuses the configured SVG favicon for notification icon and badge surfaces', async () => {
     const worker = await readFile(new URL('../assets/n0ctane-notifications-sw.js', import.meta.url), 'utf8');
+    const demoWorker = await readFile(new URL('../docs/public/n0ctane-notifications-sw.js', import.meta.url), 'utf8');
+    expect(demoWorker).toBe(worker);
     expect(worker).toContain("new URL('manifest.webmanifest', N0CT_PUSH_APP_ROOT)");
     expect(worker).toContain("icon: iconUrl, badge: iconUrl");
     expect(worker).toContain("new URL('favicon.svg', N0CT_PUSH_APP_ROOT)");
@@ -330,8 +333,22 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(worker).not.toContain('pwa-badge-72.png');
     expect(worker).toContain('self.navigator?.setAppBadge');
     expect(worker).toContain('self.navigator.clearAppBadge');
+    expect(worker).toContain("indexedDB.open(N0CT_BADGE_DB_NAME, 1)");
+    expect(worker).toContain("N0CT_CLEAR_APP_BADGE");
+    expect(worker).toContain('requireInteraction: true');
+    expect(worker).toContain('silent: false');
     expect(worker).toContain("addEventListener('notificationclose'");
-    expect(worker).toContain('getNotifications()');
+    expect(worker).toContain("getNotifications({ tag: event.notification.tag })");
+    expect(worker).toContain('addN0ctUnreadNotification(tag)');
+    expect(worker).toContain('removeN0ctUnreadNotification(event.notification.tag)');
+  });
+
+  it('explains notification presentation limits in the permission panel', async () => {
+    const component = await readFile(new URL('./components/PwaNotifications.astro', import.meta.url), 'utf8');
+    expect(component).toContain('Notification.requestPermission()');
+    expect(component).toContain('Pop-up alerts are requested where supported');
+    expect(component).toContain('app icon badge tracks unread notifications');
+    expect(component).toContain('enable banners and app icon badges in your device notification settings');
   });
 
   it('does not register a worker or install listener in development', () => {
