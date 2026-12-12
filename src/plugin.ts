@@ -134,7 +134,7 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
               { tag: 'link', attrs: { rel: 'manifest', href: manifestPath } },
               { tag: 'meta', attrs: { name: 'theme-color', content: themeColor } },
               { tag: 'meta', attrs: { name: 'apple-mobile-web-app-capable', content: 'yes' } },
-              ...(appleTouchIcon ? [{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: appleTouchIcon } }] : []),
+              ...(appleTouchIcon ? [{ tag: 'link' as const, attrs: { rel: 'apple-touch-icon', href: appleTouchIcon } }] : []),
             ],
           });
         }
