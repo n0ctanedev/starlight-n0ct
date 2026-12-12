@@ -18,32 +18,24 @@ For an existing N0ctane project, run:
 npx @n0ctanedev/starlight-n0ct add pwa
 ~~~
 
-The installer adds the PWA manifest, install icons, offline page, service worker, and notification handler without overwriting existing public files. New projects can select **Installable PWA** in the interactive installer.
+The installer adds the PWA manifest, offline page, service worker, and notification handler without overwriting existing public files. It reuses the site's configured favicon as the app icon rather than generating separate PWA artwork. New projects can select **Installable PWA** in the interactive installer.
 
 The generated public files are:
 
 | File | Purpose |
 |---|---|
-| manifest.webmanifest | App name, launch URL, scope, display mode, colors, and icons |
-| pwa-192.png, pwa-512.png | Full-colour install and notification icons |
-| pwa-badge-72.png | Transparent monochrome icon for compact notification badges and monochrome app surfaces |
+| manifest.webmanifest | App name, launch URL, scope, display mode, colors, and the configured SVG favicon |
 | sw.js | Base-path-aware offline caching and service-worker entry point |
 | n0ctane-notifications-sw.js | Web Push event and notification-click handlers |
 | offline.html | Self-contained offline fallback |
 
-The notification handler is imported by the existing service worker; it does not register a second worker. The default push handler uses **pwa-192.png** for the full-colour notification icon and **pwa-badge-72.png** for the monochrome status-bar badge. Keep the badge image as a simple white silhouette on a transparent background; browsers may mask it to fit their notification UI.
+The manifest uses the root `favicon` configured in `n0ct.config.mjs` (or `/favicon.svg` when omitted). At build time, the package updates the manifest icon entry to that same path. The notification worker reads the manifest and reuses its icon for both the notification artwork and compact badge, so there is no separate generated PNG badge to drift from the favicon.
 
 ### Notification icons and installed-app badges
 
-The notification artwork and the badge on the installed app's home-screen entry are two separate browser features:
+The notification worker reads the icon list from `manifest.webmanifest` and selects the configured SVG favicon when one is present. It passes that same source to both the notification `icon` and `badge` fields. The operating system/browser decides how each surface is rendered; compact notification surfaces may mask or monochromatise the image differently from the full notification artwork. Using the same source avoids introducing an unrelated second logo, but cannot override platform-specific notification rendering.
 
-- **Notification icon:** the full-colour PWA artwork is displayed with the notification title and body.
-- **Notification badge:** the small monochrome silhouette is used in compact notification/status-bar layouts.
-- **App icon badge:** the service worker counts its active notifications and calls `setAppBadge(count)`. The count is updated after push delivery and when a notification is dismissed. Opening or returning to the installed app clears the count.
-
-The Badging API is not available in every browser or operating system. Supported installed PWAs can show a numeric badge or dot; on Android, the launcher generally derives its badge from active notifications instead of the Badging API. Linux desktop environments and browser builds may not expose app-icon badging. Web Push notifications and their icons still work where supported, even when the launcher badge API is unavailable.
-
-Projects can replace both PNG files with their own artwork while keeping the paths referenced by `n0ctane-notifications-sw.js`. Existing customised service workers and icons are preserved by the installer.
+The separate **app icon badge** is a count of active notifications. The service worker calls `setAppBadge(count)`, updates the count after push delivery and dismissal, and clears it when the installed app is opened. The Badging API is not available in every browser or operating system; Android launchers generally derive their badge from active notifications instead of this API, while some Linux desktop environments do not expose app-icon badging.
 
 ## Configure notification channels
 
@@ -168,12 +160,13 @@ GitHub Pages is static hosting and cannot run the webhook receiver or send push 
 
 ## Share the current page
 
-When PWA support is enabled, a **Share** action appears beside the social actions on the right side of the navbar. It is available in both regular browser tabs and installed PWAs; the site does not need a separate share backend or an active service worker.
+The **Share** action appears beside the social actions on the right side of the navbar by default, whether or not PWA support is enabled. Set the top-level `shareButton: false` in `n0ct.config.mjs` to hide it.
 
-The action shares the current page's title, meta description, and URL. On supported browsers it first queries `navigator.canShare(shareData)` to verify that the data can be shared, then calls `navigator.share(shareData)` directly from the button click to open the operating system's native share sheet. When the Web Share API is unavailable or the browser cannot share that data, the action copies the page URL instead. Cancelling the native share sheet does not trigger the copy fallback.
+The action shares the current page's title, meta description, and URL. With PWA support enabled, it adds the `n0ct-install=1` query parameter to the shared URL. Opening that link displays an install panel on the destination site; tapping **Install app** invokes the browser's real install prompt when that browser has made one available. Without PWA support, the shared URL is clean and contains no install parameter.
 
-Native sharing requires a secure context (HTTPS) and browser/OS support. The copy-link fallback is used where native sharing is not available.
+On supported browsers the action checks `navigator.canShare(shareData)` before calling `navigator.share(shareData)` from the button click. If native sharing is unavailable or the payload cannot be shared, it copies the link and displays a visible **Link copied to clipboard** toast. Dismissing the native share sheet does not trigger the copy fallback.
 
+**Browser limitation:** the query parameter can open N0ctane's install panel, but it cannot force the browser's native install confirmation to open automatically. Browsers require a direct user gesture for that native prompt and may not offer an install event at all. In that case the panel explains how to use the browser's Install app or Add to Home Screen menu. Native sharing requires a secure context (HTTPS) and browser/OS support.
 ## Visitor preferences and install permissions
 
 Visitors can choose the notification channels they want. There is no polling interval setting because the server sends notifications in response to successful deployment webhooks.
