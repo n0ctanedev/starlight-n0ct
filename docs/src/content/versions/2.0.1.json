@@ -1,0 +1,82 @@
+{
+  "sidebar": [
+    {
+      "label": "0",
+      "items": [
+        "getting-started",
+        "contributing",
+        "changelog"
+      ]
+    },
+    {
+      "label": "1",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "guides"
+          }
+        }
+      ]
+    },
+    {
+      "label": "2",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "integrations"
+          }
+        }
+      ]
+    },
+    {
+      "label": "3",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "components"
+          }
+        }
+      ]
+    },
+    {
+      "label": "4",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "showcase"
+          }
+        }
+      ]
+    },
+    {
+      "label": "5",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "reference"
+          }
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    "introducing-n0ctane-0-2-0",
+    "offline-visit-behavior",
+    "pwa-announcement-channel",
+    "pwa-app-badge-test",
+    "pwa-github-blog-feed-verification",
+    "pwa-github-feed-retry-verification",
+    "pwa-notification-click-test",
+    "pwa-notification-test",
+    "pwa-polling-intervals",
+    "pwa-popup-alert-test",
+    "pwa-web-push-channel-test",
+    "pwa-web-push-clickthrough-test",
+    "pwa-web-push-live-notification-check",
+    "pwa-web-push-live-test",
+    "role-based-colors-for-both-modes",
+    "showcase-your-starlight-docs",
+    "starlight-n0ct-1-0-0",
+    "starlight-n0ct-1-6-0"
+  ]
+}

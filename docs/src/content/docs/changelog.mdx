@@ -3,6 +3,14 @@ title: Changelog
 description: Release history for Starlight-N0ct.
 ---
 
+## v2.0.2 — Persistent app badges and visible push alerts
+
+- Request visible, non-silent push notifications with vibration and persistent presentation where supported by the platform.
+- Store unread notification tags in IndexedDB so app-icon badges survive service-worker events and same-tag replacements.
+- Clear unread state when a notification is opened or dismissed, or when the installed PWA becomes visible.
+- Add separate Blog and announcement fixtures to verify pop-up, badge, and click-through behavior.
+
+
 ## v2.0.1 — Mobile install-query dialog
 
 - Fix the mobile install-query flow by moving the install dialog out of the responsive header before opening it, preventing an invisible modal from blocking page interaction.
