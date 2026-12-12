@@ -1,3 +1,7 @@
+## 2.0.3
+
+- Remove the experimental sidebar auto-collapse option and its runtime code, restoring standard Starlight group expansion and persisted sidebar state.
+
 ## 2.0.2
 
 - Request visible, non-silent Web Push alerts with persistent notification presentation and vibration where supported; operating-system notification preferences remain authoritative.
