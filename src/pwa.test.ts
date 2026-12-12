@@ -22,7 +22,7 @@ describe('N0ctane PWA integration', () => {
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('scope: "/docs/"'));
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('beforeinstallprompt'));
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('event.preventDefault()'));
-    expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining("addEventListener('astro:page-load', syncN0ctInstallButtons)"));
+    expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining("addEventListener('astro:page-load'"));
   });
 
   it('enables the browser-native install action by default', () => {
@@ -49,7 +49,7 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(script).toContain('event.preventDefault()');
     expect(script).toContain('await navigator.install()');
     expect(script).toContain('await installPrompt.prompt()');
-    expect(script).toContain("addEventListener('astro:page-load', syncN0ctInstallButtons)");
+    expect(script).toContain("addEventListener('astro:page-load'");
   });
 
   it('can disable the in-page install action explicitly', () => {

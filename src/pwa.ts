@@ -1,5 +1,5 @@
 import type { AstroIntegration } from 'astro';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { N0ctPwaNotificationsManifest } from './pwa-notifications.js';
@@ -91,7 +91,10 @@ window.addEventListener('beforeinstallprompt', (event) => {
   n0ctDeferredInstallPrompt = event;
   syncN0ctInstallButtons();
 });
-document.addEventListener('astro:page-load', () => {\n  syncN0ctInstallButtons();\n  void checkN0ctInstalled();\n});
+document.addEventListener('astro:page-load', () => {
+  syncN0ctInstallButtons();
+  void checkN0ctInstalled();
+});
 if (!window.__n0ctPwaInstallListener) {
   window.__n0ctPwaInstallListener = true;
   document.addEventListener('click', async (event) => {
@@ -125,7 +128,8 @@ if (!window.__n0ctPwaInstallListener) {
     }
   });
 }
-window.addEventListener('pageshow', () => { void checkN0ctInstalled(); });\nwindow.addEventListener('appinstalled', () => {
+window.addEventListener('pageshow', () => { void checkN0ctInstalled(); });
+window.addEventListener('appinstalled', () => {
   n0ctAppInstalled = true;
   n0ctDeferredInstallPrompt = undefined;
   syncN0ctInstallButtons();
