@@ -256,7 +256,7 @@ const serializedOptions = JSON.stringify(options).replace(/</g, '\\u003c');
       }),
     });
     if (!response.ok) throw new Error('The push service could not save this device subscription.');
-    setStatus('You are subscribed. New updates will arrive as push notifications, even when the app is closed.');
+    setStatus('You are subscribed. Pop-up alerts are requested where supported, and the app icon badge tracks unread notifications on compatible launchers. Device settings can still block banners or badges.');
   }
 
   async function savePreferences() {
