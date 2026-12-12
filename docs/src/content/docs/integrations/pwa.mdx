@@ -25,12 +25,25 @@ The generated public files are:
 | File | Purpose |
 |---|---|
 | manifest.webmanifest | App name, launch URL, scope, display mode, colors, and icons |
-| pwa-192.png, pwa-512.png | Install icons |
+| pwa-192.png, pwa-512.png | Full-colour install and notification icons |
+| pwa-badge-72.png | Transparent monochrome icon for compact notification badges and monochrome app surfaces |
 | sw.js | Base-path-aware offline caching and service-worker entry point |
 | n0ctane-notifications-sw.js | Web Push event and notification-click handlers |
 | offline.html | Self-contained offline fallback |
 
-The notification handler is imported by the existing service worker; it does not register a second worker.
+The notification handler is imported by the existing service worker; it does not register a second worker. The default push handler uses **pwa-192.png** for the full-colour notification icon and **pwa-badge-72.png** for the monochrome status-bar badge. Keep the badge image as a simple white silhouette on a transparent background; browsers may mask it to fit their notification UI.
+
+### Notification icons and installed-app badges
+
+The notification artwork and the badge on the installed app's home-screen entry are two separate browser features:
+
+- **Notification icon:** the full-colour PWA artwork is displayed with the notification title and body.
+- **Notification badge:** the small monochrome silhouette is used in compact notification/status-bar layouts.
+- **App icon badge:** the service worker counts its active notifications and calls `setAppBadge(count)`. The count is updated after push delivery and when a notification is dismissed. Opening or returning to the installed app clears the count.
+
+The Badging API is not available in every browser or operating system. Supported installed PWAs can show a numeric badge or dot; on Android, the launcher generally derives its badge from active notifications instead of the Badging API. Linux desktop environments and browser builds may not expose app-icon badging. Web Push notifications and their icons still work where supported, even when the launcher badge API is unavailable.
+
+Projects can replace both PNG files with their own artwork while keeping the paths referenced by `n0ctane-notifications-sw.js`. Existing customised service workers and icons are preserved by the installer.
 
 ## Configure notification channels
 

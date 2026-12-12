@@ -45,6 +45,18 @@ if ('serviceWorker' in navigator) {
       console.warn('[N0ctane PWA] Service worker registration failed.', error);
     });
   }, { once: true });
+  const clearN0ctAppBadge = () => {
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+      navigator.standalone === true;
+    if (isStandalone && typeof navigator.clearAppBadge === 'function') {
+      void navigator.clearAppBadge().catch(() => {});
+    }
+  };
+  // Opening the installed app marks its accumulated notifications as seen.
+  clearN0ctAppBadge();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') clearN0ctAppBadge();
+  });
 }`);
         }
 

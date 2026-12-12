@@ -107,11 +107,18 @@ try {
   assert.equal(pwaManifest.display, 'standalone');
   assert.ok(pwaManifest.icons.some((icon) => icon.sizes === '192x192'));
   assert.ok(pwaManifest.icons.some((icon) => icon.sizes === '512x512'));
+  assert.ok(pwaManifest.icons.some((icon) =>
+    icon.sizes === '72x72' && icon.purpose === 'monochrome'
+  ));
+  assert.ok(await readFile(join(starter, 'public/pwa-badge-72.png')));
   const generatedWorker = await readFile(join(starter, 'public/sw.js'), 'utf8');
   assert.match(generatedWorker, /importScripts\(['"]\.\/n0ctane-notifications-sw\.js['"]\)/);
   const generatedNotificationWorker = await readFile(join(starter, 'public/n0ctane-notifications-sw.js'), 'utf8');
   assert.match(generatedNotificationWorker, /addEventListener\(['"]push['"]/);
   assert.match(generatedNotificationWorker, /addEventListener\(['"]notificationclick['"]/);
+  assert.match(generatedNotificationWorker, /pwa-192\.png/);
+  assert.match(generatedNotificationWorker, /pwa-badge-72\.png/);
+  assert.match(generatedNotificationWorker, /setAppBadge/);
   assert.doesNotMatch(generatedNotificationWorker, /periodicsync|N0CT_NOTIFICATION_PREFERENCES|pollInterval/);
   assert.ok(await readFile(join(starter, 'public/offline.html'), 'utf8'));
 
@@ -204,7 +211,7 @@ try {
   const upgradedLegacySchema = await readFile(legacyContentSchemaPath, 'utf8');
   assert.match(upgradedLegacySchema, /n0ctTagsSchema/);
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
-  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.7.1');
+  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^1.8.0');
   for (const dependency of [
     'starlight-quiz',
     'starlight-codeblocks',
@@ -238,7 +245,7 @@ try {
   await installAndBuild(blog);
   await installAndBuild(legacy);
 
-  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.7.1 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades plus 1.5.3-to-1.7.1 Tags migration, npm installs, and PWA scaffolding, plus Astro builds.');
+  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.8.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades plus 1.5.3-to-1.8.0 Tags migration, npm installs, and PWA scaffolding, plus Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }

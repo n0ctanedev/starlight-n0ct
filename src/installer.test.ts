@@ -62,7 +62,7 @@ describe('project installer', () => {
     expect(result.project.dependencies['mermaid']).toBeTruthy();
     expect(result.project.overrides.katex).toBe('^0.19.1');
     expect(result.project.resolutions.katex).toBe('^0.19.1');
-    expect(result.project.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.7.1');
+    expect(result.project.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.8.0');
     expect(result.homepage).toContain('Starter');
     expect(result.output).toContain('Template: starter');
 
@@ -121,9 +121,9 @@ describe('project installer', () => {
     expect(configModule.default.integrations.tags).toEqual({});
 
     const updatedProject = JSON.parse(await readFile(packagePath, 'utf8'));
-    expect(updatedProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.7.1');
+    expect(updatedProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.8.0');
 
-    // A project already on 1.6.0 should also receive the 1.7.1 release.
+    // A project already on 1.6.0 should also receive the 1.8.0 release.
     updatedProject.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.6.0';
     await writeFile(packagePath, JSON.stringify(updatedProject, null, 2) + '\n');
     const patchUpgrade = spawnSync(
@@ -133,9 +133,9 @@ describe('project installer', () => {
     );
     expect(patchUpgrade.status, patchUpgrade.stderr || patchUpgrade.stdout).toBe(0);
     const patchProject = JSON.parse(await readFile(packagePath, 'utf8'));
-    expect(patchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.7.1');
+    expect(patchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.8.0');
 
-    // A project already on 1.6.1 should also receive the 1.7.1 release.
+    // A project already on 1.6.1 should also receive the 1.8.0 release.
     patchProject.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.6.1';
     await writeFile(packagePath, JSON.stringify(patchProject, null, 2) + '\n');
     const latestPatchUpgrade = spawnSync(
@@ -145,9 +145,9 @@ describe('project installer', () => {
     );
     expect(latestPatchUpgrade.status, latestPatchUpgrade.stderr || latestPatchUpgrade.stdout).toBe(0);
     const latestPatchProject = JSON.parse(await readFile(packagePath, 'utf8'));
-    expect(latestPatchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.7.1');
+    expect(latestPatchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.8.0');
 
-    // A project already on 1.6.3 should receive the new 1.7.1 release.
+    // A project already on 1.6.3 should receive the new 1.8.0 release.
     latestPatchProject.dependencies['@n0ctanedev/starlight-n0ct'] = '^1.6.2';
     await writeFile(packagePath, JSON.stringify(latestPatchProject, null, 2) + '\n');
     const currentPatchUpgrade = spawnSync(
@@ -157,9 +157,9 @@ describe('project installer', () => {
     );
     expect(currentPatchUpgrade.status, currentPatchUpgrade.stderr || currentPatchUpgrade.stdout).toBe(0);
     const currentPatchProject = JSON.parse(await readFile(packagePath, 'utf8'));
-    expect(currentPatchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.7.1');
+    expect(currentPatchProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.8.0');
 
-    for (const previousVersion of ['1.6.4', '1.6.5']) {
+    for (const previousVersion of ['1.6.4', '1.6.5', '1.7.1']) {
       currentPatchProject.dependencies['@n0ctanedev/starlight-n0ct'] = '^' + previousVersion;
       await writeFile(packagePath, JSON.stringify(currentPatchProject, null, 2) + '\n');
       const latestProjectUpgrade = spawnSync(
@@ -169,7 +169,7 @@ describe('project installer', () => {
       );
       expect(latestProjectUpgrade.status, latestProjectUpgrade.stderr || latestProjectUpgrade.stdout).toBe(0);
       const latestProject = JSON.parse(await readFile(packagePath, 'utf8'));
-      expect(latestProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.7.1');
+      expect(latestProject.dependencies['@n0ctanedev/starlight-n0ct']).toBe('^1.8.0');
       currentPatchProject.dependencies['@n0ctanedev/starlight-n0ct'] = latestProject.dependencies['@n0ctanedev/starlight-n0ct'];
     }
 

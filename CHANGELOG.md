@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0
+
+- Use the PWA's full-colour app icon for Web Push notifications and a dedicated transparent monochrome icon for compact notification badges.
+- Sync unread Web Push notifications to the installed app's icon through the Badging API, clear the count when notifications are dismissed, and reset it when the app is opened.
+- Generate and install the monochrome badge asset for new PWA setups; upgrade all existing 1.x projects through the feature CLI without replacing customised files.
+
 ## 1.7.1
 
 - Keep browser-native PWA installation exclusive to the existing navbar control.
