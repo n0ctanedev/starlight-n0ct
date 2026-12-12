@@ -61,7 +61,7 @@ const serializedOptions = JSON.stringify(options).replace(/</g, '\\u003c');
       Enable notifications
     </button>
     <p class="n0ct-pwa-notifications-status" role="status" aria-live="polite" data-n0ct-notification-status>
-      {inline ? 'Connecting to the push service…' : 'Choose which updates you want to receive.'}
+      {inline ? 'Connecting to the push service…' : 'Choose which updates you want to receive. Pop-up alerts and app icon badges follow your device settings.'}
     </p>
   </div>
 </details>
@@ -289,7 +289,7 @@ const serializedOptions = JSON.stringify(options).replace(/</g, '\\u003c');
       return false;
     }
     if (Notification.permission === 'denied') {
-      setStatus('Notifications are blocked in browser settings. Allow them there, then return to this page.');
+      setStatus('Notifications are blocked in browser settings. Allow them there, then enable banners and app icon badges in your device notification settings.');
       return false;
     }
     try {
@@ -362,7 +362,7 @@ const serializedOptions = JSON.stringify(options).replace(/</g, '\\u003c');
         setStatus(error instanceof Error ? error.message : 'Could not connect this device to push notifications.');
       }
     } else if (Notification.permission === 'denied') {
-      setStatus('Notifications are blocked in browser settings.');
+      setStatus('Notifications are blocked in browser settings. Allow them there, then enable banners and app icon badges in your device notification settings.');
     } else {
       setStatus('Choose an update channel to request permission, or enable notifications after installing the app.');
     }
