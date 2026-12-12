@@ -309,9 +309,16 @@ void checkN0ctInstalled();
 
           if (options.manifestIconUrl) {
             const iconUrl = new URL(options.manifestIconUrl, 'https://n0ct.invalid');
+            const scopePath = new URL(options.scope ?? '/', 'https://n0ct.invalid')
+              .pathname.replace(/\/+$/, '');
+            const iconPathname = decodeURIComponent(iconUrl.pathname);
+            const outputIconPathname = scopePath &&
+              (iconPathname === scopePath || iconPathname.startsWith(`${scopePath}/`))
+              ? iconPathname.slice(scopePath.length)
+              : iconPathname;
             const iconOutputPath = join(
               outputDirectory,
-              decodeURIComponent(iconUrl.pathname.replace(/^\/+/, '')),
+              outputIconPathname.replace(/^\/+/, ''),
             );
             const iconDirectory = dirname(iconOutputPath);
             const iconUrlDirectory = iconUrl.pathname.slice(0, iconUrl.pathname.lastIndexOf('/')) || '';
