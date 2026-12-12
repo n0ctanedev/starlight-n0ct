@@ -113,7 +113,7 @@ sidebar: {
 },
 ```
 
-This is a N0ctane sidebar behavior option; it does not change or replace Starlight's native `collapsed` properties. It works with the recursive N0ctane sidebar in collapsible, list, and dropdown topic modes.
+This is a N0ctane behavior option rather than an item-level `collapsed` flag. It leaves native sidebar definitions untouched; while enabled, the active route determines which groups are open after navigation and takes precedence over their default `collapsed` values. It works with the recursive N0ctane sidebar in collapsible, list, and dropdown topic modes.
 
 ## Context-aware search
 
