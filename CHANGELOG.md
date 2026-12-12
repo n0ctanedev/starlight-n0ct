@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.5
+
+- Keep the browser's native PWA install promotion enabled by default instead of intercepting `beforeinstallprompt` for a custom header button.
+- Retain the N0ctane header install button as an explicit `integrations.pwa.installButton: true` opt-in and document Chrome's manifest requirements and browser-managed install flow.
+
 ## 1.6.4
 
 - Expose the contextual search and duplicate-result helpers through a browser-safe package subpath.
