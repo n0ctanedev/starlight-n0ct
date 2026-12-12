@@ -140,6 +140,9 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
               : pwaAssetUrl(pwaOptions.serviceWorker ?? 'sw.js'),
             scope: basePath,
             installButton: pwaOptions.installButton !== false,
+            manifestFile: pwaOptions.manifest ?? 'manifest.webmanifest',
+            manifestUrl: pwaAssetUrl(pwaOptions.manifest ?? 'manifest.webmanifest'),
+            site: astroConfig.site,
             notificationManifest: notificationSetup?.manifest,
           }));
         }

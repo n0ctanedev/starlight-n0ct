@@ -11,6 +11,12 @@ export interface N0ctPwaIntegrationOptions {
   scope?: string;
   /** Show a header action that opens the browser's native install confirmation when available. Defaults to true. */
   installButton?: boolean;
+  /** Public manifest filename, relative to the build output directory. */
+  manifestFile?: string;
+  /** Base-path-aware URL to the public manifest. */
+  manifestUrl?: string;
+  /** Canonical site origin from Astro config, used to resolve the manifest and app ID. */
+  site?: string;
   /** Static RSS and hardcoded announcement sources consumed by the service worker. */
   notificationManifest?: N0ctPwaNotificationsManifest;
 }
@@ -130,16 +136,51 @@ syncN0ctInstallButtons();
 
         if (scripts.length) injectScript('page', scripts.join('\n'));
       },
-      ...(options.notificationManifest ? {
-        'astro:build:done': async ({ dir }) => {
-          const outputDirectory = fileURLToPath(dir);
+      'astro:build:done': async ({ dir }) => {
+        const outputDirectory = fileURLToPath(dir);
+
+        if (options.site && options.manifestFile && options.manifestUrl) {
+          const manifestPath = join(outputDirectory, options.manifestFile.replace(/^[/\\\\]+/, ''));
+          const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as Record<string, any>;
+          const manifestUrl = new URL(options.manifestUrl, options.site).href;
+          const manifestId = new URL(
+            typeof manifest.id === 'string'
+              ? manifest.id
+              : typeof manifest.start_url === 'string'
+                ? manifest.start_url
+                : './',
+            manifestUrl,
+          ).href;
+          const relatedApplications = Array.isArray(manifest.related_applications)
+            ? manifest.related_applications
+            : [];
+          const alreadyDeclared = relatedApplications.some((app: Record<string, unknown>) => {
+            if (app.platform !== 'webapp') return false;
+            try {
+              return (typeof app.url === 'string' && new URL(app.url, manifestUrl).href === manifestUrl) ||
+                (typeof app.id === 'string' && new URL(app.id, manifestUrl).href === manifestId);
+            } catch {
+              return false;
+            }
+          });
+
+          if (!alreadyDeclared) {
+            manifest.related_applications = [
+              ...relatedApplications,
+              { platform: 'webapp', url: manifestUrl, id: manifestId },
+            ];
+            await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+          }
+        }
+
+        if (options.notificationManifest) {
           await writeFile(
             join(outputDirectory, 'n0ct-notifications.json'),
             JSON.stringify(options.notificationManifest, null, 2) + '\n',
             'utf8',
           );
-        },
-      } : {}),
+        }
+      },
     },
   };
 }

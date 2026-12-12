@@ -16,12 +16,5 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
-  ],
-  "related_applications": [
-    {
-      "platform": "webapp",
-      "url": "/starlight-n0ct/manifest.webmanifest",
-      "id": "https://n0ctanedev.github.io/starlight-n0ct/"
-    }
   ]
 }

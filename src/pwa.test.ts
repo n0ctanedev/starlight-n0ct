@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -79,6 +79,37 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(injectScript).not.toHaveBeenCalled();
   });
 
+
+  it('adds a self-related app entry to the built manifest for installed-state detection', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'n0ct-pwa-manifest-'));
+    try {
+      const manifest = {
+        id: '/docs/',
+        start_url: './',
+        scope: './',
+        name: 'Docs',
+        related_applications: [],
+      };
+      await writeFile(join(directory, 'manifest.webmanifest'), JSON.stringify(manifest), 'utf8');
+
+      const integration = createN0ctPwaIntegration({
+        site: 'https://example.com',
+        manifestFile: 'manifest.webmanifest',
+        manifestUrl: '/docs/manifest.webmanifest',
+      });
+      const buildDone = integration.hooks['astro:build:done'];
+      await buildDone?.({ dir: pathToFileURL(directory + '/') } as never);
+
+      const written = JSON.parse(await readFile(join(directory, 'manifest.webmanifest'), 'utf8'));
+      expect(written.related_applications).toContainEqual({
+        platform: 'webapp',
+        url: 'https://example.com/docs/manifest.webmanifest',
+        id: 'https://example.com/docs/',
+      });
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
 
   it('writes the configured notification manifest into the production output', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'n0ct-pwa-notifications-'));
