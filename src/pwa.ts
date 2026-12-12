@@ -9,15 +9,15 @@ export interface N0ctPwaIntegrationOptions {
   serviceWorkerUrl?: string;
   /** Scope granted to the service worker. */
   scope?: string;
-  /** Whether to expose the deferred browser install prompt through the header button. */
+  /** Intercept the browser install promotion and expose it through the header button. Disabled by default. */
   installButton?: boolean;
   /** Static RSS and hardcoded announcement sources consumed by the service worker. */
   notificationManifest?: N0ctPwaNotificationsManifest;
 }
 
 /**
- * Register the generated service worker and bridge Chromium's deferred install
- * event to the N0ctane header button. No extra runtime dependency is required.
+ * Register the generated service worker. Leave Chromium's native install
+ * promotion untouched unless the legacy N0ctane header button is explicitly enabled.
  */
 export function createN0ctPwaIntegration(options: N0ctPwaIntegrationOptions = {}): AstroIntegration {
   return {
@@ -42,7 +42,7 @@ if ('serviceWorker' in navigator) {
 }`);
         }
 
-        if (options.installButton !== false) {
+        if (options.installButton === true) {
           scripts.push(`
 let n0ctDeferredInstallPrompt;
 const syncN0ctInstallButtons = () => {
