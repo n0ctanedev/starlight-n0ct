@@ -22,7 +22,8 @@
     "neon",
     "starter-template",
     "project-scaffolder",
-    "installer"
+    "installer",
+    "pwa-install"
   ],
   "sideEffects": [
     "dist/styles/theme.css"
