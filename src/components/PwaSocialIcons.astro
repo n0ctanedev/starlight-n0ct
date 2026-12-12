@@ -8,7 +8,7 @@ const pwa = runtime.pwa && typeof runtime.pwa === 'object' ? runtime.pwa : undef
 const notifications = pwa?.notifications?.enabled
   ? pwa.notifications as N0ctPwaNotificationsRuntime
   : false;
-const showInstallButton = Boolean(pwa && pwa.installButton !== false);
+const showInstallButton = Boolean(pwa && pwa.installButton === true);
 ---
 
 <DefaultSocialIcons />

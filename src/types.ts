@@ -87,7 +87,7 @@ export interface N0ctPwaConfig {
   manifest?: string;
   /** Public service worker filename. Set to `false` to disable offline caching. Defaults to `sw.js`. */
   serviceWorker?: string | false;
-  /** Show the N0ctane header install button when the browser exposes `beforeinstallprompt`. Defaults to true. */
+  /** Use the N0ctane header install button instead of the browser's automatic install UI. Defaults to false. */
   installButton?: boolean;
   /** Browser UI theme color. Defaults to `#0B0D17`. */
   themeColor?: string;
