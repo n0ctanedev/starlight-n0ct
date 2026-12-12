@@ -1,16 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.7.1
 
-- Fix the homepage PWA install action so hidden controls stay hidden, the default Hero action is correctly restored when installation is unavailable, and install clicks bypass client-side link navigation.
-- Render the homepage install action even when no standard Hero actions are configured, while respecting the PWA and install-button opt-outs.
+- Keep browser-native PWA installation exclusively in the navbar; leave the homepage on Starlight's native Hero component.
+- Preserve the existing navbar install prompt and installed-app detection.
 
 ## 1.7.0
 
-- Add a conditional **Install app** action to the homepage hero when the PWA is installable and not already installed; it replaces the default primary action and uses the same native browser prompt as the header control.
-- Hide install actions for installed PWAs using standalone-mode and related-app detection, and restore the normal homepage action when installation is unavailable.
 - Fix search result navigation so the main result card opens the best-matching Pagefind section instead of always starting at the top of the page.
 - Fix the CLI upgrade path so existing 1.6.x projects, including 1.6.4 and 1.6.5, can be upgraded to the current package release.
+- Hide the navbar install action for installed PWAs using standalone-mode and related-app detection.
 
 ## 1.6.5
 
