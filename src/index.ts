@@ -103,6 +103,10 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
     : undefined;
   const component = (name: string) => fileURLToPath(new URL(`./components/${name}.astro`, import.meta.url));
   const themeComponents: Record<string, string> = {
+    // Extend the native Hero only when PWA support is enabled, adding the install CTA on the home page.
+    ...(config.integrations?.pwa !== undefined && config.integrations.pwa !== false
+      ? { Hero: component('Hero') }
+      : {}),
     // Extend Starlight's native header without replacing its layout.
     SocialIcons: component('PwaSocialIcons'),
     // Blog and Versions both override ThemeSelect. The composed N0ctane
