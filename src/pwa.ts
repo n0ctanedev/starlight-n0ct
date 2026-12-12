@@ -353,6 +353,23 @@ void checkN0ctInstalled();
           }
         }
 
+        if (options.manifestFile && options.manifestFile !== 'manifest.webmanifest') {
+          const notificationWorkerPath = join(outputDirectory, 'n0ctane-notifications-sw.js');
+          try {
+            const worker = await readFile(notificationWorkerPath, 'utf8');
+            const manifestReference = "new URL('manifest.webmanifest', N0CT_PUSH_APP_ROOT)";
+            const updatedWorker = worker.replace(
+              manifestReference,
+              `new URL(${JSON.stringify(options.manifestFile)}, N0CT_PUSH_APP_ROOT)`,
+            );
+            if (updatedWorker !== worker) {
+              await writeFile(notificationWorkerPath, updatedWorker, 'utf8');
+            }
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+          }
+        }
+
         if (options.notificationManifest) {
           await writeFile(
             join(outputDirectory, 'n0ct-notifications.json'),
