@@ -340,11 +340,20 @@ void checkN0ctInstalled();
                 purpose: 'any',
               });
             }
+            const iconExtension = iconUrl.pathname.toLowerCase().split('.').pop();
+            const iconMimeType = ({
+              svg: 'image/svg+xml',
+              png: 'image/png',
+              jpg: 'image/jpeg',
+              jpeg: 'image/jpeg',
+              webp: 'image/webp',
+              ico: 'image/x-icon',
+            } as Record<string, string>)[iconExtension ?? ''] ?? 'application/octet-stream';
             manifest.icons = [
               {
                 src: options.manifestIconUrl,
                 sizes: 'any',
-                type: /\\.svg(?:$|\\?)/i.test(iconUrl.pathname) ? 'image/svg+xml' : 'image/*',
+                type: iconMimeType,
                 purpose: 'any',
               },
               ...generatedIconEntries,
