@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import DraftContentNotice from 'virtual:starlight/components/DraftContentNotice';
-import { PAGE_TITLE_ID } from '../constants';
 import { LinkButton } from '@astrojs/starlight/components';
 
 const runtime = (Astro.locals as any).n0ctane ?? {};
@@ -48,7 +47,7 @@ if (image) {
   {rawHtml && <div class="hero-html sl-flex" set:html={rawHtml} />}
   <div class="sl-flex stack">
     <div class="sl-flex copy">
-      <h1 id={PAGE_TITLE_ID} data-page-title set:html={title} />
+      <h1 id="_top" data-page-title set:html={title} />
       {data.draft && <DraftContentNotice />}
       {tagline && <div class="tagline" set:html={tagline} />}
     </div>
