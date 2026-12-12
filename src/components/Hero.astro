@@ -133,8 +133,12 @@ if (image) {
       color: var(--sl-color-gray-2);
     }
 
-    .actions [data-n0ct-pwa-install][hidden],
-    .actions [data-n0ct-pwa-install-fallback][hidden] {
+    :global(.hero .actions [data-n0ct-pwa-install][hidden]),
+    :global(.hero .actions [data-n0ct-pwa-install-fallback][hidden]) {
+      display: none !important;
+    }
+
+    :global(.hero .actions:has(> [data-n0ct-pwa-install]:only-child[hidden])) {
       display: none !important;
     }
 
