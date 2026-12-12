@@ -185,4 +185,10 @@ The Worker health endpoint is https://YOUR-WORKER.workers.dev/health. It should 
 
 ## Browser installation
 
-The browser controls native installation eligibility and presentation. The N0ctane **Install app** button appears after Chromium dispatches beforeinstallprompt; it cannot force the browser to display an install prompt. On iOS, use Safari's Share menu and **Add to Home Screen**.
+**Native browser installation is the default.** Starlight-N0ct does not cancel `beforeinstallprompt` or render a custom install banner/button unless `integrations.pwa.installButton` is explicitly set to `true`. Chromium can then show its own install UI, such as the install icon in the address bar/omnibox and its menu entry. On supported Android visits, Chrome may also show its native install promotion. The browser controls the timing and presentation.
+
+The browser reads the app name and icons directly from `manifest.webmanifest`; Starlight-N0ct does not create a second icon or custom install popup for this flow. For Chrome's automatic install promotion, serve the site over HTTPS and ensure the manifest contains `name` or `short_name`, `start_url`, a supported `display` value, and suitable 192x192 and 512x512 icons. Chrome also applies user-engagement heuristics, so the promotion may not appear immediately or on every visit. Visitors can still use the browser's **Install app** menu when automatic promotion is not shown.
+
+Set `integrations.pwa.installButton: true` only when you prefer the legacy N0ctane header button. That mode intercepts `beforeinstallprompt` with `preventDefault()` and opens the same browser install confirmation after the visitor clicks the header button, so it replaces the browser's automatic promotion with an app-owned control. It is opt-in.
+
+On iOS/iPadOS, where Chromium's `beforeinstallprompt` event is unavailable, use Safari's Share menu and **Add to Home Screen**.
