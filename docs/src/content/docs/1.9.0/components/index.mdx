@@ -1,0 +1,47 @@
+---
+title: Component library
+description: Every custom N0ctane documentation component, with examples and styling references.
+sidebar:
+  label: Overview
+topic: components
+---
+
+import DocCard from '@n0ctanedev/starlight-n0ct/components/docs/DocCard.astro';
+import DocGrid from '@n0ctanedev/starlight-n0ct/components/docs/DocGrid.astro';
+import Callout from '@n0ctanedev/starlight-n0ct/components/docs/Callout.astro';
+
+The component kit is intentionally small. Each component solves one documentation-layout problem and follows the active named theme and appearance mode.
+
+<Callout tone="tip" title="Copy the examples">
+  The examples below are real MDX usage. Open a component page for the full prop table, behavior, CSS selectors, and theme tokens.
+</Callout>
+
+<DocGrid columns={2}>
+  <DocCard title="Callout" eyebrow="Messaging" description="Semantic note, tip, warning, danger, and information panels." href="/components/callout/" />
+  <DocCard title="DocCard" eyebrow="Navigation" description="A linked or static card for guides, references, and related content." href="/components/doc-card/" />
+  <DocCard title="DocGrid" eyebrow="Layout" description="A responsive grid for cards and other MDX content." href="/components/doc-grid/" />
+  <DocCard title="FileTree" eyebrow="Structure" description="A theme-styled wrapper around Starlight's interactive file tree." href="/components/file-tree/" />
+  <DocCard title="Kbd" eyebrow="Input" description="A compact, theme-aware keyboard keycap." href="/components/kbd/" />
+  <DocCard title="Steps and Step" eyebrow="Guidance" description="Numbered instructions and a small list-item helper." href="/components/steps/" />
+  <DocCard title="Code frames and tabs" eyebrow="Code" description="Expressive Code frames, terminal headers, language tabs, and diffs." href="/components/code-frames/" />
+</DocGrid>
+
+## Components are composable
+
+Use the components where they help readers, not as decoration on every page. Cards work well for navigation, grids group related destinations, callouts highlight information that changes how a reader should proceed, and steps are best for ordered procedures.
+
+## Import paths
+
+All custom documentation components are exported from the package:
+
+~~~mdx
+import Callout from '@n0ctanedev/starlight-n0ct/components/docs/Callout.astro';
+import DocCard from '@n0ctanedev/starlight-n0ct/components/docs/DocCard.astro';
+import DocGrid from '@n0ctanedev/starlight-n0ct/components/docs/DocGrid.astro';
+import FileTree from '@n0ctanedev/starlight-n0ct/components/docs/FileTree.astro';
+import Kbd from '@n0ctanedev/starlight-n0ct/components/docs/Kbd.astro';
+import Step from '@n0ctanedev/starlight-n0ct/components/docs/Step.astro';
+import Steps from '@n0ctanedev/starlight-n0ct/components/docs/Steps.astro';
+~~~
+
+These are presentation components, not replacements for Starlight's semantic page structure. Native Starlight components such as Card, CardGrid, Tabs, Steps, and FileTree remain available and receive N0ctane styling where applicable.

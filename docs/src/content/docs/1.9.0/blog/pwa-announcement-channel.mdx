@@ -1,0 +1,25 @@
+---
+title: 'PWA announcements: from configuration to notification'
+description: How N0ctane turns configured announcements into opt-in updates for installed apps.
+date: 2026-12-11
+authors: [team]
+tags: [PWA, Notifications, Demo]
+excerpt: Follow an announcement from the demo configuration into the installed app's Updates channel.
+---
+
+Announcements in the N0ctane demo serve two purposes: they communicate useful site information and provide a real data source for testing the PWA notification system.
+
+The announcement integration renders the configured banners at the top of the documentation. Each entry can have its own visual variant, optional link, and visibility dates.
+
+The PWA notification manifest reads those same entries during the site build. When a visitor has enabled the **Updates** channel, the service worker compares the current announcement list with the previously seen entries and notifies about newly added content.
+
+## What to test
+
+1. Open the PWA integration page and enable **Updates** in notification preferences.
+2. Grant notification permission when the browser asks.
+3. Add a new announcement with a unique \`id\` to \`n0ct.config.mjs\`.
+4. Deploy the site and wait for a later notification check.
+
+The first check for a new subscriber establishes a baseline, so existing announcements are not delivered as a backlog. Newly published entries after that baseline are eligible for notification.
+
+The demo includes note, caution, and danger variants so the banner appearance and the notification's plain-text message can both be checked.

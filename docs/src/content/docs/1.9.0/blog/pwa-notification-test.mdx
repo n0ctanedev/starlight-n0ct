@@ -1,0 +1,24 @@
+---
+title: Testing PWA Web Push notifications
+description: A demo article for testing the GitHub webhook and Cloudflare Web Push pipeline.
+date: 2026-12-11
+authors: [team]
+tags: [PWA, Notifications, Demo]
+excerpt: Publish a new Blog item, complete a docs deployment, and receive a push notification while the app is closed.
+---
+
+This is a **Web Push test post** for the N0ctane demo site.
+
+The Blog notification channel reads the site's RSS feed after a successful documentation deployment webhook. The Cloudflare Worker compares the newly published feed with its last-seen state and sends a push notification for new entries.
+
+To test the flow:
+
+1. Deploy the Cloudflare Worker using the [PWA integration guide](/integrations/pwa/).
+2. Install the demo PWA, open its notification preferences, enable **News**, and grant notification permission.
+3. Publish a new Blog post and push it to the configured deployment branch.
+4. Wait for the documentation deployment workflow to complete successfully. GitHub then sends the configured workflow-run webhook to Cloudflare.
+5. Close the installed app. The push service can deliver the notification to the service worker while the app is closed.
+
+Existing RSS items are recorded as the initial baseline and are not sent as a backlog. Publish a new item after subscribing to test delivery.
+
+This article remains in the demo so the Blog RSS channel has a clear, reproducible test target.

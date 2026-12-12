@@ -1,0 +1,21 @@
+---
+title: 'PWA Web Push test: channel delivery'
+description: A separate Blog feed item for testing multiple News notifications after one successful deployment.
+date: 2026-12-11
+authors: [team]
+tags: [PWA, Web Push, Testing]
+excerpt: Verify that a second RSS item is detected independently and delivered through the News channel.
+---
+
+This is an additional **Blog channel test** for the N0ctane demo.
+
+It creates a distinct RSS entry so the Cloudflare Worker can be checked with multiple new Blog items in one deployment. The expected notification title is **News**, and the notification body should contain this article's title.
+
+Use it to verify:
+
+1. The Blog RSS feed contains this new item after GitHub Pages finishes deploying.
+2. The Worker detects it as a new item rather than treating the entire feed as one update.
+3. A subscribed device with **News** enabled receives a notification.
+4. Opening the notification takes the visitor to this article.
+
+This is test content, not a product announcement. It remains available while the Web Push demo is being exercised.
