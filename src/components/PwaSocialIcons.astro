@@ -1,5 +1,6 @@
 ---
 import DefaultSocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import { Icon } from 'astro-icon/components';
 import PwaNotifications from './PwaNotifications.astro';
 import type { N0ctPwaNotificationsRuntime } from '../pwa-notifications.js';
 
@@ -8,12 +9,13 @@ const pwa = runtime.pwa && typeof runtime.pwa === 'object' ? runtime.pwa : undef
 const notifications = pwa?.notifications?.enabled
   ? pwa.notifications as N0ctPwaNotificationsRuntime
   : false;
+const showShareButton = runtime.shareButton !== false;
 const showInstallButton = Boolean(pwa && pwa.installButton === true);
 ---
 
 <DefaultSocialIcons />
 
-{pwa && (
+{showShareButton && (
   <button
     class="noct-pwa-share print:hidden"
     type="button"
@@ -21,12 +23,7 @@ const showInstallButton = Boolean(pwa && pwa.installButton === true);
     aria-label="Share this page"
     title="Share this page"
   >
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="18" cy="5" r="3" />
-      <circle cx="6" cy="12" r="3" />
-      <circle cx="18" cy="19" r="3" />
-      <path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4" />
-    </svg>
+    <Icon name="lucide:share-2" aria-hidden="true" />
     <span>Share</span>
     <span class="noct-pwa-share-status" data-n0ct-share-status role="status" aria-live="polite"></span>
   </button>
@@ -38,11 +35,36 @@ const showInstallButton = Boolean(pwa && pwa.installButton === true);
   </button>
 )}
 
+{pwa && (
+  <dialog class="noct-pwa-install-dialog" data-n0ct-pwa-install-query-dialog aria-labelledby="noct-pwa-install-title">
+    <div class="noct-pwa-install-dialog-content">
+      <h2 id="noct-pwa-install-title">Install this app</h2>
+      <p>Install this documentation site for a focused, app-like experience and offline access to pages you have visited.</p>
+      <button
+        class="noct-pwa-install noct-pwa-install-dialog-action"
+        type="button"
+        data-n0ct-pwa-install
+        data-n0ct-pwa-install-query-action
+        hidden
+      >
+        Install app
+      </button>
+      <p class="noct-pwa-install-help" data-n0ct-pwa-install-help hidden>
+        This browser has not made its install prompt available yet. Open the browser menu and choose Install app or Add to Home Screen when that option is available.
+      </p>
+      <button class="noct-pwa-install-dismiss" type="button" data-n0ct-pwa-install-dismiss>
+        Not now
+      </button>
+    </div>
+  </dialog>
+)}
+
 {notifications && <PwaNotifications options={notifications} />}
 
 <style>
   .noct-pwa-share,
-  .noct-pwa-install {
+  .noct-pwa-install,
+  .noct-pwa-install-dismiss {
     min-height: 2.15rem;
     padding: .42rem .78rem;
     border: 1px solid var(--n0ct-border-strong, var(--n0ct-border));
@@ -62,31 +84,97 @@ const showInstallButton = Boolean(pwa && pwa.installButton === true);
     gap: .42rem;
   }
 
+  .noct-pwa-share :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
   .noct-pwa-share:hover,
-  .noct-pwa-install:hover {
+  .noct-pwa-install:hover,
+  .noct-pwa-install-dismiss:hover {
     border-color: var(--n0ct-text-accent);
     color: var(--n0ct-text-accent);
   }
 
   .noct-pwa-share:focus-visible,
-  .noct-pwa-install:focus-visible {
+  .noct-pwa-install:focus-visible,
+  .noct-pwa-install-dismiss:focus-visible {
     outline: 2px solid var(--n0ct-text-accent);
     outline-offset: 3px;
   }
 
   .noct-pwa-share-status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+    position: fixed;
+    z-index: 1000;
+    inset: auto 1.25rem 1.25rem auto;
+    max-width: min(24rem, calc(100vw - 2.5rem));
+    padding: .72rem 1rem;
+    border: 1px solid var(--n0ct-border-strong, var(--n0ct-border));
+    border-radius: .75rem;
+    color: var(--n0ct-text-primary);
+    background: var(--n0ct-surface-overlay, var(--n0ct-surface-elevated));
+    box-shadow: var(--n0ct-shadow-float, 0 12px 32px rgb(0 0 0 / .24));
+    font-size: .84rem;
+    font-weight: 650;
+    opacity: 0;
+    transform: translateY(.5rem);
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 160ms ease;
   }
 
-  .noct-pwa-install[hidden] {
+  .noct-pwa-share-status.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .noct-pwa-install[hidden],
+  .noct-pwa-install-help[hidden] {
     display: none;
+  }
+
+  .noct-pwa-install-dialog {
+    width: min(100% - 2rem, 28rem);
+    max-width: 28rem;
+    padding: 0;
+    border: 1px solid var(--n0ct-border-strong, var(--n0ct-border));
+    border-radius: 1rem;
+    color: var(--n0ct-text-primary);
+    background: var(--n0ct-surface-elevated);
+    box-shadow: var(--n0ct-shadow-popover, 0 1.25rem 3rem rgb(0 0 0 / .35));
+  }
+
+  .noct-pwa-install-dialog::backdrop {
+    background: rgb(4 6 14 / .68);
+    backdrop-filter: blur(3px);
+  }
+
+  .noct-pwa-install-dialog-content {
+    display: grid;
+    gap: .8rem;
+    padding: 1.35rem;
+  }
+
+  .noct-pwa-install-dialog h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .noct-pwa-install-dialog p {
+    margin: 0;
+    color: var(--n0ct-text-secondary);
+    line-height: 1.6;
+  }
+
+  .noct-pwa-install-dialog-action {
+    justify-self: start;
+  }
+
+  .noct-pwa-install-help {
+    font-size: .82rem;
+  }
+
+  .noct-pwa-install-dismiss {
+    justify-self: end;
+    background: transparent;
   }
 </style>
