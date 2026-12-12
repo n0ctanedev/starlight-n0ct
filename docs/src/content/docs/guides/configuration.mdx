@@ -39,6 +39,20 @@ export default defineConfig({
 
 Astro exposes this base path as `import.meta.env.BASE_URL`. N0ctane components such as `DocCard` use it to prefix root-relative internal links automatically. The optional `basePath` integration is separate: it rewrites supported Markdown and frontmatter links; it does not own or configure Astro's `site` or `base`.
 
+
+## Navbar sharing
+
+The navbar **Share** action is enabled by default and works whether or not PWA support is enabled. Set the top-level option to `false` to hide it:
+
+~~~js
+export default {
+  title: 'Project Docs',
+  shareButton: false,
+};
+~~~
+
+When `integrations.pwa` is enabled, shared links include the `n0ct-install=1` query parameter and open the site's install panel. Without PWA support, the action shares the clean current-page URL. On browsers that expose a native share sheet, N0ctane uses it; otherwise it copies the link and shows a confirmation toast.
+
 ## Sidebar topics
 
 The sidebar has three presentations:
