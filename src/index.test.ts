@@ -150,6 +150,18 @@ describe('N0ctane configuration expansion', () => {
     expect(() => normalizeN0ctConfig({ title: 'Docs', sidebar: { topicDisplay: 'tabs' as never } })).toThrow(/topicDisplay/);
   });
 
+  it('keeps autoCollapse separate from native Starlight sidebar properties', () => {
+    const config = n0ctane({
+      title: 'Docs',
+      sidebar: { autoCollapse: true, topics: ['chem'] },
+      integrations: { blog: false },
+    });
+
+    expect(config.sidebar).toEqual([
+      { label: 'Chem', items: [{ autogenerate: { directory: 'chem' } }] },
+    ]);
+  });
+
   it('rejects a custom Sidebar override in plugin-backed modes', () => {
     expect(() => n0ctane({
       title: 'Docs',
