@@ -9,7 +9,7 @@ const { sidebar } = Astro.locals.starlightRoute;
 const settings = (Astro.locals as any).n0ctane ?? {};
 ---
 <SidebarPersister>
-  <div class="n0ct-sidebar">
+  <div class="n0ct-sidebar" data-auto-collapse={settings.sidebar?.autoCollapse === true ? 'true' : undefined}>
     <slot name="before-nav" />
     {settings.sidebar?.topicDisplay === 'list' && (
       <div class="n0ct-sidebar-topic-switcher n0ct-sidebar-topic-switcher--list">
@@ -22,7 +22,7 @@ const settings = (Astro.locals as any).n0ctane ?? {};
       </div>
     )}
     <nav aria-label="Main navigation">
-      <SidebarSublist sublist={sidebar as any} nestedCount={0} />
+      <SidebarSublist sublist={sidebar as any} nestedCount={0} autoCollapse={settings.sidebar?.autoCollapse === true} />
     </nav>
   </div>
 </SidebarPersister>
@@ -32,7 +32,29 @@ const settings = (Astro.locals as any).n0ctane ?? {};
 
 <script>
   const mobileMenuMedia = window.matchMedia('(max-width: 49.999rem)');
-  const sidebarWindow = window as typeof window & { __n0ctSidebarMenuBound?: boolean };
+  const sidebarWindow = window as typeof window & {
+    __n0ctSidebarMenuBound?: boolean;
+    __n0ctSidebarAutoCollapseBound?: boolean;
+  };
+
+  if (!sidebarWindow.__n0ctSidebarAutoCollapseBound) {
+    sidebarWindow.__n0ctSidebarAutoCollapseBound = true;
+
+    function syncN0ctAutoCollapsedSidebar() {
+      const sidebar = document.querySelector<HTMLElement>('.n0ct-sidebar[data-auto-collapse="true"]');
+      if (!sidebar) return;
+
+      const activeLink = sidebar.querySelector<HTMLAnchorElement>('nav a[aria-current="page"]');
+      sidebar.querySelectorAll<HTMLDetailsElement>('nav details').forEach((group) => {
+        group.open = Boolean(activeLink && group.contains(activeLink));
+      });
+    }
+
+    const scheduleN0ctAutoCollapse = () => requestAnimationFrame(syncN0ctAutoCollapsedSidebar);
+    document.addEventListener('astro:after-swap', scheduleN0ctAutoCollapse);
+    document.addEventListener('astro:page-load', scheduleN0ctAutoCollapse);
+    syncN0ctAutoCollapsedSidebar();
+  }
 
   if (!sidebarWindow.__n0ctSidebarMenuBound) {
     sidebarWindow.__n0ctSidebarMenuBound = true;
