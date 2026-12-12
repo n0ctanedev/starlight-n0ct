@@ -195,7 +195,13 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 self.addEventListener('notificationclose', (event) => {
-  event.waitUntil(removeN0ctUnreadNotification(event.notification.tag));
+  event.waitUntil((async () => {
+    // Replacing an existing notification with the same tag also closes the old
+    // instance. Keep the unread entry if its replacement is still displayed.
+    const replacements = await self.registration.getNotifications({ tag: event.notification.tag });
+    if (replacements.length > 0) return;
+    await removeN0ctUnreadNotification(event.notification.tag);
+  })());
 });
 
 // The installed app sends this when it becomes visible, marking all accumulated
