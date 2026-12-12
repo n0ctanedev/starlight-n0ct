@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+
+- Add a conditional **Install app** action to the homepage hero when the PWA is installable and not already installed; it replaces the default primary action and uses the same native browser prompt as the header control.
+- Hide install actions for installed PWAs using standalone-mode and related-app detection, and restore the normal homepage action when installation is unavailable.
+- Fix search result navigation so the main result card opens the best-matching Pagefind section instead of always starting at the top of the page.
+- Fix the CLI upgrade path so existing 1.6.x projects, including 1.6.4 and 1.6.5, can be upgraded to the current package release.
+
 ## 1.6.5
 
 - Keep the browser's native PWA install promotion enabled by default instead of intercepting `beforeinstallprompt` for a custom header button.

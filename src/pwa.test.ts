@@ -44,6 +44,10 @@ expect(script).toContain("typeof navigator.getInstalledRelatedApps === 'function
 expect(script).toContain("app.platform === 'webapp'");
 expect(script).toContain('n0ctManifestUrl');
 expect(script).toContain('n0ctInstallCheckComplete');
+    expect(script).toContain("querySelectorAll('[data-n0ct-pwa-install-fallback]')");
+    expect(script).toContain('button.hidden = canInstall');
+    expect(script).toContain('target instanceof HTMLAnchorElement');
+
 expect(script).toContain('void checkN0ctInstalled()');
     expect(script).toContain("addEventListener('beforeinstallprompt'");
     expect(script).toContain('event.preventDefault()');
