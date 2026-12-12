@@ -81,6 +81,7 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
 <script>
   import {
     dedupeSearchResults,
+    getSearchResultTargetUrl,
     isSearchPathWithinPrefix,
     rankSearchResults,
   } from '../search-ranking.js';
@@ -385,8 +386,15 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
         // The complete primary row is one link, not a tiny title-only target.
         const mainLink = document.createElement('a');
         mainLink.className = 'n0ct-search-result-main';
-        mainLink.href = this.resultHref(data.url);
-        mainLink.setAttribute('aria-label', 'Open ' + data.title);
+        const primarySection = data.sub_results.find((section) =>
+          typeof section.url === 'string' && section.url.trim().length > 0
+        );
+        mainLink.href = this.resultHref(getSearchResultTargetUrl(data));
+        mainLink.setAttribute('aria-label', 'Open ' + data.title + (
+          primarySection?.title && primarySection.url !== data.url
+            ? ' at ' + primarySection.title
+            : ''
+        ));
         mainLink.setAttribute('data-search-link', '');
 
         const header = document.createElement('div');
@@ -409,10 +417,11 @@ const cancelLabel = Astro.locals.t('search.cancelLabel');
         }
         mainLink.append(header);
 
-        if (data.excerpt) {
+        const primaryExcerpt = primarySection?.excerpt || data.excerpt;
+        if (primaryExcerpt) {
           const excerpt = document.createElement('p');
           excerpt.className = 'n0ct-search-excerpt';
-          appendSafeExcerpt(excerpt, data.excerpt);
+          appendSafeExcerpt(excerpt, primaryExcerpt);
           mainLink.append(excerpt);
         }
         item.append(mainLink);

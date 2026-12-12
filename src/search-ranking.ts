@@ -180,6 +180,21 @@ export function isSearchPathWithinPrefix(value: string, prefix: string, basePath
   return normalizedPath === normalizedPrefix || normalizedPath.startsWith(normalizedPrefix + '/');
 }
 
+/**
+ * Use Pagefind's best matching section as the primary search result target.
+ * Pagefind guarantees at least one sub-result and uses heading URLs with
+ * fragments for matches inside a section. Fall back to the page URL for
+ * older indexes or malformed/empty section entries.
+ */
+export function getSearchResultTargetUrl<T extends {
+  url: string;
+  sub_results?: Array<{ url?: string }>;
+}>(result: T): string {
+  return result.sub_results?.find((section) =>
+    typeof section.url === 'string' && section.url.trim().length > 0
+  )?.url ?? result.url;
+}
+
 type SearchSection = {
   url: string;
   title?: string;

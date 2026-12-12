@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SEARCH_PRIORITY,
   dedupeSearchResults,
+  getSearchResultTargetUrl,
   isSearchPathWithinPrefix,
   normalizeN0ctSearchConfig,
   normalizeSearchPath,
@@ -9,6 +10,27 @@ import {
 } from './search-ranking.js';
 
 const results = (urls: string[]) => urls.map((url) => ({ url }));
+
+describe('Pagefind result targets', () => {
+  it('opens the best matching section instead of the top of the page', () => {
+    expect(getSearchResultTargetUrl({
+      url: '/guides/astro/',
+      sub_results: [
+        { url: '/guides/astro/#configuration', title: 'Configuration' },
+        { url: '/guides/astro/#deployment', title: 'Deployment' },
+      ],
+    })).toBe('/guides/astro/#configuration');
+  });
+
+  it('falls back to the page URL when the index has no usable section URL', () => {
+    expect(getSearchResultTargetUrl({
+      url: '/guides/astro/',
+      sub_results: [{ url: '' }, {}],
+    })).toBe('/guides/astro/');
+    expect(getSearchResultTargetUrl({ url: '/guides/astro/' }))
+      .toBe('/guides/astro/');
+  });
+});
 
 describe('N0ctane contextual search ranking', () => {
   it('uses same-page, same-directory, nearest-parent, then global priority', () => {
