@@ -63,9 +63,6 @@ const syncN0ctInstallButtons = () => {
   document.querySelectorAll('[data-n0ct-pwa-install]').forEach((button) => {
     button.hidden = !canInstall;
   });
-  document.querySelectorAll('[data-n0ct-pwa-install-fallback]').forEach((button) => {
-    button.hidden = canInstall;
-  });
 };
 const checkN0ctInstalled = async () => {
   if (n0ctIsStandalone()) {
