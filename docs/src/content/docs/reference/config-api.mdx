@@ -90,13 +90,13 @@ Pagefind ranking accepts `pageLength`, `termFrequency`, `termSimilarity`, and `d
 | Property | Type | Purpose |
 |---|---|---|
 | topicDisplay | collapsible, list, dropdown | Select native groups, upstream list, or dropdown |
-| autoCollapse | boolean | false | After navigation, expand only groups containing the current page and close other groups |
+| autoCollapse | boolean | false | Keep only groups containing the current page expanded after navigation; ignore saved desktop group-open states while preserving sidebar scroll position |
 | topics | N0ctSidebarTopic[] | Root topics, shorthand directories, or manual groups |
 | topicOptions.exclude | string[] | Route patterns excluded from plugin-backed topic routing |
 | topicOptions.topics | `Record<string, string[]>` | Map otherwise-unlisted route patterns to topic IDs |
 | extra | N0ctNativeSidebarItem[] | Append native Starlight entries |
 
-A topic may be a directory string or an object with label, id, icon, link, directory, autogenerate, items, collapsed, badge, attrs, and translations. A string such as guides creates a title-cased group with children generated from that content directory. The single `icon` property accepts a Starlight built-in icon name and is rendered consistently in collapsible, list, and dropdown modes. Directory topics automatically associate their `index.mdx` landing route with the correct topic, including when the route ID ends in `/index`. When the Blog integration is enabled, N0ctane automatically excludes its configured prefix from Sidebar Topics routing in list/dropdown modes. Blog posts should also use `sidebar.hidden: true` so they stay out of the native Starlight docs sidebar.
+A topic may be a directory string or an object with label, id, icon, link, directory, autogenerate, items, collapsed, badge, attrs, and translations. When `autoCollapse` is enabled, previously opened groups are not restored on desktop, so stale session state cannot reopen sibling chapters. Starlight's sidebar scroll position is still restored, and mobile behavior remains unchanged. A string such as guides creates a title-cased group with children generated from that content directory. The single `icon` property accepts a Starlight built-in icon name and is rendered consistently in collapsible, list, and dropdown modes. Directory topics automatically associate their `index.mdx` landing route with the correct topic, including when the route ID ends in `/index`. When the Blog integration is enabled, N0ctane automatically excludes its configured prefix from Sidebar Topics routing in list/dropdown modes. Blog posts should also use `sidebar.hidden: true` so they stay out of the native Starlight docs sidebar.
 
 ## Footer and icons
 
