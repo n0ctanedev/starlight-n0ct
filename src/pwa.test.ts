@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { createN0ctPwaIntegration } from './pwa.js';
+import { buildN0ctShareUrl, createN0ctPwaIntegration } from './pwa.js';
 
 describe('N0ctane PWA integration', () => {
   it('injects the optional header install bridge when explicitly enabled', () => {
@@ -26,6 +26,10 @@ describe('N0ctane PWA integration', () => {
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('navigator.canShare(shareData)'));
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('navigator.share(shareData)'));
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('n0ctCopyShareUrl'));
+    const script = injectScript.mock.calls[0]?.[1] as string;
+    expect(script).toContain("url.searchParams.set('n0ct-install', '1')");
+    expect(script).toContain('Link copied to clipboard');
+    expect(script).toContain("status.classList.add('is-visible')");
   });
 
   it('enables the browser-native install action by default', () => {
@@ -79,18 +83,54 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(script).not.toContain('data-n0ct-pwa-install');
   });
 
-  it('renders the share action only inside the PWA header integration', async () => {
+  it('renders the share action independently from PWA support and allows it to be hidden', async () => {
     const component = await readFile(new URL('./components/PwaSocialIcons.astro', import.meta.url), 'utf8');
-    expect(component).toContain('{pwa && (');
+    expect(component).toContain('const showShareButton = runtime.shareButton !== false');
+    expect(component).toContain('{showShareButton && (');
     expect(component).toContain('data-n0ct-pwa-share');
-    expect(component).toContain('Share this page');
+    expect(component).toContain('data-n0ct-share-status');
+    expect(component).toContain('Link copied');
     expect(component).toContain('<DefaultSocialIcons />');
+    expect(component).toContain('data-n0ct-pwa-install-query-dialog');
+    expect(component).toContain('data-n0ct-pwa-install-query-action');
   });
 
-  it('uses separate full-colour and monochrome icons and keeps app badges in sync', async () => {
+  it('builds clean non-PWA share links and install-request PWA share links', () => {
+    const page = 'https://example.com/docs/page/?lang=en#section';
+    expect(buildN0ctShareUrl(page, false)).toBe(page);
+    expect(buildN0ctShareUrl(page, true)).toBe(
+      'https://example.com/docs/page/?lang=en&n0ct-install=1#section',
+    );
+    expect(buildN0ctShareUrl('https://example.com/?n0ct-install=1&x=2', false)).toBe(
+      'https://example.com/?x=2',
+    );
+  });
+
+  it('opens the query-triggered install panel and keeps the real browser prompt user-activated', () => {
+    const injectScript = vi.fn();
+    const integration = createN0ctPwaIntegration({
+      shareButton: true,
+      installButton: false,
+      installQueryParameter: true,
+    });
+    const setup = integration.hooks['astro:config:setup'];
+    setup?.({ command: 'build', injectScript } as never);
+    const script = injectScript.mock.calls[0]?.[1] as string;
+    expect(script).toContain("get('n0ct-install') === '1'");
+    expect(script).toContain("dialog.showModal()");
+    expect(script).toContain('data-n0ct-pwa-install-query-dialog');
+    expect(script).toContain('await navigator.install()');
+    expect(script).toContain('await installPrompt.prompt()');
+    expect(script).toContain('n0ctInstallQueryPending');
+  });
+
+  it('reuses the configured SVG favicon for notification icon and badge surfaces', async () => {
     const worker = await readFile(new URL('../assets/n0ctane-notifications-sw.js', import.meta.url), 'utf8');
-    expect(worker).toContain("new URL('pwa-192.png', N0CT_PUSH_APP_ROOT)");
-    expect(worker).toContain("new URL('pwa-badge-72.png', N0CT_PUSH_APP_ROOT)");
+    expect(worker).toContain("new URL('manifest.webmanifest', N0CT_PUSH_APP_ROOT)");
+    expect(worker).toContain("icon: iconUrl, badge: iconUrl");
+    expect(worker).toContain("new URL('favicon.svg', N0CT_PUSH_APP_ROOT)");
+    expect(worker).not.toContain('pwa-192.png');
+    expect(worker).not.toContain('pwa-badge-72.png');
     expect(worker).toContain('self.navigator?.setAppBadge');
     expect(worker).toContain('self.navigator.clearAppBadge');
     expect(worker).toContain("addEventListener('notificationclose'");
@@ -134,6 +174,28 @@ expect(script).toContain('void checkN0ctInstalled()');
         url: 'https://example.com/docs/manifest.webmanifest',
         id: 'https://example.com/docs/',
       });
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('writes the configured SVG favicon into the production manifest', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'n0ct-pwa-icon-'));
+    try {
+      await writeFile(join(directory, 'manifest.webmanifest'), JSON.stringify({ icons: [] }), 'utf8');
+      const integration = createN0ctPwaIntegration({
+        manifestFile: 'manifest.webmanifest',
+        manifestIconUrl: '/docs/favicons/brand.svg',
+      });
+      const buildDone = integration.hooks['astro:build:done'];
+      await buildDone?.({ dir: pathToFileURL(directory + '/') } as never);
+      const written = JSON.parse(await readFile(join(directory, 'manifest.webmanifest'), 'utf8'));
+      expect(written.icons).toEqual([{
+        src: '/docs/favicons/brand.svg',
+        sizes: 'any',
+        type: 'image/svg+xml',
+        purpose: 'any',
+      }]);
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
