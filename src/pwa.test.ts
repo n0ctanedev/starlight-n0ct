@@ -324,6 +324,8 @@ expect(script).toContain('void checkN0ctInstalled()');
 
   it('reuses the configured SVG favicon for notification icon and badge surfaces', async () => {
     const worker = await readFile(new URL('../assets/n0ctane-notifications-sw.js', import.meta.url), 'utf8');
+    const demoWorker = await readFile(new URL('../docs/public/n0ctane-notifications-sw.js', import.meta.url), 'utf8');
+    expect(demoWorker).toBe(worker);
     expect(worker).toContain("new URL('manifest.webmanifest', N0CT_PUSH_APP_ROOT)");
     expect(worker).toContain("icon: iconUrl, badge: iconUrl");
     expect(worker).toContain("new URL('favicon.svg', N0CT_PUSH_APP_ROOT)");
