@@ -1,5 +1,6 @@
 import type { AstroIntegration } from 'astro';
 import { readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { N0ctPwaNotificationsManifest } from './pwa-notifications.js';
@@ -316,8 +317,7 @@ void checkN0ctInstalled();
             const iconUrlDirectory = iconUrl.pathname.slice(0, iconUrl.pathname.lastIndexOf('/')) || '';
             let sharp: typeof import('sharp').default;
             try {
-              const sharpModule = await import('sharp');
-              sharp = sharpModule.default;
+              sharp = createRequire(import.meta.resolve('astro'))('sharp') as typeof import('sharp').default;
             } catch {
               throw new Error(
                 'PWA icon fallback generation requires the optional "sharp" package. Install sharp in your site project, then rebuild so N0ctane can rasterize your configured favicon into the 192x192 and 512x512 Chromium install icons.',
