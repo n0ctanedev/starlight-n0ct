@@ -28,6 +28,7 @@ const showInstallButton = Boolean(pwa && pwa.installButton === true);
       <path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4" />
     </svg>
     <span>Share</span>
+    <span class="noct-pwa-share-status" data-n0ct-share-status role="status" aria-live="polite"></span>
   </button>
 )}
 
@@ -62,10 +63,27 @@ const showInstallButton = Boolean(pwa && pwa.installButton === true);
   }
 
   .noct-pwa-share:hover,
+  .noct-pwa-install:hover {
+    border-color: var(--n0ct-text-accent);
+    color: var(--n0ct-text-accent);
+  }
+
   .noct-pwa-share:focus-visible,
   .noct-pwa-install:focus-visible {
     outline: 2px solid var(--n0ct-text-accent);
     outline-offset: 3px;
+  }
+
+  .noct-pwa-share-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .noct-pwa-install[hidden] {
