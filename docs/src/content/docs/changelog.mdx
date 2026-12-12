@@ -3,6 +3,12 @@ title: Changelog
 description: Release history for Starlight-N0ct.
 ---
 
+## v1.9.0 — Native page sharing
+
+- Add a **Share** action to the right side of the navbar whenever PWA support is enabled.
+- Check `navigator.canShare()` before calling `navigator.share()`, with a copy-link fallback for unsupported browsers or share data.
+- Share the current page title, description, and URL using the operating system's native share sheet.
+
 ## v1.8.0 — Branded push notifications and app icon badges
 
 - Show the PWA's full-colour icon in system notifications and a dedicated monochrome badge in compact notification surfaces.

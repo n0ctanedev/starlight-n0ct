@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0
+
+- Add a conditional **Share** action to the right-side navbar whenever PWA support is enabled.
+- Query native sharing support with `navigator.canShare()` before invoking `navigator.share()`; copy the current page URL when native sharing is unavailable or the data is unsupported.
+- Share the current document title, description, and page URL without requiring a separate share backend.
+
 ## 1.8.0
 
 - Use the PWA's full-colour app icon for Web Push notifications and a dedicated transparent monochrome icon for compact notification badges.

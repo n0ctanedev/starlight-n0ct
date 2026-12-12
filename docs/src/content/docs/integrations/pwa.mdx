@@ -166,6 +166,14 @@ The docs deployment workflow and the Worker deployment workflow are separate:
 
 GitHub Pages is static hosting and cannot run the webhook receiver or send push messages by itself. Cloudflare hosts the backend and KV subscription store.
 
+## Share the current page
+
+When PWA support is enabled, a **Share** action appears beside the social actions on the right side of the navbar. It is available in both regular browser tabs and installed PWAs; the site does not need a separate share backend or an active service worker.
+
+The action shares the current page's title, meta description, and URL. On supported browsers it first queries `navigator.canShare(shareData)` to verify that the data can be shared, then calls `navigator.share(shareData)` directly from the button click to open the operating system's native share sheet. When the Web Share API is unavailable or the browser cannot share that data, the action copies the page URL instead. Cancelling the native share sheet does not trigger the copy fallback.
+
+Native sharing requires a secure context (HTTPS) and browser/OS support. The copy-link fallback is used where native sharing is not available.
+
 ## Visitor preferences and install permissions
 
 Visitors can choose the notification channels they want. There is no polling interval setting because the server sends notifications in response to successful deployment webhooks.

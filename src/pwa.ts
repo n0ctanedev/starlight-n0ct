@@ -35,6 +35,69 @@ export function createN0ctPwaIntegration(options: N0ctPwaIntegrationOptions = {}
         if (command !== 'build') return;
 
         const scripts: string[] = [];
+        scripts.push(`
+const n0ctSharePageData = () => ({
+  title: document.title,
+  text: document.querySelector('meta[name="description"]')?.getAttribute('content') || document.title,
+  url: window.location.href,
+});
+const n0ctCopyShareUrl = async (url) => {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(url);
+      return;
+    } catch {
+      // Fall through to the older copy mechanism if clipboard permission is denied.
+    }
+  }
+  const field = document.createElement('textarea');
+  field.value = url;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.append(field);
+  field.select();
+  const copied = document.execCommand('copy');
+  field.remove();
+  if (!copied) throw new Error('Clipboard access is unavailable.');
+};
+if (!window.__n0ctPwaShareListener) {
+  window.__n0ctPwaShareListener = true;
+  document.addEventListener('click', async (event) => {
+    const button = event.target instanceof Element
+      ? event.target.closest('[data-n0ct-pwa-share]')
+      : null;
+    if (!button || button.hasAttribute('disabled')) return;
+    event.preventDefault();
+    const shareData = n0ctSharePageData();
+    button.setAttribute('disabled', '');
+    try {
+      // Query the browser's native sharing capability before opening its share sheet.
+      const canUseNativeShare = typeof navigator.share === 'function' &&
+        (typeof navigator.canShare !== 'function' || navigator.canShare(shareData));
+      if (canUseNativeShare) {
+        await navigator.share(shareData);
+      } else {
+        await n0ctCopyShareUrl(shareData.url);
+        const status = button.querySelector('[data-n0ct-share-status]');
+        if (status) status.textContent = 'Link copied';
+      }
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+      console.warn('[N0ctane PWA] Native sharing failed; trying to copy the page link.', error);
+      try {
+        await n0ctCopyShareUrl(shareData.url);
+        const status = button.querySelector('[data-n0ct-share-status]');
+        if (status) status.textContent = 'Link copied';
+      } catch (copyError) {
+        console.warn('[N0ctane PWA] Could not share or copy the page link.', copyError);
+      }
+    } finally {
+      button.removeAttribute('disabled');
+    }
+  });
+}
+`);
         if (options.serviceWorkerUrl) {
           scripts.push(`
 if ('serviceWorker' in navigator) {

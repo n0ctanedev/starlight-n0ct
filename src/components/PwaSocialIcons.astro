@@ -13,6 +13,25 @@ const showInstallButton = Boolean(pwa && pwa.installButton === true);
 
 <DefaultSocialIcons />
 
+{pwa && (
+  <button
+    class="noct-pwa-share print:hidden"
+    type="button"
+    data-n0ct-pwa-share
+    aria-label="Share this page"
+    title="Share this page"
+  >
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4" />
+    </svg>
+    <span>Share</span>
+    <span class="noct-pwa-share-status" data-n0ct-share-status role="status" aria-live="polite"></span>
+  </button>
+)}
+
 {showInstallButton && (
   <button class="noct-pwa-install print:hidden" type="button" data-n0ct-pwa-install hidden>
     Install app
@@ -22,6 +41,7 @@ const showInstallButton = Boolean(pwa && pwa.installButton === true);
 {notifications && <PwaNotifications options={notifications} />}
 
 <style>
+  .noct-pwa-share,
   .noct-pwa-install {
     min-height: 2.15rem;
     padding: .42rem .78rem;
@@ -35,14 +55,35 @@ const showInstallButton = Boolean(pwa && pwa.installButton === true);
     cursor: pointer;
   }
 
+  .noct-pwa-share {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .42rem;
+  }
+
+  .noct-pwa-share:hover,
   .noct-pwa-install:hover {
     border-color: var(--n0ct-text-accent);
     color: var(--n0ct-text-accent);
   }
 
+  .noct-pwa-share:focus-visible,
   .noct-pwa-install:focus-visible {
     outline: 2px solid var(--n0ct-text-accent);
     outline-offset: 3px;
+  }
+
+  .noct-pwa-share-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .noct-pwa-install[hidden] {
