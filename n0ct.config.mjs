@@ -9,6 +9,7 @@ const config = {
   description: 'A modern, readable documentation theme for Astro Starlight.',
   sidebar: {
     topicDisplay: 'dropdown',
+    autoCollapse: true,
     topics: [
       { label: 'Start here', id: 'start', icon: 'lucide:rocket', link: '/getting-started/', items: ['getting-started', 'contributing', 'changelog'] },
       { label: 'Guides', id: 'guides', icon: 'lucide:book-open', link: '/guides' },

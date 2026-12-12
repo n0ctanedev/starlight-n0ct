@@ -12,9 +12,9 @@ interface Entry {
   entries?: Entry[];
   collapsed?: boolean;
 }
-interface Props { sublist: Entry[]; nestedCount?: number }
+interface Props { sublist: Entry[]; nestedCount?: number; autoCollapse?: boolean }
 
-const { sublist, nestedCount = 0 } = Astro.props;
+const { sublist, nestedCount = 0, autoCollapse = false } = Astro.props;
 const splitIcon = (label: string) => {
   const match = label.match(/^\[([^\]]+)\]\s*/);
   return { icon: match?.[1], text: match ? label.slice(match[0].length) : label };
@@ -29,7 +29,7 @@ const hasCurrent = (entry: Entry): boolean =>
       const active = hasCurrent(entry);
       return (
         <li class:list={['n0ct-sidebar-group', active && 'is-active']}>
-          <details open={active || !entry.collapsed}>
+          <details open={active || (!autoCollapse && !entry.collapsed)}>
             <summary>
               {parsed.icon && <Icon name={parsed.icon} class="n0ct-sidebar-icon" />}
               <span class="n0ct-sidebar-label">{parsed.text}</span>
@@ -37,7 +37,7 @@ const hasCurrent = (entry: Entry): boolean =>
               <svg class="n0ct-sidebar-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
             </summary>
             <SidebarRestorePoint />
-            <Astro.self sublist={entry.entries ?? []} nestedCount={nestedCount + 1} />
+            <Astro.self sublist={entry.entries ?? []} nestedCount={nestedCount + 1} autoCollapse={autoCollapse} />
           </details>
         </li>
       );

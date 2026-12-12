@@ -81,7 +81,10 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
           favicon: config.favicon ?? '/favicon.svg',
           shareButton: config.shareButton !== false,
           footer: config.footer ?? {},
-          sidebar: { topicDisplay: config.sidebar?.topicDisplay ?? 'collapsible' },
+          sidebar: {
+            topicDisplay: config.sidebar?.topicDisplay ?? 'collapsible',
+            autoCollapse: config.sidebar?.autoCollapse === true,
+          },
           versioning: config.versioning ?? false,
           search: normalizeN0ctSearchConfig(config.search, { tagsEnabled: Boolean(config.integrations?.tags) }),
           integrations: {

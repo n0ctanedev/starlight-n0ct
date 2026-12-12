@@ -107,6 +107,7 @@ const config = {
 
   sidebar: {
     topicDisplay: 'collapsible',
+    autoCollapse: true, // Keep only the active page's sidebar path expanded.
     topics: ['guides', 'reference'],
   },
 
