@@ -326,7 +326,7 @@ void checkN0ctInstalled();
             const faviconBytes = await readFile(iconOutputPath);
             const generatedIconEntries = [];
             for (const size of [192, 512]) {
-              const filename = `pwa-${size}.png`;
+              const filename = `n0ctane-pwa-${size}.png`;
               const outputPath = join(iconDirectory, filename);
               const png = await sharp(faviconBytes, { density: Math.max(size, 192) })
                 .resize(size, size, { fit: 'contain' })
