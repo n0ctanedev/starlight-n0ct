@@ -43,8 +43,12 @@ const n0ctSharePageData = () => ({
 });
 const n0ctCopyShareUrl = async (url) => {
   if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(url);
-    return;
+    try {
+      await navigator.clipboard.writeText(url);
+      return;
+    } catch {
+      // Fall through to the older copy mechanism if clipboard permission is denied.
+    }
   }
   const field = document.createElement('textarea');
   field.value = url;
