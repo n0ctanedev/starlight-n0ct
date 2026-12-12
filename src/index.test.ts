@@ -28,9 +28,14 @@ describe('N0ctane configuration expansion', () => {
   it('adds the conditional homepage install action only when PWA support is enabled', () => {
     const enabled = n0ctane({ title: 'Docs', integrations: { blog: false, pwa: {} } });
     const disabled = n0ctane({ title: 'Docs', integrations: { blog: false, pwa: false } });
+    const installActionDisabled = n0ctane({
+      title: 'Docs',
+      integrations: { blog: false, pwa: { installButton: false } },
+    });
 
     expect(enabled.components?.Hero).toContain('/components/Hero.astro');
     expect(disabled.components?.Hero).toBeUndefined();
+    expect(installActionDisabled.components?.Hero).toBeUndefined();
   });
 
   it('installs contextual search by default and preserves the native opt-out', () => {
