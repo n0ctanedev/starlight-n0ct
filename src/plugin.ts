@@ -91,7 +91,7 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
             blog: blogEnabled ? { title: blogTitle, prefix: blogPrefix } : false,
           },
           pwa: pwaEnabled ? {
-            installButton: pwaOptions.installButton !== false,
+            installButton: pwaOptions.installButton === true,
             notifications: notificationSetup?.runtime ?? false,
           } : false,
           theme: {
@@ -139,7 +139,7 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
               ? undefined
               : pwaAssetUrl(pwaOptions.serviceWorker ?? 'sw.js'),
             scope: basePath,
-            installButton: pwaOptions.installButton !== false,
+            installButton: pwaOptions.installButton === true,
             notificationManifest: notificationSetup?.manifest,
           }));
         }
