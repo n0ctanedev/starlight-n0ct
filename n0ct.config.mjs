@@ -93,6 +93,7 @@ const config = {
     mermaid: {},
     // Enable installability, offline support, and opt-in PWA update notifications.
     pwa: {
+      installButton: true,
       notifications: {
         push: { endpoint: "https://n0ctane-pwa-push.n0ctanedev.workers.dev" },
         blog: { sender: 'News' },

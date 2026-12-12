@@ -25,7 +25,7 @@ describe('N0ctane PWA integration', () => {
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining("addEventListener('astro:page-load', syncN0ctInstallButtons)"));
   });
 
-  it('keeps the browser-native install promotion by default', () => {
+  it('enables the browser-native install action by default', () => {
     const injectScript = vi.fn();
     const integration = createN0ctPwaIntegration({
       serviceWorkerUrl: '/docs/sw.js',
@@ -38,8 +38,29 @@ describe('N0ctane PWA integration', () => {
     expect(injectScript).toHaveBeenCalledOnce();
     const script = injectScript.mock.calls[0]?.[1] as string;
     expect(script).toContain('register("/docs/sw.js"');
+    expect(script).toContain('scope: "/docs/"');
+    expect(script).toContain("typeof navigator.install === 'function'");
+    expect(script).toContain("addEventListener('beforeinstallprompt'");
+    expect(script).toContain('event.preventDefault()');
+    expect(script).toContain('await navigator.install()');
+    expect(script).toContain('await installPrompt.prompt()');
+    expect(script).toContain("addEventListener('astro:page-load', syncN0ctInstallButtons)");
+  });
+
+  it('can disable the in-page install action explicitly', () => {
+    const injectScript = vi.fn();
+    const integration = createN0ctPwaIntegration({
+      serviceWorkerUrl: '/docs/sw.js',
+      installButton: false,
+    });
+    const setup = integration.hooks['astro:config:setup'];
+
+    setup?.({ command: 'build', injectScript } as never);
+
+    expect(injectScript).toHaveBeenCalledOnce();
+    const script = injectScript.mock.calls[0]?.[1] as string;
+    expect(script).toContain('register("/docs/sw.js"');
     expect(script).not.toContain('beforeinstallprompt');
-    expect(script).not.toContain('preventDefault');
     expect(script).not.toContain('data-n0ct-pwa-install');
   });
 

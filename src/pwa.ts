@@ -9,15 +9,15 @@ export interface N0ctPwaIntegrationOptions {
   serviceWorkerUrl?: string;
   /** Scope granted to the service worker. */
   scope?: string;
-  /** Intercept the browser install promotion and expose it through the header button. Disabled by default. */
+  /** Show a header action that opens the browser's native install confirmation when available. Defaults to true. */
   installButton?: boolean;
   /** Static RSS and hardcoded announcement sources consumed by the service worker. */
   notificationManifest?: N0ctPwaNotificationsManifest;
 }
 
 /**
- * Register the generated service worker. Leave Chromium's native install
- * promotion untouched unless the legacy N0ctane header button is explicitly enabled.
+ * Register the generated service worker and expose browser-managed installation
+ * through a user-activated header action when the current browser supports it.
  */
 export function createN0ctPwaIntegration(options: N0ctPwaIntegrationOptions = {}): AstroIntegration {
   return {
@@ -42,49 +42,68 @@ if ('serviceWorker' in navigator) {
 }`);
         }
 
-        if (options.installButton === true) {
+        if (options.installButton !== false) {
           scripts.push(`
 let n0ctDeferredInstallPrompt;
+let n0ctAppInstalled = false;
+const n0ctIsStandalone = () =>
+  window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const n0ctHasNativeInstall = () => typeof navigator.install === 'function';
 const syncN0ctInstallButtons = () => {
+  const canInstall = !n0ctAppInstalled && !n0ctIsStandalone() &&
+    (n0ctHasNativeInstall() || Boolean(n0ctDeferredInstallPrompt));
   document.querySelectorAll('[data-n0ct-pwa-install]').forEach((button) => {
-    button.hidden = !n0ctDeferredInstallPrompt;
+    button.hidden = !canInstall;
   });
 };
 window.addEventListener('beforeinstallprompt', (event) => {
+  // Prefer the newer Web Install API when the browser provides it.
+  if (n0ctHasNativeInstall()) return;
   event.preventDefault();
   n0ctDeferredInstallPrompt = event;
   syncN0ctInstallButtons();
 });
 document.addEventListener('astro:page-load', syncN0ctInstallButtons);
-syncN0ctInstallButtons();
-window.addEventListener('appinstalled', () => {
-  n0ctDeferredInstallPrompt = undefined;
-  document.querySelectorAll('[data-n0ct-pwa-install]').forEach((button) => {
-    button.hidden = true;
-  });
-});
 if (!window.__n0ctPwaInstallListener) {
   window.__n0ctPwaInstallListener = true;
   document.addEventListener('click', async (event) => {
     const target = event.target instanceof Element
       ? event.target.closest('[data-n0ct-pwa-install]')
       : null;
-    if (!target || !n0ctDeferredInstallPrompt) return;
+    if (!target || target.hasAttribute('disabled')) return;
 
+    const useNativeInstall = n0ctHasNativeInstall();
     const installPrompt = n0ctDeferredInstallPrompt;
-    n0ctDeferredInstallPrompt = undefined;
+    if (!useNativeInstall && !installPrompt) return;
+
+    if (!useNativeInstall) n0ctDeferredInstallPrompt = undefined;
     target.setAttribute('disabled', '');
     try {
-      await installPrompt.prompt();
-      await installPrompt.userChoice;
+      if (useNativeInstall) {
+        // Opens the browser-managed confirmation UI from this user gesture.
+        await navigator.install();
+        n0ctAppInstalled = true;
+      } else {
+        // Fallback for Chromium versions without navigator.install().
+        await installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        if (choice?.outcome === 'accepted') n0ctAppInstalled = true;
+      }
     } catch (error) {
-      console.warn('[N0ctane PWA] Could not open the install prompt.', error);
+      console.warn('[N0ctane PWA] Could not open the browser install prompt.', error);
     } finally {
       target.removeAttribute('disabled');
-      target.hidden = true;
+      syncN0ctInstallButtons();
     }
   });
-}`);
+}
+window.addEventListener('appinstalled', () => {
+  n0ctAppInstalled = true;
+  n0ctDeferredInstallPrompt = undefined;
+  syncN0ctInstallButtons();
+});
+syncN0ctInstallButtons();
+`);
         }
 
         if (scripts.length) injectScript('page', scripts.join('\n'));
