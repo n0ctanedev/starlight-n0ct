@@ -108,7 +108,7 @@ try {
   assert.ok(pwaManifest.icons.some((icon) =>
     icon.type === 'image/svg+xml' && icon.src.endsWith('favicon.svg')
   ));
-  assert.equal(pwaManifest.icons.some((icon) => /pwa-.*\\.png$/i.test(icon.src)), false);
+  assert.equal(pwaManifest.icons.some((icon) => /\\.png$/i.test(icon.src)), false);
   const generatedWorker = await readFile(join(starter, 'public/sw.js'), 'utf8');
   assert.match(generatedWorker, /importScripts\(['"]\.\/n0ctane-notifications-sw\.js['"]\)/);
   const generatedNotificationWorker = await readFile(join(starter, 'public/n0ctane-notifications-sw.js'), 'utf8');
