@@ -25,7 +25,7 @@ describe('N0ctane configuration expansion', () => {
     expect(config.plugins?.some((plugin) => plugin.name === 'starlight-codeblocks')).toBe(true);
   });
 
-  it('keeps PWA installation in the navbar and leaves the native homepage Hero untouched', () => {
+  it('keeps PWA installation in the navbar only', () => {
     const enabled = n0ctane({ title: 'Docs', integrations: { blog: false, pwa: {} } });
 
     expect(enabled.components?.Hero).toBeUndefined();
