@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import DraftContentNotice from 'virtual:starlight/components/DraftContentNotice';
 import { PAGE_TITLE_ID } from '../constants';
-import LinkButton from '../user-components/LinkButton.astro';
+import { LinkButton } from '@astrojs/starlight/components';
 
 const runtime = (Astro.locals as any).n0ctane ?? {};
 const { data } = Astro.locals.starlightRoute.entry;
