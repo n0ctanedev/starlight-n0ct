@@ -428,8 +428,6 @@ export interface N0ctConfig {
   sidebar?: {
     /** Use Starlight's default collapsible sidebar, the upstream topic list, or its dropdown component. */
     topicDisplay?: 'collapsible' | 'list' | 'dropdown';
-    /** After navigation, keep only groups containing the current page expanded, overriding each group's default collapsed state. Ignores previously saved desktop group-open state while preserving sidebar scroll restoration. Defaults to false. */
-    autoCollapse?: boolean;
     topics?: N0ctSidebarTopic[];
     /** Options forwarded to starlight-sidebar-topics (list/dropdown modes only). */
     topicOptions?: N0ctSidebarTopicsPluginOptions;

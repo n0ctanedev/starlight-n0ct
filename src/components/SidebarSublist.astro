@@ -1,7 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
 import SidebarRestorePoint from '@astrojs/starlight/components/SidebarRestorePoint.astro';
-import { isSidebarGroupOpen, shouldRestorePersistedSidebarGroups } from './sidebar-auto-collapse.ts';
 
 interface Entry {
   type: 'link' | 'group';
@@ -13,16 +12,15 @@ interface Entry {
   entries?: Entry[];
   collapsed?: boolean;
 }
-interface Props { sublist: Entry[]; nestedCount?: number; autoCollapse?: boolean }
+interface Props { sublist: Entry[]; nestedCount?: number }
 
-const { sublist, nestedCount = 0, autoCollapse = false } = Astro.props;
+const { sublist, nestedCount = 0 } = Astro.props;
 const splitIcon = (label: string) => {
   const match = label.match(/^\[([^\]]+)\]\s*/);
   return { icon: match?.[1], text: match ? label.slice(match[0].length) : label };
 };
 const hasCurrent = (entry: Entry): boolean =>
   entry.type === 'link' ? Boolean(entry.isCurrent) : Boolean(entry.entries?.some(hasCurrent));
-const restorePersistedGroups = shouldRestorePersistedSidebarGroups(autoCollapse);
 ---
 <ul class:list={['n0ct-sidebar-list', nestedCount > 0 && 'n0ct-sidebar-list--nested']}>
   {sublist.map((entry) => {
@@ -31,15 +29,15 @@ const restorePersistedGroups = shouldRestorePersistedSidebarGroups(autoCollapse)
       const active = hasCurrent(entry);
       return (
         <li class:list={['n0ct-sidebar-group', active && 'is-active']}>
-          <details open={isSidebarGroupOpen(active, entry.collapsed, autoCollapse)}>
+          <details open={active || !entry.collapsed}>
             <summary>
               {parsed.icon && <Icon name={parsed.icon} class="n0ct-sidebar-icon" />}
               <span class="n0ct-sidebar-label">{parsed.text}</span>
               {entry.badge && <span class:list={['n0ct-sidebar-badge', `n0ct-badge--${entry.badge.variant ?? 'default'}`, entry.badge.class]}>{entry.badge.text}</span>}
               <svg class="n0ct-sidebar-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
             </summary>
-            {restorePersistedGroups && <SidebarRestorePoint />}
-            <Astro.self sublist={entry.entries ?? []} nestedCount={nestedCount + 1} autoCollapse={autoCollapse} />
+            <SidebarRestorePoint />
+            <Astro.self sublist={entry.entries ?? []} nestedCount={nestedCount + 1} />
           </details>
         </li>
       );
