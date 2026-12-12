@@ -39,6 +39,8 @@ describe('N0ctane PWA integration', () => {
     const script = injectScript.mock.calls[0]?.[1] as string;
     expect(script).toContain('register("/docs/sw.js"');
     expect(script).toContain('scope: "/docs/"');
+    expect(script).toContain("typeof navigator.clearAppBadge === 'function'");
+    expect(script).toContain("document.addEventListener('visibilitychange'");
     expect(script).toContain("typeof navigator.install === 'function'");
 expect(script).toContain("typeof navigator.getInstalledRelatedApps === 'function'");
 expect(script).toContain("app.platform === 'webapp'");
@@ -72,6 +74,16 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(script).toContain('register("/docs/sw.js"');
     expect(script).not.toContain('beforeinstallprompt');
     expect(script).not.toContain('data-n0ct-pwa-install');
+  });
+
+  it('uses separate full-colour and monochrome icons and keeps app badges in sync', async () => {
+    const worker = await readFile(new URL('../assets/n0ctane-notifications-sw.js', import.meta.url), 'utf8');
+    expect(worker).toContain("new URL('pwa-192.png', N0CT_PUSH_APP_ROOT)");
+    expect(worker).toContain("new URL('pwa-badge-72.png', N0CT_PUSH_APP_ROOT)");
+    expect(worker).toContain('self.navigator?.setAppBadge');
+    expect(worker).toContain('self.navigator.clearAppBadge');
+    expect(worker).toContain("addEventListener('notificationclose'");
+    expect(worker).toContain('getNotifications()');
   });
 
   it('does not register a worker or install listener in development', () => {
