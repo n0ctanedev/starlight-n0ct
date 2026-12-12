@@ -29,7 +29,7 @@ The generated public files are:
 | n0ctane-notifications-sw.js | Web Push event and notification-click handlers |
 | offline.html | Self-contained offline fallback |
 
-The manifest uses the root `favicon` configured in `n0ct.config.mjs` (or `/favicon.svg` when omitted). At build time, the package updates the manifest icon entry to that same path. The notification worker reads the manifest and reuses its icon for both the notification artwork and compact badge, so there is no separate generated PNG badge to drift from the favicon.
+The manifest uses the root `favicon` configured in `n0ct.config.mjs` (or `/favicon.svg` when omitted). At build time, the package keeps that SVG in the manifest and rasterizes the same source into 192×192 and 512×512 PNG fallbacks. Those two build-output files satisfy Chromium's documented installability requirements; they are exact derivatives of your configured favicon, not separate artwork. The notification worker reads the manifest and reuses the SVG for both the notification artwork and compact badge, so there is no separate generated notification badge to drift from the favicon.
 
 ### Notification icons and installed-app badges
 
