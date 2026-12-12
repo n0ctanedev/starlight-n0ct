@@ -79,6 +79,7 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
           : 'blog';
         const runtimeSettings = {
           favicon: config.favicon ?? '/favicon.svg',
+          shareButton: config.shareButton !== false,
           footer: config.footer ?? {},
           sidebar: { topicDisplay: config.sidebar?.topicDisplay ?? 'collapsible' },
           versioning: config.versioning ?? false,
@@ -123,7 +124,9 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
 
         if (pwaEnabled) {
           const manifestPath = pwaAssetUrl(pwaOptions.manifest ?? 'manifest.webmanifest');
-          const appleTouchIcon = pwaAssetUrl(pwaOptions.appleTouchIcon ?? 'pwa-192.png');
+          const appleTouchIcon = typeof pwaOptions.appleTouchIcon === 'string'
+            ? pwaAssetUrl(pwaOptions.appleTouchIcon)
+            : undefined;
           const themeColor = pwaOptions.themeColor ?? '#0B0D17';
           updateConfig({
             head: [
@@ -131,21 +134,27 @@ export function createN0ctanePlugin(config: N0ctConfig): StarlightPlugin {
               { tag: 'link', attrs: { rel: 'manifest', href: manifestPath } },
               { tag: 'meta', attrs: { name: 'theme-color', content: themeColor } },
               { tag: 'meta', attrs: { name: 'apple-mobile-web-app-capable', content: 'yes' } },
-              { tag: 'link', attrs: { rel: 'apple-touch-icon', href: appleTouchIcon } },
+              ...(appleTouchIcon ? [{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: appleTouchIcon } }] : []),
             ],
           });
-          addIntegration(createN0ctPwaIntegration({
-            serviceWorkerUrl: pwaOptions.serviceWorker === false
-              ? undefined
-              : pwaAssetUrl(pwaOptions.serviceWorker ?? 'sw.js'),
-            scope: basePath,
-            installButton: pwaOptions.installButton !== false,
-            manifestFile: pwaOptions.manifest ?? 'manifest.webmanifest',
-            manifestUrl: pwaAssetUrl(pwaOptions.manifest ?? 'manifest.webmanifest'),
-            site: astroConfig.site,
-            notificationManifest: notificationSetup?.manifest,
-          }));
         }
+
+        // Page sharing is independent from PWA support. PWA-enabled share links
+        // include the install-query parameter; ordinary sites share the clean URL.
+        addIntegration(createN0ctPwaIntegration({
+          serviceWorkerUrl: pwaEnabled && pwaOptions.serviceWorker !== false
+            ? pwaAssetUrl(pwaOptions.serviceWorker ?? 'sw.js')
+            : undefined,
+          scope: basePath,
+          shareButton: config.shareButton !== false,
+          installButton: pwaEnabled && pwaOptions.installButton !== false,
+          installQueryParameter: pwaEnabled,
+          manifestFile: pwaEnabled ? pwaOptions.manifest ?? 'manifest.webmanifest' : undefined,
+          manifestUrl: pwaEnabled ? pwaAssetUrl(pwaOptions.manifest ?? 'manifest.webmanifest') : undefined,
+          manifestIconUrl: pwaEnabled ? pwaAssetUrl(config.favicon ?? '/favicon.svg') : undefined,
+          site: astroConfig.site,
+          notificationManifest: notificationSetup?.manifest,
+        }));
         // Tailwind v4 is installed as an Astro integration so consumers do not
         // have to repeat the Vite plugin setup in their own astro.config.mjs.
         addIntegration({
