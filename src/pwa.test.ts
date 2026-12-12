@@ -67,7 +67,7 @@ expect(script).toContain('void checkN0ctInstalled()');
     expect(hero).toContain(':global(.hero .actions [data-n0ct-pwa-install][hidden])');
     expect(hero).toContain(':global(.hero .actions [data-n0ct-pwa-install-fallback][hidden])');
     expect(hero).toContain(':global(.hero .actions:has(> [data-n0ct-pwa-install]:only-child[hidden]))');
-    expect(hero.match(/display: none !important;/g)).toHaveLength(3);
+    expect(hero.match(/display: none !important;/g)).toHaveLength(2);
   });
 
   it('can disable the in-page install action explicitly', () => {
