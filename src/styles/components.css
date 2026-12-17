@@ -36,7 +36,7 @@
   border-inline-start: 3px solid var(--callout-accent);
   border-radius: var(--n0ct-radius-md);
   background: linear-gradient(
-    135deg,
+    to bottom right,
     color-mix(in srgb, var(--callout-accent) 17%, var(--n0ct-surface)) 0%,
     color-mix(in srgb, var(--callout-accent) 10%, var(--n0ct-surface)) 43%,
     color-mix(in srgb, var(--callout-accent) 3%, var(--n0ct-surface)) 100%
