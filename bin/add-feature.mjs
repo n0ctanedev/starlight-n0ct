@@ -8,7 +8,7 @@ import { scaffoldPwaAssets } from './pwa-assets.mjs';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageData = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
-const integrationNames = ['basePath', 'announcement', 'kbd', 'llmsTxt', 'scrollToTop', 'llmActions', 'sidebarSwipe', 'linksValidator', 'tags', 'imageZoom', 'quiz', 'codeblocks', 'katex', 'mermaid', 'pwa'];
+const integrationNames = ['basePath', 'announcement', 'kbd', 'llmsTxt', 'scrollToTop', 'llmActions', 'sidebarSwipe', 'linksValidator', 'tags', 'astroGallery', 'quiz', 'codeblocks', 'katex', 'mermaid', 'pwa'];
 
 function skipString(text, start) {
   const quote = text[start];
@@ -257,12 +257,13 @@ function addFeatureDependencies(pkg, feature) {
     codeblocks: ['starlight-codeblocks'],
     katex: ['@astrojs/markdown-remark', '@astrojs/markdown-satteri', 'katex', 'rehype-katex', 'remark-math', 'satteri', 'satteri-katex'],
     mermaid: ['astro-mermaid', 'mermaid'],
+    astroGallery: ['astro-gallery'],
   }[feature] ?? [];
+  const optionalVersions = { 'astro-gallery': '^1.5.0' };
   pkg.dependencies ||= {};
   for (const dependency of dependencies) {
-    if (packageData.dependencies[dependency]) {
-      pkg.dependencies[dependency] = packageData.dependencies[dependency];
-    }
+    const version = packageData.dependencies[dependency] ?? optionalVersions[dependency];
+    if (version) pkg.dependencies[dependency] = version;
   }
   if (feature === 'katex' && packageData.overrides?.katex) {
     pkg.overrides ||= {};
@@ -404,12 +405,17 @@ export function setPwaPushEndpoint(configText, endpoint) {
 }
 
 export async function addFeature(options) {
-  const feature = String(options.feature || '').trim();
+  const requestedFeature = String(options.feature || '').trim();
+  const feature = requestedFeature === 'astro-gallery' ? 'astroGallery' : requestedFeature;
   const directory = resolve(options.directory || '.');
   const configPath = join(directory, 'n0ct.config.mjs');
   const packagePath = join(directory, 'package.json');
   if (!existsSync(configPath) || !existsSync(packagePath)) {
     throw new Error('Run n0ct add inside an initialized N0ctane project with n0ct.config.mjs and package.json.');
+  }
+  if (feature === 'imageZoom') {
+    console.log('Image Zoom is part of Starlight-N0ct core and is always enabled. No changes are needed.');
+    return;
   }
   if (feature !== 'blog' && feature !== 'versioning' && !integrationNames.includes(feature)) {
     throw new Error('Unknown feature ' + feature + '. Supported: blog, versioning, ' + integrationNames.join(', ') + '.');
@@ -529,7 +535,7 @@ export async function addFeature(options) {
   if (feature === 'katex' || feature === 'mermaid') {
     await updateAstroConfig(directory);
   }
-  if (['tags', 'quiz', 'codeblocks', 'katex', 'mermaid', 'pwa'].includes(feature)) {
+  if (['tags', 'quiz', 'codeblocks', 'katex', 'mermaid', 'pwa', 'astroGallery'].includes(feature)) {
     addFeatureDependencies(pkg, feature);
   }
   await writeFile(configPath, config, 'utf8');

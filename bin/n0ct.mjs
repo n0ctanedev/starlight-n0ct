@@ -27,8 +27,10 @@ Usage:
 
 Features:
   blog, versioning, basePath, announcement, kbd, llmsTxt,
-  scrollToTop, llmActions, sidebarSwipe, linksValidator, imageZoom,
-  tags, quiz, codeblocks, katex, mermaid, pwa
+  scrollToTop, llmActions, sidebarSwipe, linksValidator,
+  astro-gallery, tags, quiz, codeblocks, katex, mermaid, pwa
+
+Image Zoom is included in the core feature set and is always enabled.
 
 Options:
   --yes, -y              Use recommended defaults without prompts
@@ -331,7 +333,7 @@ async function promptForAnswers(defaults, enabledByDefault, yes, requestedTempla
       { value: 'linksValidator', label: 'Link validator', description: 'Check local documentation links during production builds.' },
       { value: 'blog', label: 'Blog', description: 'Add posts, tags, author pages, RSS, and reading-time metadata.' },
       { value: 'tags', label: 'Page tags', description: 'Add tags frontmatter to pages, display tag chips, and boost tag matches in search.' },
-      { value: 'imageZoom', label: 'Image zoom', description: 'Open documentation images in an accessible zoom viewer.' },
+      { value: 'astroGallery', label: 'Astro Gallery', description: 'Add image galleries, EXIF timelines, photo maps, and a full travel publication.' },
       { value: 'quiz', label: 'Interactive quizzes', description: 'Add self-marking quizzes, progress tracking, and results to MDX pages.' },
       { value: 'codeblocks', label: 'Advanced code blocks', description: 'Enable annotations, line states, code tabs, runnable examples, and more.' },
       { value: 'katex', label: 'KaTeX + mhchem', description: 'Render inline/block equations and chemical notation in Markdown and MDX.' },
@@ -417,7 +419,7 @@ function createN0ctConfig(answers) {
         }
       : false,
     tags: enabled.has('tags') ? {} : false,
-    imageZoom: enabled.has('imageZoom') ? {} : false,
+    astroGallery: enabled.has('astroGallery') ? {} : false,
     quiz: enabled.has('quiz') ? {} : false,
     codeblocks: enabled.has('codeblocks') ? {} : false,
     katex: enabled.has('katex') ? {} : false,
@@ -553,6 +555,7 @@ function packageVersions() {
     // The content config registers docsVersionsLoader so versioning can be enabled later.
     'starlight-versions': versionsVersion,
     'starlight-quiz': dependency('starlight-quiz', '^1.0.3'),
+    'astro-gallery': '^1.5.0',
     'starlight-codeblocks': dependency('starlight-codeblocks', '^1.4.1'),
     '@astrojs/markdown-remark': dependency('@astrojs/markdown-remark', '^7.4.12'),
     'astro-mermaid': dependency('astro-mermaid', '^2.2.0'),
@@ -656,7 +659,6 @@ async function main() {
     'llmsTxt',
     'scrollToTop',
     'sidebarSwipe',
-    'imageZoom',
     'quiz',
     'codeblocks',
     'katex',
@@ -705,7 +707,9 @@ async function main() {
       ...(themePackage.overrides?.katex ? { katex: themePackage.overrides.katex } : {}),
     },
     dependencies: Object.fromEntries(
-      Object.entries(packageVersions()).filter(([name]) => name !== 'vite'),
+      Object.entries(packageVersions()).filter(([name]) =>
+        name !== 'vite' && (name !== 'astro-gallery' || answers.enabledIntegrations.includes('astroGallery')),
+      ),
     ),
     devDependencies: { vite: packageVersions().vite },
   };

@@ -470,25 +470,20 @@
   background: var(--n0ct-interactive-hover) !important;
 }
 
-.expressive-code .frame .header > .scb-tabs-list > [role='tab'][aria-selected='true'] {
+ .expressive-code .frame .header > .scb-tabs-list > [role='tab'][aria-selected='true'] {
   margin-block-start: 0 !important;
   border: 0 !important;
-  border-radius: 0 !important;
+  border-radius: 0.58rem 0.58rem 0 0 !important;
   color: var(--n0ct-code-tabs-active-text) !important;
   background: var(--n0ct-code-tabs-active-bg) !important;
   font-weight: 700 !important;
   box-shadow: var(--n0ct-shadow-tab);
 }
 
+ .expressive-code .frame .header > .scb-tabs-list > [role='tab'][aria-selected='true']::before,
 .expressive-code .frame .header > .scb-tabs-list > [role='tab'][aria-selected='true']::after {
-  position: absolute;
-  inset-inline: 0.55rem;
-  inset-block-end: 0;
-  height: 2px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--n0ct-gradient-divider);
-  content: '';
+  display: none !important;
+  content: none !important;
 }
 
 /* Keep the Expressive Code title tab shape, but move its accent from the top edge to an underline. */

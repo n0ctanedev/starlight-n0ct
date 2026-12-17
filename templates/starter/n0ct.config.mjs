@@ -46,7 +46,7 @@ const config = {
     linksValidator: false,
     blog: false,
     tags: false,
-    imageZoom: {},
+    astroGallery: false,
     quiz: {},
     codeblocks: {},
     katex: {},

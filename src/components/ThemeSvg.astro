@@ -1,10 +1,13 @@
 ---
+import { Zoom } from 'starlight-image-zoom/components';
+
 interface Props {
   svg: string;
   idPrefix?: string;
+  label?: string;
 }
 
-const { svg, idPrefix } = Astro.props;
+const { svg, idPrefix, label = 'Zoomable diagram' } = Astro.props;
 
 // Inline SVG so it can inherit the active N0ct palette. Remove an XML
 // declaration because it is not valid inside the HTML document body.
@@ -34,7 +37,9 @@ const themedSvg = source
     `${attr}=${quote}#${idMap.get(id) ?? id}${quote}`);
 ---
 
-<div class="theme-adaptive-svg" set:html={themedSvg} />
+<Zoom label={label}>
+  <div class="theme-adaptive-svg" set:html={themedSvg} />
+</Zoom>
 
 <style>
 .theme-adaptive-svg {
