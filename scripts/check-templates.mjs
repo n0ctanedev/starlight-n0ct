@@ -29,6 +29,9 @@ async function scaffold(name, template, extraArgs = []) {
     cli, 'init', directory, '--yes', '--no-install', '--template', template, ...extraArgs,
   ], packageRoot);
 
+  assert.equal(await exists(join(directory, '.gitignore')), true, `${name} template must include .gitignore`);
+  const ignore = await readFile(join(directory, '.gitignore'), 'utf8');
+  assert.match(ignore, /node_modules/);
   const configPath = join(directory, 'n0ct.config.mjs');
   const config = await readFile(configPath, 'utf8');
   assert.match(config, /(^|\n)\s*title:/);
@@ -106,8 +109,14 @@ try {
   await addFeature({ feature: 'versioning', directory: starter, versionSlug: '1.0.0', install: false });
   await addFeature({ feature: 'linksValidator', directory: starter, install: false });
   await addFeature({ feature: 'tags', directory: starter, install: false });
+  await addFeature({ feature: 'imageZoom', directory: starter, install: false });
+  await addFeature({ feature: 'astro-gallery', directory: starter, install: false });
   await addFeature({ feature: 'pwa', directory: starter, install: false });
   const pwaConfig = await readFile(join(starter, 'n0ct.config.mjs'), 'utf8');
+  const galleryPackage = JSON.parse(await readFile(join(starter, 'package.json'), 'utf8'));
+  assert.match(pwaConfig, /astroGallery:\s*\{\}/);
+  assert.doesNotMatch(pwaConfig, /imageZoom:/);
+  assert.equal(galleryPackage.dependencies['astro-gallery'], '^1.5.0');
   const pwaManifest = JSON.parse(await readFile(join(starter, 'public/manifest.webmanifest'), 'utf8'));
   assert.match(pwaConfig, /pwa: \{\}/);
   assert.equal(pwaManifest.display, 'standalone');

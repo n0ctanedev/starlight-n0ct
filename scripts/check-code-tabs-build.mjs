@@ -84,4 +84,9 @@ for (const check of topicSidebarChecks) {
   }
 }
 
-console.log('[sidebar-topics] Verified topic-specific sidebars and preserved Blog links on all demo topic roots.');
+const imageShowcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'images', 'index.html'), 'utf8');
+for (const feature of ['JustifiedGallery', 'ImageGallery', 'EditorialGallery', 'SlideshowGallery', 'CarouselGallery', 'AccordionGallery', 'ImageTimeline', 'MapGallery', 'Expedition']) {
+  if (!imageShowcase.includes(feature)) throw new Error(`[image-showcase] Missing ${feature} from the rendered image features page.`);
+}
+
+console.log('[sidebar-topics] Verified topic sidebars, code tabs, and the rendered image-feature showcase.');

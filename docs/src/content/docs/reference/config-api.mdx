@@ -120,7 +120,7 @@ Footer links accept label, link, and optional newTab. Footer icon links accept i
 
 ## Integrations
 
-Each integration entry accepts false or an options object. The available keys include basePath, announcement, kbd, llmsTxt, scrollToTop, llmActions, sidebarSwipe, linksValidator, tags, blog, imageZoom, and pwa. Page tags use `integrations.tags: {}` and require `n0ctTagsSchema` to be merged into the docs collection; `n0ct add tags` handles this for existing projects. N0ctane forwards options to the upstream plugin where applicable; see the [integration reference](/reference/integrations/).
+Each integration entry accepts false or an options object. The available keys include basePath, announcement, kbd, llmsTxt, scrollToTop, llmActions, sidebarSwipe, linksValidator, tags, blog, astroGallery, and pwa. Image Zoom is always enabled by the core package; the legacy `imageZoom` key is accepted for older configurations but no longer controls it. Page tags use `integrations.tags: {}` and require `n0ctTagsSchema` to be merged into the docs collection; `n0ct add tags` handles this for existing projects. N0ctane forwards options to the upstream plugin where applicable; see the [integration reference](/reference/integrations/).
 
 PWA notifications are configured by N0ctane and can subscribe to the Blog RSS feed and hardcoded announcement list:
 
