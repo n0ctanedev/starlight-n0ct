@@ -65,7 +65,7 @@ const config = {
       },
     },
     tags: false,
-    imageZoom: {},
+    astroGallery: false,
     quiz: {},
     codeblocks: {},
     katex: {},

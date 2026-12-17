@@ -21,6 +21,7 @@ const config = {
   },
   versioning: {
     versions: [
+      { slug: '2.1.0', label: 'v2.1.0', redirect: 'same-page' },
       { slug: '2.0.3', label: 'v2.0.3', redirect: 'same-page' },
       { slug: '2.0.1', label: 'v2.0.1', redirect: 'same-page' },
       { slug: '2.0.0', label: 'v2.0.0', redirect: 'same-page' },
@@ -29,7 +30,7 @@ const config = {
       { slug: '1.4.0', label: 'v1.4.0', redirect: 'same-page' },
       { slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' },
     ],
-    current: { label: 'v2.1.0', redirect: 'same-page' },
+    current: { label: 'v2.2.0', redirect: 'same-page' },
     exclude: ['blog/**'],
   },
   search: {
@@ -112,7 +113,13 @@ const config = {
         },
       },
     },
-    imageZoom: {},
+    astroGallery: {
+      imagesDir: 'assets/showcase/gallery',
+      locale: 'en-GB',
+      thumbWidth: 800,
+      fullWidth: 1600,
+      imageFormat: 'webp',
+    },
     quiz: {},
     codeblocks: {},
     katex: {},

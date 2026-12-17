@@ -4,3 +4,8 @@ scripts/
 coverage/
 *.config.ts
 tsconfig.json
+
+# npm omits dotfiles by default; include the ignore rules shipped with each template.
+!templates/starter/.gitignore
+!templates/blog/.gitignore
+!templates/pwa-push/.gitignore
