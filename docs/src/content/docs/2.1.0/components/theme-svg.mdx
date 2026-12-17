@@ -1,0 +1,39 @@
+---
+title: Theme-aware SVGs
+description: Inline SVG illustrations that inherit the active N0ctane palette and fit the documentation viewport.
+slug: '2.1.0/components/theme-svg'
+---
+
+import ThemeSvg from '@n0ctanedev/starlight-n0ct/components/ThemeSvg.astro';
+import vectorSvg from '../../../../assets/showcase/vector-parallelogram.svg?raw';
+
+Use `ThemeSvg` when an illustration should inherit the current N0ctane palette instead of being rendered as an isolated image. Import the SVG as raw text with Vite's `?raw` suffix, then pass that source to the component.
+
+## Example
+
+<ThemeSvg svg={vectorSvg} />
+
+## Usage
+
+~~~mdx
+import ThemeSvg from '@n0ctanedev/starlight-n0ct/components/ThemeSvg.astro';
+import diagram from './diagram.svg?raw';
+
+<ThemeSvg svg={diagram} />
+~~~
+
+## Props
+
+| Prop | Type | Required | Description |
+|---|---|---:|---|
+| `svg` | `string` | Yes | Complete SVG source, normally imported with `?raw`. |
+| `idPrefix` | `string` | No | Optional stable prefix for IDs in the inlined SVG. A deterministic source hash is used by default. |
+
+## Behavior
+
+- The SVG is inlined, so `var(--n0ct-…)` fill, stroke and gradient values inherit the active theme.
+- IDs and local references are prefixed to prevent collisions when multiple illustrations reuse names such as `title`, `desc`, or marker IDs.
+- The component rewrites `aria-labelledby`, `url(#…)`, `href="#…"`, and `xlink:href="#…"` references alongside IDs.
+- The SVG preserves its aspect ratio, stays within the content width, and is capped at `min(70vh, 760px)` to avoid forcing page scrolling.
+
+For accessible illustrations, include a `viewBox`, a descriptive `<title>` and `<desc>`, and an `aria-labelledby` reference. Use active palette variables rather than hard-coded colors.
