@@ -39,6 +39,23 @@ describe('project installer', () => {
     return { target, config: configModule.default, project, homepage, output: result.stdout };
   }
 
+  function expectBalancedThemes(themes: Record<string, any>) {
+    const expected = [
+      ['evergreen', 'Evergreen', '#A9C89B', '#151F19', '#F4F7EF'],
+      ['ember', 'Ember', '#E6A18B', '#211719', '#FFF6F1'],
+      ['saffron', 'Saffron', '#E2C27A', '#211D13', '#FCF8ED'],
+      ['blush', 'Blush', '#DDA7C4', '#211821', '#FCF5F8'],
+    ] as const;
+
+    for (const [id, label, primary, darkCode, lightCode] of expected) {
+      expect(themes[id]?.label).toBe(label);
+      expect(themes[id]?.colors.dark.palette.primary).toBe(primary);
+      expect(themes[id]?.colors.dark.codePalette.background).toBe(darkCode);
+      expect(themes[id]?.colors.light.codePalette.background).toBe(lightCode);
+    }
+    expect(themes).not.toHaveProperty('dracula');
+  }
+
   it('scaffolds a documentation-only starter with Blog disabled', async () => {
     const result = await scaffold('starter');
 
@@ -46,8 +63,7 @@ describe('project installer', () => {
     expect(result.config.favicon).toBe('/favicons/n0ctane.svg');
     expect(result.config.theme.defaultTheme).toBe('n0ctane');
     expect(result.config.theme.themes.n0ctane.label).toBe('N0ctane');
-    expect(result.config.theme.themes.dracula.label).toBe('Dracula');
-    expect(result.config.theme.themes.dracula.favicon).toBe('/favicons/dracula.svg');
+    expectBalancedThemes(result.config.theme.themes);
     expect(result.config.integrations.blog).toBe(false);
     expect(result.config.integrations.quiz).toEqual({});
     expect(result.config.integrations.codeblocks).toEqual({});
@@ -76,7 +92,7 @@ describe('project installer', () => {
 
     expect(result.config.favicon).toBe('/favicons/n0ctane.svg');
     expect(result.config.theme.themes.n0ctane.label).toBe('N0ctane');
-    expect(result.config.theme.themes.dracula.label).toBe('Dracula');
+    expectBalancedThemes(result.config.theme.themes);
     expect(result.config.sidebar.topicOptions.exclude).toContain('/blog');
     expect(typeof blog).toBe('object');
     expect(blog.navigation).toBe('header-start');
