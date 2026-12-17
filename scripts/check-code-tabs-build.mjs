@@ -84,7 +84,15 @@ for (const check of topicSidebarChecks) {
   }
 }
 
+const showcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'index.html'), 'utf8');
+if (!showcase.includes('starlight-image-zoom-control')) {
+  throw new Error('[image-zoom] ThemeSvg is missing the core zoom control in the rendered Showcase page.');
+}
+
 const imageShowcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'images', 'index.html'), 'utf8');
+if (!imageShowcase.includes('starlight-image-zoom-control')) {
+  throw new Error('[image-zoom] The image features page is missing its explicit zoom preview.');
+}
 for (const feature of ['JustifiedGallery', 'ImageGallery', 'EditorialGallery', 'SlideshowGallery', 'CarouselGallery', 'AccordionGallery', 'ImageTimeline', 'MapGallery', 'Expedition']) {
   if (!imageShowcase.includes(feature)) throw new Error(`[image-showcase] Missing ${feature} from the rendered image features page.`);
 }
