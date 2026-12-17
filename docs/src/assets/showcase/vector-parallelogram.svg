@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-labelledby="title desc">
+  <title id="title">Parallelogram rule of vector addition</title>
+  <desc id="desc">Two vectors a and b start at the origin. Translated copies form a parallelogram, and the diagonal from the origin is the resultant a plus b.</desc>
+  <defs>
+    <marker id="arrow-cyan" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="var(--n0ct-primary)"/></marker>
+    <marker id="arrow-pink" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="var(--n0ct-secondary)"/></marker>
+    <marker id="arrow-white" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="var(--n0ct-text-primary)"/></marker>
+  </defs>
+  <rect width="720" height="420" rx="22" fill="var(--n0ct-base)"/>
+  <g stroke="var(--n0ct-border)" stroke-width="1">
+    <path d="M55 70H660 M55 130H660 M55 190H660 M55 250H660 M55 310H660 M55 370H660"/>
+    <path d="M100 45V385 M160 45V385 M220 45V385 M280 45V385 M340 45V385 M400 45V385 M460 45V385 M520 45V385 M580 45V385 M640 45V385"/>
+  </g>
+  <g stroke="var(--n0ct-text-muted)" stroke-width="2"><path d="M65 310H665"/><path d="M100 385V42"/></g>
+  <g fill="var(--n0ct-text-muted)" font-family="Inter,Arial,sans-serif" font-size="16"><text x="670" y="315">x</text><text x="88" y="36">y</text></g>
+  <path d="M100 310 L340 310 L420 130 L180 130 Z" fill="var(--n0ct-primary)" opacity=".08"/>
+  <path d="M340 310 L420 130" stroke="var(--n0ct-secondary)" stroke-width="3" stroke-dasharray="9 8" opacity=".9"/>
+  <path d="M180 130 L420 130" stroke="var(--n0ct-primary)" stroke-width="3" stroke-dasharray="9 8" opacity=".9"/>
+  <path d="M100 310 L340 310" stroke="var(--n0ct-primary)" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow-cyan)"/>
+  <path d="M100 310 L180 130" stroke="var(--n0ct-secondary)" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow-pink)"/>
+  <path d="M100 310 L420 130" stroke="var(--n0ct-text-primary)" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow-white)"/>
+  <circle cx="100" cy="310" r="6" fill="var(--n0ct-text-primary)"/>
+  <g font-family="Inter,Arial,sans-serif" font-size="23" font-weight="600">
+    <text x="230" y="345" fill="var(--n0ct-primary)">a</text>
+    <text x="148" y="198" fill="var(--n0ct-secondary)">b</text>
+    <text x="300" y="190" fill="var(--n0ct-text-primary)">a + b</text>
+    <text x="78" y="338" fill="var(--n0ct-text-primary)" font-size="18">O</text>
+    <text x="430" y="126" fill="var(--n0ct-text-muted)" font-size="16">A + B</text>
+  </g>
+  <path d="M142 310 A42 42 0 0 0 119 272" fill="none" stroke="var(--n0ct-warning)" stroke-width="2.5"/>
+  <text x="151" y="287" fill="var(--n0ct-warning)" font-family="Inter,Arial,sans-serif" font-size="18">θ</text>
+  <text x="55" y="395" fill="var(--n0ct-text-muted)" font-family="Inter,Arial,sans-serif" font-size="14">The diagonal from the common initial point is the resultant.</text>
+</svg>

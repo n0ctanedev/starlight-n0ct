@@ -1,0 +1,55 @@
+---
+interface Props {
+  svg: string;
+  idPrefix?: string;
+}
+
+const { svg, idPrefix } = Astro.props;
+
+// Inline SVG so it can inherit the active N0ct palette. Remove an XML
+// declaration because it is not valid inside the HTML document body.
+const source = svg.replace(/^\s*<\?xml[^>]*\?>\s*/i, '').trim();
+
+// Inline SVG IDs share the document namespace. Prefix every local ID and
+// rewrite supported fragment references to keep multiple diagrams safe.
+const hash = Array.from(source).reduce(
+  (value, char) => Math.imul(value ^ char.charCodeAt(0), 16777619),
+  2166136261,
+) >>> 0;
+const safePrefix = (idPrefix ?? hash.toString(36)).replace(/[^a-zA-Z0-9_-]/g, '-');
+const prefix = `n0ct-svg-${safePrefix}`;
+const idMap = new Map(
+  [...source.matchAll(/\bid=(["'])([^"']+)\1/g)]
+    .map(([, , id]) => [id, `${prefix}-${id}`]),
+);
+
+const themedSvg = source
+  .replace(/\bid=(["'])([^"']+)\1/g, (_match, quote, id) =>
+    `id=${quote}${idMap.get(id) ?? id}${quote}`)
+  .replace(/\baria-labelledby=(["'])([^"']+)\1/g, (_match, quote, values: string) =>
+    `aria-labelledby=${quote}${values.split(/\s+/).map((id: string) => idMap.get(id) ?? id).join(' ')}${quote}`)
+  .replace(/url\(#([^)]+)\)/g, (_match, id) =>
+    `url(#${idMap.get(id) ?? id})`)
+  .replace(/\b(href|xlink:href)=(["'])#([^"']+)\2/g, (_match, attr, quote, id) =>
+    `${attr}=${quote}#${idMap.get(id) ?? id}${quote}`);
+---
+
+<div class="theme-adaptive-svg" set:html={themedSvg} />
+
+<style>
+.theme-adaptive-svg {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.theme-adaptive-svg :global(svg) {
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100%;
+  max-height: min(70vh, 760px);
+  object-fit: contain;
+}
+</style>

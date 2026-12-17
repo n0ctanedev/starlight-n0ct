@@ -75,7 +75,7 @@ const config = {
   starlight: {
     logo: {
       dark: './src/assets/n0ctane-dark.svg',
-      light: './src/assets/n0ctane-light.svg',
+      light: './src/assets/n0ctane-dark.svg',
       alt: 'N0ctane logo',
     },
   },
@@ -100,7 +100,7 @@ const config = {
       n0ctane: {
         label: 'N0ctane',
         favicon: '/favicons/n0ctane.svg',
-        logo: { dark: '/logos/n0ctane-dark.svg', light: '/logos/n0ctane-light.svg' },
+        logo: { dark: '/logos/n0ctane-dark.svg', light: '/logos/n0ctane-dark.svg' },
         colors: {
           dark: {
             brandGradient: 'linear-gradient(115deg, #F25CFF 0%, #8C42FF 52%, #00E5FF 100%)',

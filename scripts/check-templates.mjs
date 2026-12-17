@@ -42,6 +42,10 @@ async function scaffold(name, template, extraArgs = []) {
   assert.equal((await exists(join(directory, 'public', 'favicons', 'n0ctane.svg'))), true);
   assert.equal((await exists(join(directory, 'public', 'favicons', 'dracula.svg'))), true);
   assert.equal((await exists(join(directory, 'public', 'logos', 'n0ctane-dark.svg'))), true);
+  assert.equal((await exists(join(directory, 'public', 'logos', 'n0ctane-light.svg'))), false);
+  assert.equal((await exists(join(directory, 'src', 'assets', 'n0ctane-light.svg'))), false);
+  assert.match(config, /dark: ['"]\/logos\/n0ctane-dark\.svg['"],\s*light: ['"]\/logos\/n0ctane-dark\.svg['"]/);
+  assert.match(config, /dark: ['"]\.\/src\/assets\/n0ctane-dark\.svg['"],\s*light: ['"]\.\/src\/assets\/n0ctane-dark\.svg['"]/);
   run(process.execPath, ['--check', configPath], packageRoot);
   return directory;
 }
@@ -60,6 +64,8 @@ async function installAndBuild(projectDirectory) {
 }
 
 try {
+  assert.equal(await exists(join(packageRoot, 'dist', 'components', 'ThemeSvg.astro')), true);
+
   // Demo topic index pages must be visible as Overview and associated with their topic.
   for (const topic of ['components', 'guides', 'showcase', 'reference', 'integrations']) {
     const overviewPath = join(packageRoot, 'docs', 'src', 'content', 'docs', topic, 'index.mdx');
@@ -209,7 +215,7 @@ try {
   const upgradedLegacySchema = await readFile(legacyContentSchemaPath, 'utf8');
   assert.match(upgradedLegacySchema, /n0ctTagsSchema/);
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
-  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^2.0.3');
+  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^2.1.0');
   for (const dependency of [
     'starlight-quiz',
     'starlight-codeblocks',
@@ -244,7 +250,7 @@ try {
   await installAndBuild(blog);
   await installAndBuild(legacy);
 
-  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-1.9.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades plus 1.5.3-to-1.9.0 Tags migration, npm installs, and PWA scaffolding, plus Astro builds.');
+  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-2.1.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades plus 1.5.3-to-2.1.0 Tags migration, npm installs, and PWA scaffolding, plus Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }

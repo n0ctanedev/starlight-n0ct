@@ -12,6 +12,10 @@ import DocGrid from '@n0ctanedev/starlight-n0ct/components/docs/DocGrid.astro';
 import FileTree from '@n0ctanedev/starlight-n0ct/components/docs/FileTree.astro';
 import Kbd from '@n0ctanedev/starlight-n0ct/components/docs/Kbd.astro';
 import Steps from '@n0ctanedev/starlight-n0ct/components/docs/Steps.astro';
+import ThemeSvg from '@n0ctanedev/starlight-n0ct/components/ThemeSvg.astro';
+import vectorSvg from '../../../assets/showcase/vector-parallelogram.svg?raw';
+import energySvg from '../../../assets/showcase/activation-energy-catalysis.svg?raw';
+import cellSvg from '../../../assets/showcase/galvanic-cell.svg?raw';
 import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 The live demo is a real Starlight site built with this package. These examples are rendered by the same components and theme tokens available to package consumers.
@@ -23,6 +27,34 @@ The live demo is a real Starlight site built with this package. These examples a
 <Callout tone="warning">Use a warning for a risk or prerequisite.</Callout>
 <Callout tone="danger">Use danger only for destructive or high-impact guidance.</Callout>
 <Callout tone="info">Use info for extra context.</Callout>
+
+## Palette-aware SVGs
+
+These diagrams are inlined with `ThemeSvg`. Their fills, strokes, labels and markers inherit the selected palette; fragment IDs are scoped so multiple illustrations can safely share names.
+
+### Vector addition
+
+<ThemeSvg svg={vectorSvg} />
+
+### Catalysed reaction profile
+
+<ThemeSvg svg={energySvg} />
+
+### Daniell galvanic cell
+
+<ThemeSvg svg={cellSvg} />
+
+The component keeps each illustration within the content width and viewport height. See the [ThemeSvg component reference](/components/theme-svg/) for the raw-import pattern and props.
+
+## Image Zoom
+
+Image Zoom is enabled in this demo through `integrations.imageZoom`. These Markdown images are included as an interaction test: activate an image to open the zoom viewer, then close it with Escape or the viewer's close control.
+
+![N0ctOS application mark](/n0ctos-logo.png)
+
+![Macro photograph of a circuit board with electronic components](https://images.unsplash.com/photo-1518770660439-4636190af475?w=1400&auto=format&fit=crop&q=85)
+
+![A team collaborating around a workstation](https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1400&auto=format&fit=crop&q=85)
 
 ## Navigation cards
 
@@ -141,4 +173,4 @@ Switch between named palettes and Dark/Light in the site header. Then visit the 
 
 ## Enabled integrations
 
-The demo enables Blog, Quiz, KaTeX + mhchem, Codeblocks, Mermaid, LLM page actions, llms.txt generation, image zoom, keyboard hints, swipe navigation, link validation, announcements, and scroll-to-top. Documentation versioning is enabled with v1.4.0 current and v0.2.0 archived.
+The demo enables Blog, Quiz, KaTeX + mhchem, Codeblocks, Mermaid, LLM page actions, llms.txt generation, image zoom, keyboard hints, swipe navigation, link validation, announcements, and scroll-to-top. Documentation versioning is enabled with v2.1.0 current and v2.0.3, v2.0.1, v2.0.0 and earlier releases archived.

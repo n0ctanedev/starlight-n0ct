@@ -31,7 +31,7 @@ theme: {
       favicon: '/favicons/n0ctane.svg',
       logo: {
         dark: '/logos/n0ctane-dark.svg',
-        light: '/logos/n0ctane-light.svg',
+        light: '/logos/n0ctane-dark.svg',
       },
       colors: {
         dark: {
@@ -179,7 +179,7 @@ theme: {
     n0ctane: {
       logo: {
         dark: '/logos/n0ctane-dark.svg',
-        light: '/logos/n0ctane-light.svg',
+        light: '/logos/n0ctane-dark.svg',
       },
     },
     flexoki: {
@@ -192,7 +192,7 @@ theme: {
 },
 ~~~
 
-The header logo updates when either the selected palette or appearance mode changes. When one mode is omitted, the other mode's image is used as its fallback. If a named theme has no logo configured, Starlight's `starlight.logo` remains in use.
+The header logo can update when the selected palette or appearance mode changes. To keep the same mark in both appearance modes, set `dark` and `light` to the same path; the demo uses the N0ctane dark-mode asset for both. When one mode is omitted, the other mode's image is used as its fallback. If a named theme has no logo configured, Starlight's `starlight.logo` remains in use.
 
 The homepage hero can use the same runtime switch by marking its image with `data-n0ct-themed-logo`:
 

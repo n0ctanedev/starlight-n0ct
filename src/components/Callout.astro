@@ -10,13 +10,18 @@ const names = { note: 'Note', tip: 'Tip', warning: 'Warning', danger: 'Danger', 
 </aside>
 <style>
   .n0ct-callout {
-    --callout: var(--n0ct-accent-500);
+    --callout: var(--n0ct-info);
     margin-block: .8rem;
     padding: .58rem .72rem;
-    border: 1px solid var(--n0ct-border);
+    border: 1px solid color-mix(in srgb, var(--callout) 34%, var(--n0ct-border));
     border-inline-start: 3px solid var(--callout);
     border-radius: var(--n0ct-radius-md);
-    background: var(--n0ct-gradient-callout), var(--n0ct-surface);
+    background: linear-gradient(
+      to bottom right,
+      color-mix(in srgb, var(--callout) 17%, var(--n0ct-surface)) 0%,
+      color-mix(in srgb, var(--callout) 10%, var(--n0ct-surface)) 43%,
+      color-mix(in srgb, var(--callout) 3%, var(--n0ct-surface)) 100%
+    );
     box-shadow: var(--n0ct-shadow-soft);
     font-size: .88rem;
     line-height: 1.55;
