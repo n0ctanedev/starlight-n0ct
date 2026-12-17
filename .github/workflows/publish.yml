@@ -1,10 +1,7 @@
 name: Publish to npm
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'package.json'
+  # Publishing is manual only; merging a release-preparation PR never publishes by itself.
   workflow_dispatch:
     inputs:
       tag:

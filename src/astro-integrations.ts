@@ -77,6 +77,19 @@ function katexIntegration(options: Record<string, unknown>): AstroIntegration {
  * returned by updateConfig is important: astro-mermaid must see the processor
  * created by KaTeX and add its transforms to that same processor.
  */
+function astroGalleryIntegration(options: Record<string, unknown>): AstroIntegration {
+  return {
+    name: 'starlight-n0ct-astro-gallery',
+    hooks: {
+      'astro:config:setup': async ({ addIntegration }) => {
+        // Keep the package optional: resolve it only when a project enables it.
+        const { default: gallery } = await import('astro-gallery');
+        addIntegration(gallery(options));
+      },
+    },
+  };
+}
+
 function composeAstroIntegrations(integrations: AstroIntegration[]): AstroIntegration {
   return {
     name: 'starlight-n0ct-astro-integrations',
@@ -125,6 +138,13 @@ export function createN0ctAstroIntegrations(config: N0ctConfig): AstroIntegratio
       ? configured.mermaid
       : {};
     integrations.push(mermaid(options as Parameters<typeof mermaid>[0]));
+  }
+
+  if (configured.astroGallery !== undefined && configured.astroGallery !== false) {
+    const options = configured.astroGallery && typeof configured.astroGallery === 'object'
+      ? configured.astroGallery
+      : {};
+    integrations.push(astroGalleryIntegration(options));
   }
 
   return integrations.length ? [composeAstroIntegrations(integrations)] : [];
