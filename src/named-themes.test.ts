@@ -6,6 +6,7 @@ import {
   generateN0ctThemeSetCss,
   resolveN0ctThemeConfig,
   resolveN0ctThemeColors,
+  validateN0ctThemeColors,
 } from './theme-colors.js';
 
 describe('named theme palettes', () => {
@@ -42,10 +43,19 @@ describe('named theme palettes', () => {
   it('registers every named palette in the demo config', () => {
     const result = resolveN0ctThemeConfig(demoConfig.theme);
     expect(Object.keys(result.themes)).toEqual([
-      'n0ctane', 'github', 'catppuccin', 'rose-pine', 'dracula', 'nord', 'flexoki',
+      'n0ctane', 'github', 'catppuccin', 'rose-pine', 'evergreen', 'ember', 'saffron', 'blush', 'nord', 'flexoki',
     ]);
     expect(result.themes.nord?.colors.dark?.palette?.primary).toBe('#88C0D0');
     expect(result.themes.flexoki?.colors.light?.palette?.primary).toBe('#BC5215');
+    expect(result.themes.evergreen?.colors.dark?.palette?.primary).toBe('#A9C89B');
+    expect(result.themes.ember?.colors.dark?.palette?.primary).toBe('#E6A18B');
+    expect(result.themes.saffron?.colors.dark?.palette?.primary).toBe('#E2C27A');
+    expect(result.themes.blush?.colors.dark?.palette?.primary).toBe('#DDA7C4');
+    expect(result.themes).not.toHaveProperty('dracula');
+
+    for (const id of ['evergreen', 'ember', 'saffron', 'blush'] as const) {
+      expect(validateN0ctThemeColors(result.themes[id]!.colors), id).toEqual([]);
+    }
   });
 
   it('keeps the legacy theme.colors API as the built-in N0ctane palette', () => {

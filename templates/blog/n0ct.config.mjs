@@ -114,20 +114,55 @@ const config = {
           },
         },
       },
-      dracula: {
-        label: 'Dracula',
-        favicon: '/favicons/dracula.svg',
-        logo: { dark: '/logos/dracula-dark.svg', light: '/logos/dracula-light.svg' },
+      evergreen: {
+        label: 'Evergreen',
         colors: {
           dark: {
-            brandGradient: 'linear-gradient(115deg, #BD93F9 0%, #FF79C6 52%, #8BE9FD 100%)',
-            palette: { primary: '#BD93F9', secondary: '#FF79C6', accent: '#8BE9FD', surface: '#343746', text: '#F8F8F2', highlight: '#44475A', highlightText: '#F8F8F2', background: '#282A36' },
-            codePalette: { background: '#282A36', foreground: '#F8F8F2', comment: '#6272A4', keyword: '#FF79C6', string: '#F1FA8C' },
+            brandGradient: 'linear-gradient(115deg, #A9C89B 0%, #C5C69A 52%, #85B9A0 100%)',
+            palette: { primary: '#A9C89B', secondary: '#C5C69A', accent: '#85B9A0', surface: '#1B2921', text: '#E1E9DF', highlight: '#31473A', highlightText: '#ECF2E8', background: '#111A15' },
           },
           light: {
-            brandGradient: 'linear-gradient(115deg, #644AC9 0%, #A3144D 52%, #036A96 100%)',
-            palette: { primary: '#644AC9', secondary: '#A3144D', accent: '#036A96', surface: '#ECE9DF', text: '#1F1F1F', highlight: '#CFCFDE', highlightText: '#1F1F1F', background: '#FFFBEB' },
-            codePalette: { background: '#FFFBEB', foreground: '#1F1F1F', comment: '#6C664B', keyword: '#A3144D', string: '#846E15' },
+            brandGradient: 'linear-gradient(115deg, #52764C 0%, #7A7442 52%, #367761 100%)',
+            palette: { primary: '#52764C', secondary: '#7A7442', accent: '#367761', surface: '#FBFCF7', text: '#29372C', highlight: '#DFE9D9', highlightText: '#2D3B2E', background: '#F1F5ED' },
+          },
+        },
+      },
+      ember: {
+        label: 'Ember',
+        colors: {
+          dark: {
+            brandGradient: 'linear-gradient(115deg, #E6A18B 0%, #D98C83 52%, #CDA4A0 100%)',
+            palette: { primary: '#E6A18B', secondary: '#D98C83', accent: '#CDA4A0', surface: '#2B2021', text: '#F0E3DE', highlight: '#4A3032', highlightText: '#F5E9E4', background: '#191314' },
+          },
+          light: {
+            brandGradient: 'linear-gradient(115deg, #A84E4B 0%, #A85F53 52%, #875B63 100%)',
+            palette: { primary: '#A84E4B', secondary: '#A85F53', accent: '#875B63', surface: '#FFF9F5', text: '#392A2A', highlight: '#F1DEDA', highlightText: '#442A2B', background: '#FAF2ED' },
+          },
+        },
+      },
+      saffron: {
+        label: 'Saffron',
+        colors: {
+          dark: {
+            brandGradient: 'linear-gradient(115deg, #E2C27A 0%, #D9A76D 52%, #B9BD8C 100%)',
+            palette: { primary: '#E2C27A', secondary: '#D9A76D', accent: '#B9BD8C', surface: '#2B261B', text: '#EEE7D7', highlight: '#4A402B', highlightText: '#F2EBD7', background: '#19170F' },
+          },
+          light: {
+            brandGradient: 'linear-gradient(115deg, #896629 0%, #96653A 52%, #667344 100%)',
+            palette: { primary: '#896629', secondary: '#96653A', accent: '#667344', surface: '#FFFCF4', text: '#383022', highlight: '#EFE4C8', highlightText: '#40331D', background: '#F8F4E8' },
+          },
+        },
+      },
+      blush: {
+        label: 'Blush',
+        colors: {
+          dark: {
+            brandGradient: 'linear-gradient(115deg, #DDA7C4 0%, #C79DBA 52%, #B9A4D0 100%)',
+            palette: { primary: '#DDA7C4', secondary: '#C79DBA', accent: '#B9A4D0', surface: '#2A2029', text: '#EFE3EC', highlight: '#493447', highlightText: '#F5EAF2', background: '#19131A' },
+          },
+          light: {
+            brandGradient: 'linear-gradient(115deg, #99577C 0%, #986486 52%, #75628D 100%)',
+            palette: { primary: '#99577C', secondary: '#986486', accent: '#75628D', surface: '#FFFAFC', text: '#3B2D38', highlight: '#F0DFE8', highlightText: '#43303B', background: '#F8F1F5' },
           },
         },
       },
