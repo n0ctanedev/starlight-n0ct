@@ -42,6 +42,10 @@ async function scaffold(name, template, extraArgs = []) {
   assert.equal((await exists(join(directory, 'public', 'favicons', 'n0ctane.svg'))), true);
   assert.equal((await exists(join(directory, 'public', 'favicons', 'dracula.svg'))), true);
   assert.equal((await exists(join(directory, 'public', 'logos', 'n0ctane-dark.svg'))), true);
+  assert.equal((await exists(join(directory, 'public', 'logos', 'n0ctane-light.svg'))), false);
+  assert.equal((await exists(join(directory, 'src', 'assets', 'n0ctane-light.svg'))), false);
+  assert.match(config, /dark: ['"]\/logos\/n0ctane-dark\.svg['"],\s*light: ['"]\/logos\/n0ctane-dark\.svg['"]/);
+  assert.match(config, /dark: ['"]\.\/src\/assets\/n0ctane-dark\.svg['"],\s*light: ['"]\.\/src\/assets\/n0ctane-dark\.svg['"]/);
   run(process.execPath, ['--check', configPath], packageRoot);
   return directory;
 }
@@ -60,6 +64,8 @@ async function installAndBuild(projectDirectory) {
 }
 
 try {
+  assert.equal(await exists(join(packageRoot, 'dist', 'components', 'ThemeSvg.astro')), true);
+
   // Demo topic index pages must be visible as Overview and associated with their topic.
   for (const topic of ['components', 'guides', 'showcase', 'reference', 'integrations']) {
     const overviewPath = join(packageRoot, 'docs', 'src', 'content', 'docs', topic, 'index.mdx');

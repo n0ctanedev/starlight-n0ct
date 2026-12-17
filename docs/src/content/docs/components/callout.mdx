@@ -51,7 +51,7 @@ All children are rendered in the body, so paragraphs, links, inline code, lists,
 | `.noct-callout-title` | Heading |
 | `.noct-callout-content` | Slotted content |
 
-The panel uses `--callout`, `--n0ct-border`, `--n0ct-gradient-callout`, `--n0ct-surface`, and `--n0ct-shadow-callout`. Tones map to semantic theme tokens: `--n0ct-success`, `--n0ct-warning`, `--n0ct-danger`, and `--n0ct-info`. Note uses muted text.
+The full panel uses a low-chroma semantic tint that fades from the top-left to the bottom-right into `--n0ct-surface`. The border and title share the tone's semantic token (`--n0ct-success`, `--n0ct-warning`, `--n0ct-danger`, or `--n0ct-info`); Note uses `--n0ct-text-muted`. The tint is blended with CSS `color-mix()` so it follows the active palette without overpowering the content.
 
 ## Accessibility
 
