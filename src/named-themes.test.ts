@@ -51,6 +51,8 @@ describe('named theme palettes', () => {
     expect(result.themes.ember?.colors.dark?.palette?.primary).toBe('#E6A18B');
     expect(result.themes.saffron?.colors.dark?.palette?.primary).toBe('#E2C27A');
     expect(result.themes.blush?.colors.dark?.palette?.primary).toBe('#DDA7C4');
+    expect(result.themes.evergreen?.colors.dark?.codePalette?.background).toBe('#151F19');
+    expect(result.themes.ember?.colors.light?.codePalette?.background).toBe('#FFF6F1');
     expect(result.themes).not.toHaveProperty('dracula');
 
     for (const id of ['evergreen', 'ember', 'saffron', 'blush'] as const) {
