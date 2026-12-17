@@ -488,7 +488,7 @@ function createN0ctConfig(answers) {
     starlight: {
       logo: {
         dark: './src/assets/n0ctane-dark.svg',
-        light: './src/assets/n0ctane-light.svg',
+        light: './src/assets/n0ctane-dark.svg',
         alt: 'N0ctane logo',
       },
     },
@@ -502,7 +502,7 @@ function createN0ctConfig(answers) {
         n0ctane: {
           label: 'N0ctane',
           favicon: '/favicons/n0ctane.svg',
-          logo: { dark: '/logos/n0ctane-dark.svg', light: '/logos/n0ctane-light.svg' },
+          logo: { dark: '/logos/n0ctane-dark.svg', light: '/logos/n0ctane-dark.svg' },
           colors: n0ctaneColors,
         },
         dracula: {
