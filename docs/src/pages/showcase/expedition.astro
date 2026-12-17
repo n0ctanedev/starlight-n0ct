@@ -1,0 +1,76 @@
+---
+import Expedition from 'astro-gallery/components/expedition/Expedition.astro';
+import coast from '../../assets/showcase/gallery/holidays/01-coast.png';
+import headland from '../../assets/showcase/gallery/holidays/02-headland.png';
+import heath from '../../assets/showcase/gallery/holidays/03-heath.png';
+import london from '../../assets/showcase/gallery/holidays/05-london.png';
+import tuscany from '../../assets/showcase/gallery/holidays/07-tuscany.png';
+import baltic from '../../assets/showcase/gallery/holidays/08-baltic.png';
+import lake from '../../assets/showcase/gallery/holidays/12-lake.png';
+
+const hero = {
+  kicker: 'N0ctane field notes · Illustrated image feature',
+  headline: ['The world', 'in frames.'],
+  introduction: 'A fictional field journal showing how Astro Gallery carries a visual story from its opening frame to the last page.',
+  image: { src: baltic, alt: 'Illustrated Baltic coastline beneath a pale sky', location: 'Baltic coast · illustration' },
+};
+
+const chapters = [
+  {
+    id: 'coast',
+    title: 'The coast',
+    location: 'Cornwall-inspired landscape',
+    dates: 'Illustrative sequence · August',
+    route: ['The shore', 'The headland', 'The heath'],
+    introduction: 'A sequence of illustrated coastal views. Source capture dates and GPS coordinates are synthetic demo metadata.',
+    images: [
+      { id: 'coast-field', src: coast, alt: 'Illustrated summer coast with distant hills', title: 'Above the coast', date: '5 Aug · demo', coordinates: '50.198° N 5.485° W · demo', caption: 'A first frame to establish the landscape.', layout: 'feature' },
+      { id: 'headland', src: headland, alt: 'Illustrated headland and sea beneath pale clouds', title: 'The headland', date: '7 Aug · demo', coordinates: '50.213° N 5.483° W · demo', caption: 'The route bends inland and climbs above the water.', layout: 'portrait' },
+      { id: 'heath', src: heath, alt: 'Illustrated heathland ridge above the sea', title: 'Heather on the ridge', date: '7 Aug · demo', coordinates: '50.324° N 5.189° W · demo', caption: 'The last view is wider and quieter.', layout: 'panorama' },
+    ],
+  },
+  {
+    id: 'river',
+    title: 'Along the river',
+    location: 'London-inspired landscape',
+    dates: 'Illustrative sequence · October',
+    route: ['The riverbank', 'The city'],
+    introduction: 'A second chapter shifts the setting and the palette.',
+    images: [
+      { id: 'river', src: london, alt: 'Illustrated river and city skyline', title: 'Along the river', date: '11 Oct · demo', coordinates: '51.502° N 0.124° W · demo', caption: 'The river opens the composition across the page.', layout: 'feature' },
+    ],
+  },
+];
+
+const interludes = [
+  { after: 'coast', statement: ['A line on the horizon', 'is still a direction.'], label: 'Illustrative frame · Tuscany', image: { src: tuscany, alt: 'Illustrated Tuscan hills beneath a gold sky' } },
+];
+
+const closing = {
+  statement: ['Keep looking', 'closer.'],
+  image: { src: lake, alt: 'Illustrated lake and distant tree line' },
+  links: [
+    { label: 'Image features', href: '/showcase/images/', meta: 'Gallery components' },
+    { label: 'Showcase overview', href: '/showcase/', meta: 'Starlight-N0ct' },
+  ],
+  colophon: 'Starlight-N0ct · Astro Gallery feature preview',
+};
+
+const navigation = [
+  { label: 'The coast', href: '#coast' },
+  { label: 'The river', href: '#river' },
+  { label: 'Image components', href: '/showcase/images/' },
+];
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>N0ctane field notes — Expedition preview</title>
+    <meta name="description" content="An illustrative Astro Gallery Expedition demonstration within the Starlight-N0ct showcase." />
+  </head>
+  <body>
+    <Expedition brand="N0ctane field notes" hero={hero} chapters={chapters} interludes={interludes} closing={closing} navigation={navigation} />
+  </body>
+</html>
