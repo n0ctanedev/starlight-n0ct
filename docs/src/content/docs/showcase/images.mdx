@@ -1,0 +1,227 @@
+---
+title: Image features
+description: Core image zoom plus the optional Astro Gallery grids, readers, slideshows, timelines, maps and publication layouts.
+sidebar:
+  label: Images
+  order: 2
+topic: showcase
+---
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import ThemeSvg from '@n0ctanedev/starlight-n0ct/components/ThemeSvg.astro';
+import coast from '../../../assets/showcase/gallery/holidays/01-coast.png';
+import JustifiedGallery from 'astro-gallery/components/JustifiedGallery.astro';
+import ImageGallery from 'astro-gallery/components/ImageGallery.astro';
+import EditorialGallery from 'astro-gallery/components/EditorialGallery.astro';
+import SlideshowGallery from 'astro-gallery/components/SlideshowGallery.astro';
+import CarouselGallery from 'astro-gallery/components/CarouselGallery.astro';
+import AccordionGallery from 'astro-gallery/components/AccordionGallery.astro';
+import ImageTimeline from 'astro-gallery/components/ImageTimeline.astro';
+import MapGallery from 'astro-gallery/components/MapGallery.astro';
+
+These examples use the optional `astro-gallery` package. Install it with `npx @n0ctanedev/starlight-n0ct add astro-gallery`, or select **Astro Gallery** during project setup. Starlight Image Zoom is different: it is included in Starlight-N0ct core and needs no additional package.
+
+The local gallery uses illustrated demo images, not photographs. Each image has synthetic EXIF capture dates and GPS coordinates so the timeline and map are populated predictably. These values do not represent real trips or people.
+
+## Starlight Image Zoom — core
+
+Supported documentation images are automatically zoomable. Use `Zoom` for images rendered in dynamic components; `ThemeSvg` wraps its inline SVG in Zoom internally.
+
+<Tabs>
+<TabItem label="Preview">
+<ZoomDemo />
+</TabItem>
+<TabItem label="Code">
+```mdx
+import { Image } from 'astro:assets';
+import { Zoom } from 'starlight-image-zoom/components';
+import photo from './coast.png';
+
+<Zoom label="Coastal illustration">
+  <Image src={photo} alt="Illustrated coastline" />
+</Zoom>
+```
+</TabItem>
+</Tabs>
+
+## JustifiedGallery
+
+Aspect-ratio-aware rows fill the width without cropping the source image.
+
+<Tabs>
+<TabItem label="Preview">
+<JustifiedGallery folderPath="holidays" album="Illustrated field notes" rowHeight={180} />
+</TabItem>
+<TabItem label="Code">
+```astro
+---
+import JustifiedGallery from 'astro-gallery/components/JustifiedGallery.astro';
+---
+<JustifiedGallery folderPath="holidays" album="Illustrated field notes" rowHeight={180} />
+```
+</TabItem>
+</Tabs>
+
+## ImageGallery
+
+A uniform grid with an optional masonry variant. Selecting an image opens its lightbox.
+
+<Tabs>
+<TabItem label="Preview">
+<ImageGallery folderPath="holidays" columns={3} album="Illustrated field notes" />
+<ImageGallery folderPath="holidays" columns={3} variant="masonry" album="Illustrated field notes — masonry" />
+</TabItem>
+<TabItem label="Code">
+```astro
+---
+import ImageGallery from 'astro-gallery/components/ImageGallery.astro';
+---
+<ImageGallery folderPath="holidays" columns={3} album="Illustrated field notes" />
+<ImageGallery folderPath="holidays" columns={3} variant="masonry" album="Illustrated field notes — masonry" />
+```
+</TabItem>
+</Tabs>
+
+## EditorialGallery
+
+A two-pane fullscreen reader with the selected image, title, caption and available EXIF details.
+
+<Tabs>
+<TabItem label="Preview">
+<EditorialGallery folderPath="holidays" album="Illustrated field notes" rowHeight={220} titles={{'01-coast.png':'Above the coast','07-tuscany.png':'The Tuscan ridge','12-lake.png':'At the waterline'}} captions={{'01-coast.png':'An illustrated view of the Atlantic coast.','07-tuscany.png':'A sequence of hills in late-summer light.','12-lake.png':'A quiet lake between trees.'}} />
+</TabItem>
+<TabItem label="Code">
+```astro
+---
+import EditorialGallery from 'astro-gallery/components/EditorialGallery.astro';
+---
+<EditorialGallery
+  folderPath="holidays"
+  album="Illustrated field notes"
+  rowHeight={220}
+  titles={{'01-coast.png':'Above the coast','07-tuscany.png':'The Tuscan ridge'}}
+/>
+```
+</TabItem>
+</Tabs>
+
+## SlideshowGallery
+
+A draggable image track with caption cards, keyboard navigation and optional autoplay.
+
+<Tabs>
+<TabItem label="Preview">
+<SlideshowGallery folderPath="holidays" album="Illustrated field notes" aspectRatio="16 / 9" titles={{'01-coast.png':'Above the coast','08-baltic.png':'Across the Baltic','13-heathland.png':'The heathland'}} />
+</TabItem>
+<TabItem label="Code">
+```astro
+---
+import SlideshowGallery from 'astro-gallery/components/SlideshowGallery.astro';
+---
+<SlideshowGallery folderPath="holidays" album="Illustrated field notes" aspectRatio="16 / 9" />
+```
+</TabItem>
+</Tabs>
+
+## CarouselGallery
+
+A fanned stack of prints: click a neighbouring image, drag the stack or use the arrow controls.
+
+<Tabs>
+<TabItem label="Preview">
+<CarouselGallery folderPath="holidays" album="Illustrated field notes" titles={{'01-coast.png':'Above the coast','05-london.png':'Along the river','09-beechwood.png':'Beechwood'}} />
+</TabItem>
+<TabItem label="Code">
+```astro
+---
+import CarouselGallery from 'astro-gallery/components/CarouselGallery.astro';
+---
+<CarouselGallery folderPath="holidays" album="Illustrated field notes" />
+```
+</TabItem>
+</Tabs>
+
+## AccordionGallery
+
+Expandable panels bring one image into focus while the remaining frames form a compact row.
+
+<Tabs>
+<TabItem label="Preview">
+<AccordionGallery folderPath="holidays" album="Illustrated field notes" height={360} titles={{'01-coast.png':'Coast','04-thuringia.png':'Forest hills','07-tuscany.png':'Tuscany','12-lake.png':'The lake'}} />
+</TabItem>
+<TabItem label="Code">
+```astro
+---
+import AccordionGallery from 'astro-gallery/components/AccordionGallery.astro';
+---
+<AccordionGallery folderPath="holidays" album="Illustrated field notes" height={360} />
+```
+</TabItem>
+</Tabs>
+
+## ImageTimeline
+
+Capture dates are read from image metadata and grouped by day. This demo's metadata is synthetic.
+
+<Tabs>
+<TabItem label="Preview">
+<ImageTimeline folderPath="holidays" album="Illustrated timeline" geocode={false} />
+<ImageTimeline folderPath="holidays" album="Illustrated vertical timeline" geocode={false} orientation="vertical" />
+</TabItem>
+<TabItem label="Code">
+```astro
+---
+import ImageTimeline from 'astro-gallery/components/ImageTimeline.astro';
+---
+<ImageTimeline folderPath="holidays" album="Illustrated timeline" geocode={false} />
+<ImageTimeline folderPath="holidays" album="Illustrated vertical timeline" geocode={false} orientation="vertical" />
+```
+</TabItem>
+</Tabs>
+
+## MapGallery
+
+GPS metadata positions the markers. A consent gate appears before any third-party map tiles are requested; visitors can decline and continue without loading the basemap.
+
+<Tabs>
+<TabItem label="Preview">
+<MapGallery folderPath="holidays" album="Illustrated map pins" geocode={false} />
+</TabItem>
+<TabItem label="Code">
+```astro
+---
+import MapGallery from 'astro-gallery/components/MapGallery.astro';
+---
+<MapGallery folderPath="holidays" album="Illustrated map pins" geocode={false} />
+```
+</TabItem>
+</Tabs>
+
+## Expedition — a complete visual publication
+
+The Expedition component composes a full-screen publication from hero, chapter, interlude and closing data. Open the [full Expedition preview](/showcase/expedition/).
+
+<Tabs>
+<TabItem label="Preview">
+<a class="n0ct-expedition-preview" href="/showcase/expedition/">
+  <Image src={coast} alt="Illustrated coast, opening frame of the Expedition preview" />
+  <span>Open the full Expedition preview ↗</span>
+</a>
+</TabItem>
+<TabItem label="Code">
+```astro
+---
+import Expedition from 'astro-gallery/components/expedition/Expedition.astro';
+import { hero, chapters, interludes, closing, navigation } from './expedition-data';
+---
+<Expedition
+  brand="N0ctane field notes"
+  hero={hero}
+  chapters={chapters}
+  interludes={interludes}
+  closing={closing}
+  navigation={navigation}
+/>
+```
+</TabItem>
+</Tabs>
