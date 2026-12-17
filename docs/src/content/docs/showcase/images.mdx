@@ -8,7 +8,7 @@ topic: showcase
 ---
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
-import ThemeSvg from '@n0ctanedev/starlight-n0ct/components/ThemeSvg.astro';
+import { Zoom } from 'starlight-image-zoom/components';
 import coast from '../../../assets/showcase/gallery/holidays/01-coast.png';
 import JustifiedGallery from 'astro-gallery/components/JustifiedGallery.astro';
 import ImageGallery from 'astro-gallery/components/ImageGallery.astro';
@@ -29,7 +29,9 @@ Supported documentation images are automatically zoomable. Use `Zoom` for images
 
 <Tabs>
 <TabItem label="Preview">
-<ZoomDemo />
+<Zoom label="Illustrated coastline">
+  <Image src={coast} alt="Illustrated coastline beneath a wide summer sky" />
+</Zoom>
 </TabItem>
 <TabItem label="Code">
 ```mdx
