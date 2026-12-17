@@ -16,7 +16,6 @@ import vectorSvg from '../../../assets/showcase/vector-parallelogram.svg?raw';
 import energySvg from '../../../assets/showcase/activation-energy-catalysis.svg?raw';
 import cellSvg from '../../../assets/showcase/galvanic-cell.svg?raw';
 import n0ctosMarkSvg from '../../../assets/showcase/n0ctos-app-mark.svg?raw';
-import coast from '../../../assets/showcase/gallery/holidays/01-coast.png';
 import { Quiz, QuizResults } from 'starlight-quiz/components';
 
 The examples below are live previews from this demo site. Switch between **Preview** and **Code** to inspect each implementation.
@@ -67,15 +66,14 @@ The app mark is a local SVG asset rather than a broken root-relative URL. Image 
 <Tabs>
 <TabItem label="Preview">
 <ThemeSvg svg={n0ctosMarkSvg} label="N0ctOS application mark" />
-<img src={coast.src} alt="Illustrated coastal landscape demonstrating image zoom" width={coast.width} height={coast.height} />
+![Illustrated coastal landscape demonstrating automatic image zoom](../../../assets/showcase/gallery/holidays/01-coast.png)
 </TabItem>
 <TabItem label="Code">
 ```mdx
 import ThemeSvg from '@n0ctanedev/starlight-n0ct/components/ThemeSvg.astro';
 import mark from './n0ctos-app-mark.svg?raw';
-import coast from './gallery/holidays/01-coast.png';
 <ThemeSvg svg={mark} label="N0ctOS application mark" />
-<img src={coast.src} alt="Illustrated coastal landscape" width={coast.width} height={coast.height} />
+![Illustrated coastal landscape](./gallery/holidays/01-coast.png)
 ```
 </TabItem>
 </Tabs>
