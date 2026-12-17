@@ -259,7 +259,20 @@ try {
   await installAndBuild(blog);
   await installAndBuild(legacy);
 
-  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-2.2.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades plus 1.5.3-to-2.2.0 Tags migration, npm installs, and PWA scaffolding, plus Astro builds.');
+  // Verify the published npm package really contains the hidden template ignore files.
+  // The prepack build has already run in the main CI pipeline; avoid running it twice.
+  const packed = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+    cwd: packageRoot,
+    encoding: 'utf8',
+  });
+  if (packed.error) throw packed.error;
+  assert.equal(packed.status, 0, packed.stderr || packed.stdout);
+  const packageFiles = JSON.parse(packed.stdout)[0].files.map((file) => file.path);
+  for (const templateName of ['starter', 'blog', 'pwa-push']) {
+    assert.ok(packageFiles.includes(`templates/${templateName}/.gitignore`), `npm package must include templates/${templateName}/.gitignore`);
+  }
+
+  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-2.2.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades plus 1.5.3-to-2.2.0 Tags migration, npm installs, packaged .gitignore files, PWA scaffolding, and Astro builds. starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-2.2.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades plus 1.5.3-to-2.2.0 Tags migration, npm installs, and PWA scaffolding, plus Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }
