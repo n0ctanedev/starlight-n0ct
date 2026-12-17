@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" role="img" aria-labelledby="title desc">
+  <title id="title">Catalysed and uncatalysed reaction energy profiles</title>
+  <desc id="desc">Two reaction-coordinate curves share the same reactant and product energy levels. The uncatalysed path has a higher transition-state peak than the catalysed path, illustrating a lower activation energy.</desc>
+  <rect width="900" height="560" fill="var(--n0ct-base)"/>
+  <g stroke="var(--n0ct-text-muted)" stroke-width="2" fill="none"><path d="M120 65 V445 H820"/><path d="M120 390 H820" stroke="var(--n0ct-border)" stroke-dasharray="6 8"/></g>
+  <g fill="var(--n0ct-text-primary)" font-family="Arial,sans-serif" font-size="22"><text x="470" y="510" text-anchor="middle">Reaction coordinate</text><text x="42" y="260" text-anchor="middle" transform="rotate(-90 42 260)">Potential energy</text><text x="128" y="378">Reactants</text><text x="740" y="378">Products</text></g>
+  <path d="M120 390 C240 390 260 95 455 95 S650 390 800 390" stroke="var(--n0ct-secondary)" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M120 390 C240 390 285 225 455 225 S650 390 800 390" stroke="var(--n0ct-primary)" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <g stroke-width="3" fill="none"><path d="M200 390 V95 M190 95 H210 M190 390 H210" stroke="var(--n0ct-secondary)"/><path d="M260 390 V225 M250 225 H270 M250 390 H270" stroke="var(--n0ct-primary)"/></g>
+  <g font-family="Arial,sans-serif" font-size="20" font-weight="700"><text x="500" y="80" fill="var(--n0ct-secondary)">Uncatalysed pathway</text><text x="500" y="210" fill="var(--n0ct-primary)">Catalysed pathway</text><text x="218" y="235" fill="var(--n0ct-secondary)">Higher Eₐ</text><text x="280" y="320" fill="var(--n0ct-primary)">Lower Eₐ</text></g>
+</svg>

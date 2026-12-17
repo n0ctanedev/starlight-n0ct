@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620" role="img" aria-labelledby="title desc">
+<title id="title">Daniell galvanic cell schematic</title>
+<desc id="desc">A zinc anode in zinc sulfate solution is connected through a wire and voltmeter to a copper cathode in copper sulfate solution. A salt bridge links the two beakers. Electrons move from zinc to copper.</desc>
+<rect width="1000" height="620" fill="var(--n0ct-base)"/>
+<g stroke="var(--n0ct-text-primary)" stroke-width="4" fill="none">
+ <path d="M120 250 V490 Q120 520 150 520 H420 Q450 520 450 490 V250"/>
+ <path d="M550 250 V490 Q550 520 580 520 H850 Q880 520 880 490 V250"/>
+ <path d="M120 340 H450 M550 340 H880" stroke="var(--n0ct-primary)" stroke-width="2" opacity=".75"/>
+ <path d="M260 175 V85 H740 V175"/>
+ <path d="M420 370 V235 Q420 205 450 205 H550 Q580 205 580 235 V370" fill="none" stroke="var(--n0ct-border)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M420 370 V235 Q420 205 450 205 H550 Q580 205 580 235 V370" fill="none" stroke="var(--n0ct-secondary)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="455" y="55" width="90" height="60" rx="12" stroke="var(--n0ct-secondary)" fill="var(--n0ct-surface)"/>
+</g>
+<g fill="var(--n0ct-text-primary)" font-family="Arial,sans-serif" font-size="24">
+ <text x="285" y="555" text-anchor="middle">ZnSO₄(aq)</text><text x="715" y="555" text-anchor="middle">CuSO₄(aq)</text>
+ <text x="285" y="590" text-anchor="middle">Anode (−)</text><text x="715" y="590" text-anchor="middle">Cathode (+)</text>
+ <text x="500" y="95" text-anchor="middle" fill="var(--n0ct-secondary)">Voltmeter</text>
+ <text x="500" y="155" text-anchor="middle" fill="var(--n0ct-primary)">External wire</text>
+ <text x="500" y="240" text-anchor="middle">Salt bridge</text>
+</g>
+<rect x="235" y="205" width="65" height="250" rx="8" fill="var(--n0ct-text-muted)" stroke="var(--n0ct-text-primary)" stroke-width="3"/>
+<rect x="685" y="205" width="65" height="250" rx="8" fill="var(--n0ct-warning)" stroke="var(--n0ct-text-primary)" stroke-width="3"/>
+<path d="M330 145 H670 M645 132 L670 145 L645 158" stroke="var(--n0ct-secondary)" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g fill="var(--n0ct-secondary)" font-family="Arial,sans-serif" font-size="22" font-weight="700"><text x="500" y="130" text-anchor="middle">e⁻ flow: Zn → Cu</text></g>
+<g fill="var(--n0ct-primary)" font-family="Arial,sans-serif" font-size="22"><text x="175" y="315">Zn²⁺</text><text x="790" y="315">Cu²⁺</text><text x="500" y="278" text-anchor="middle">Anions → anode · Cations → cathode</text></g>
+</svg>
