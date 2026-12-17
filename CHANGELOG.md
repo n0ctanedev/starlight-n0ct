@@ -1,3 +1,10 @@
+## 2.1.0
+
+- Add the reusable `ThemeSvg` component for palette-aware inline SVGs, collision-safe fragment ID rewriting and viewport-fit sizing.
+- Give semantic Callouts a softly tinted top-left-to-bottom-right gradient, with muted red, yellow, green, blue and neutral tones across the full panel.
+- Keep the N0ctane dark-mode logo in both appearance modes and remove the unused light-logo asset from docs and starter templates.
+- Expand the docs showcase with themed STEM SVGs, raster/remote images and an Image Zoom demonstration.
+
 ## 2.0.3
 
 - Remove the experimental sidebar auto-collapse option and its runtime code, restoring standard Starlight group expansion and persisted sidebar state.

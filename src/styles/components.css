@@ -29,19 +29,24 @@
 }
 
 .noct-callout {
-  --callout-accent: var(--n0ct-accent-500);
-  --callout: var(--callout-accent);
+  --callout-accent: var(--n0ct-info);
   margin-block: 0.8rem;
   padding: 0.72rem 0.9rem;
-  border: 1px solid var(--n0ct-border);
+  border: 1px solid color-mix(in srgb, var(--callout-accent) 34%, var(--n0ct-border));
   border-inline-start: 3px solid var(--callout-accent);
   border-radius: var(--n0ct-radius-md);
-  background: var(--n0ct-gradient-callout), var(--n0ct-surface);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--callout-accent) 17%, var(--n0ct-surface)) 0%,
+    color-mix(in srgb, var(--callout-accent) 10%, var(--n0ct-surface)) 43%,
+    color-mix(in srgb, var(--callout-accent) 3%, var(--n0ct-surface)) 100%
+  );
   box-shadow: var(--n0ct-shadow-callout);
   font-size: 0.92rem;
   line-height: 1.65;
 }
 
+.noct-callout[data-tone='note'] { --callout-accent: var(--n0ct-text-muted); }
 .noct-callout[data-tone='tip'] { --callout-accent: var(--n0ct-success); }
 .noct-callout[data-tone='warning'] { --callout-accent: var(--n0ct-warning); }
 .noct-callout[data-tone='danger'] { --callout-accent: var(--n0ct-danger); }
@@ -52,7 +57,7 @@
   align-items: center;
   gap: 0.4rem;
   margin: 0 0 0.28rem;
-  color: var(--n0ct-text-primary);
+  color: var(--callout-accent);
   font-size: 0.94rem;
   font-weight: 700;
 }

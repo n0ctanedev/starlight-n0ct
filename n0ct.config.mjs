@@ -21,6 +21,7 @@ const config = {
   },
   versioning: {
     versions: [
+      { slug: '2.0.3', label: 'v2.0.3', redirect: 'same-page' },
       { slug: '2.0.1', label: 'v2.0.1', redirect: 'same-page' },
       { slug: '2.0.0', label: 'v2.0.0', redirect: 'same-page' },
       { slug: '1.9.0', label: 'v1.9.0', redirect: 'same-page' },
@@ -28,7 +29,7 @@ const config = {
       { slug: '1.4.0', label: 'v1.4.0', redirect: 'same-page' },
       { slug: '0.2.0', label: 'v0.2.0', redirect: 'same-page' },
     ],
-    current: { label: 'v2.0.2', redirect: 'same-page' },
+    current: { label: 'v2.1.0', redirect: 'same-page' },
     exclude: ['blog/**'],
   },
   search: {
@@ -147,7 +148,7 @@ const config = {
       n0ctane: {
         label: 'N0ctane',
         favicon: '/favicons/n0ctane.svg',
-        logo: { dark: '/logos/n0ctane-dark.svg', light: '/logos/n0ctane-light.svg' },
+        logo: { dark: '/logos/n0ctane-dark.svg', light: '/logos/n0ctane-dark.svg' },
         colors: {
           dark: {
             brandGradient: 'linear-gradient(115deg, #F25CFF 0%, #8C42FF 52%, #00E5FF 100%)',
