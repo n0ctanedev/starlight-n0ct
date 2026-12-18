@@ -88,7 +88,11 @@ const showcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'index.ht
 if (!showcase.includes('<starlight-image-zoom>')) {
   throw new Error('[image-zoom] The Showcase page is missing the Image Zoom runtime component.');
 }
-if (!/<starlight-image-zoom-zoomable(?:\\s[^>]*)?>\\s*<svg\\b/.test(showcase)) {
+const themeZoomable = showcase.indexOf('<starlight-image-zoom-zoomable');
+const themeZoomableOpenEnd = themeZoomable < 0 ? -1 : showcase.indexOf('>', themeZoomable);
+const themeSvgChild = themeZoomableOpenEnd < 0 ? -1 : showcase.indexOf('<svg', themeZoomableOpenEnd);
+const themeZoomButton = themeZoomableOpenEnd < 0 ? -1 : showcase.indexOf('<button', themeZoomableOpenEnd);
+if (themeZoomable < 0 || themeSvgChild < 0 || themeZoomButton < 0 || themeSvgChild > themeZoomButton) {
   throw new Error('[image-zoom] ThemeSvg must expose its inline SVG as a direct Zoom child.');
 }
 
