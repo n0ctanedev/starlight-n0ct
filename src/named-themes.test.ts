@@ -42,7 +42,7 @@ describe('named theme palettes', () => {
   it('registers every named palette in the demo config', () => {
     const result = resolveN0ctThemeConfig(demoConfig.theme);
     expect(Object.keys(result.themes)).toEqual([
-      'n0ctane', 'github', 'catppuccin', 'rose-pine', 'dracula', 'nord', 'flexoki',
+      'n0ctane', 'github', 'catppuccin', 'rose-pine', 'evergreen', 'ember', 'saffron', 'blush', 'nord', 'flexoki',
     ]);
     expect(result.themes.nord?.colors.dark?.palette?.primary).toBe('#88C0D0');
     expect(result.themes.flexoki?.colors.light?.palette?.primary).toBe('#BC5215');
