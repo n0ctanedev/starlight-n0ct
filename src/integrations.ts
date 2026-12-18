@@ -34,6 +34,30 @@ const factories: Record<StarlightIntegrationName, PluginFactory> = {
 };
 
 /**
+ * Compose Starlight Blog's MarkdownContent override with the Image Zoom runtime.
+ *
+ * Blog installs its own MarkdownContent override. The upstream Image Zoom plugin
+ * deliberately does not replace an existing override, so its auto-wrapping works
+ * but the required <starlight-image-zoom> runtime is never rendered. This plugin
+ * runs after both upstream plugins and points MarkdownContent at our wrapper.
+ */
+export function createN0ctBlogImageZoomComposer(componentPath: string): StarlightPlugin {
+  return {
+    name: 'starlight-n0ct-blog-image-zoom-composer',
+    hooks: {
+      'config:setup': ({ config, updateConfig }) => {
+        updateConfig({
+          components: {
+            ...(config.components ?? {}),
+            MarkdownContent: componentPath,
+          },
+        });
+      },
+    },
+  };
+}
+
+/**
  * Starlight Announcement renders its configured link href directly instead of
  * passing it through Astro's base URL handling. Prefix only internal,
  * root-relative announcement links so GitHub Pages subpath deployments work.
