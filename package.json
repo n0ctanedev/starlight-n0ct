@@ -1,6 +1,6 @@
 {
   "name": "@n0ctanedev/starlight-n0ct",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "A polished Astro Starlight theme and toolkit with contextual search, reusable components, PWA integrations, and a project installer",
   "type": "module",
   "license": "MIT",
@@ -37,7 +37,10 @@
     "CONTRIBUTING.md",
     "SECURITY.md",
     "bin/**",
-    "templates/**"
+    "templates/**",
+    "templates/starter/gitignore.template",
+    "templates/blog/gitignore.template",
+    "templates/pwa-push/gitignore.template"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

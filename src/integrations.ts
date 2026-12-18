@@ -18,7 +18,7 @@ import type { N0ctConfig, N0ctPluginOptions } from './types.js';
 // Starlight `plugins` list, not the Astro `integrations` list.
 type PluginFactory = (options?: Record<string, unknown>) => StarlightPlugin;
 
-type StarlightIntegrationName = Exclude<keyof NonNullable<N0ctConfig['integrations']>, 'tags' | 'codeblocks' | 'katex' | 'mermaid' | 'pwa'>;
+type StarlightIntegrationName = Exclude<keyof NonNullable<N0ctConfig['integrations']>, 'tags' | 'codeblocks' | 'katex' | 'mermaid' | 'pwa' | 'imageZoom' | 'astroGallery'>;
 
 const factories: Record<StarlightIntegrationName, PluginFactory> = {
   basePath: starlightBasePath as PluginFactory,
@@ -30,7 +30,6 @@ const factories: Record<StarlightIntegrationName, PluginFactory> = {
   sidebarSwipe: sidebarSwipe as PluginFactory,
   linksValidator: linksValidator as PluginFactory,
   blog: blog as PluginFactory,
-  imageZoom: imageZoom as PluginFactory,
   quiz: starlightQuiz as PluginFactory,
 };
 
@@ -103,7 +102,7 @@ export function createN0ctIntegrations(config: N0ctConfig['integrations'] = {}):
     );
   }
 
-  return (Object.entries(factories) as Array<[keyof typeof factories, PluginFactory]>)
+  const plugins = (Object.entries(factories) as Array<[keyof typeof factories, PluginFactory]>)
     .flatMap(([name, factory]) => {
       const configured = config[name] as N0ctPluginOptions | undefined;
       if (configured === false) return [];
@@ -130,6 +129,9 @@ export function createN0ctIntegrations(config: N0ctConfig['integrations'] = {}):
 
       return [name === 'announcement' ? basePathAwareAnnouncement(options) : factory(options)];
     });
+
+  // Image zoom is core and runs last so its MarkdownContent override stays active.
+  return [...plugins, imageZoom()];
 }
 
 /** Register the upstream Starlight Versions plugin when its config is enabled.

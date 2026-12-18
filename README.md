@@ -45,7 +45,7 @@ Starlight-N0ct (N0ctane) gives Astro Starlight a coherent visual language withou
 - **Code frames that feel native.** Expressive Code retains copy controls, titles, terminal frames, syntax highlighting, line focus, diffs, and interactive code tabs.
 - **Reusable documentation components.** Callouts, link cards, grids, file trees, keyboard keycaps, and step lists share the active theme.
 - **Technical authoring tools.** Render mathematics and chemistry with KaTeX + mhchem, add interactive quizzes, build Mermaid diagrams, and enrich code examples with Codeblocks.
-- **Useful integrations.** Enable blog, image zoom, LLM page actions, Markdown indexes, keyboard helpers, swipe navigation, link validation, announcements, scroll-to-top, and event-driven PWA Web Push.
+- **Useful integrations.** Image Zoom is included in core; optionally add Astro Gallery, Blog, LLM page actions, Markdown indexes, keyboard helpers, swipe navigation, link validation, announcements, scroll-to-top, and event-driven PWA Web Push.
 - **A project installer.** Generate a documentation site or a blog + documentation site, choose integrations with a keyboard menu, and install with npm, pnpm, yarn, or bun.
 
 ## Get started
@@ -224,7 +224,7 @@ The integrations below can be enabled with an empty object, disabled with false,
 | sidebarSwipe | Touch-swipe sidebar navigation |
 | linksValidator | Build-time internal link checks |
 | blog | Posts, author pages, tags, RSS, and reading metrics |
-| imageZoom | Accessible image zoom |
+| astroGallery | Optional image galleries, EXIF timelines, photo maps, and editorial Expeditions |
 | quiz | Interactive MDX quizzes, page progress, and results |
 | codeblocks | Advanced code blocks, annotations, focus, line states, and runnable examples |
 | katex | Math typesetting and mhchem chemistry notation |

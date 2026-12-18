@@ -462,8 +462,10 @@ export interface N0ctConfig {
     tags?: false | N0ctTagsConfig;
     /** Adds the Starlight Blog integration and routes. Set title to rename its navbar link and search filter label. */
     blog?: false | N0ctBlogConfig;
-    /** Enables image zoom for supported documentation images. */
-    imageZoom?: N0ctPluginOptions;
+    /** @deprecated Image Zoom is a core feature and is always enabled. This legacy option is ignored. */
+    imageZoom?: false | N0ctPluginOptions;
+    /** Enables the optional Astro Gallery integration. Install `astro-gallery` to use its components. */
+    astroGallery?: false | N0ctPluginOptions;
     /** Adds interactive quizzes to MDX pages through starlight-quiz. */
     quiz?: N0ctPluginOptions;
     /** Configures the N0ctane code-block feature set. Enabled by default. */

@@ -56,11 +56,11 @@ Use the integration key as the feature name:
 ~~~sh
 npx @n0ctanedev/starlight-n0ct add llmActions
 npx @n0ctanedev/starlight-n0ct add announcement
-npx @n0ctanedev/starlight-n0ct add imageZoom
+npx @n0ctanedev/starlight-n0ct add astro-gallery
 npx @n0ctanedev/starlight-n0ct add linksValidator
 ~~~
 
-The command enables the integration with an empty options object. Edit integrations in n0ct.config.mjs to pass the upstream plugin's options or add site-specific settings. N0ctane keeps its built-in composition and conflict safeguards, including avoiding duplicate LLM index generators.
+The command enables the integration with an empty options object and installs its package dependency. For Astro Gallery, the CLI accepts either `astro-gallery` or `astroGallery`. Edit `integrations.astroGallery` in n0ct.config.mjs to configure image discovery and optimization. Image Zoom is part of the core feature set and needs no optional command. Older projects may still run `n0ct add imageZoom`; the CLI reports that it is already enabled and leaves the project unchanged. N0ctane keeps its built-in composition and conflict safeguards, including avoiding duplicate LLM index generators.
 
 To add Blog and then enable the link validator, use:
 

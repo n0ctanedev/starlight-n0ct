@@ -3,7 +3,7 @@ title: Integrations
 description: Enable and configure the Starlight plugins and Astro integrations bundled with N0ctane.
 ---
 
-N0ctane brings together optional Starlight plugins and Astro-side rendering integrations. Set a feature to an options object to enable it, or to `false` to disable it. Most options are forwarded to the upstream package.
+N0ctane brings together bundled Starlight plugins and Astro-side rendering integrations. Optional integrations use an options object to enable them, or `false` to disable them. Starlight Image Zoom is a core feature and is always enabled; it is not an optional integration.
 
 ## Available integrations
 
@@ -18,7 +18,7 @@ N0ctane brings together optional Starlight plugins and Astro-side rendering inte
 | sidebarSwipe | Adds touch-swipe sidebar navigation | Starlight plugin |
 | linksValidator | Checks internal links during builds | Starlight plugin |
 | blog | Adds posts, tags, author pages, RSS, and reading metrics | Starlight plugin |
-| imageZoom | Adds an accessible image zoom viewer | Starlight plugin |
+| astroGallery | Adds folder-driven galleries, EXIF timelines, GPS photo maps, and full-page Expeditions | Optional Astro integration |
 | quiz | Adds interactive quizzes and aggregate progress tracking | Starlight plugin |
 | codeblocks | Adds advanced code-block features on top of Expressive Code | Starlight plugin |
 | katex | Renders mathematical expressions and mhchem chemistry notation | Astro / Unified Markdown |
@@ -45,7 +45,7 @@ integrations: {
     metrics: { readingTime: true, words: 'rounded' },
   },
   tags: {},
-  imageZoom: {},
+  astroGallery: { imagesDir: 'assets/images', imageFormat: 'webp' },
   quiz: {},
   codeblocks: {
     focus: { style: 'dim' },
@@ -59,11 +59,11 @@ integrations: {
 },
 ~~~
 
-Codeblocks is already enabled in N0ctane projects with its existing notation, line-state, word-diff, shell-copy, and code-tab options. The upstream defaults enable its other features unless you provide `integrations.codeblocks.only` to select a smaller set. Use `integrations.codeblocks` to customize it, or set it to `false` to disable it. Quiz, KaTeX, and Mermaid are opt-in: add an options object to enable each one.
+Codeblocks is already enabled in N0ctane projects with its existing notation, line-state, word-diff, shell-copy, and code-tab options. The upstream defaults enable its other features unless you provide `integrations.codeblocks.only` to select a smaller set. Use `integrations.codeblocks` to customize it, or set it to `false` to disable it. Quiz, KaTeX, Mermaid, and Astro Gallery are optional: add an options object to enable each one. Image Zoom remains enabled independently of this configuration.
 
 ## Astro-side integrations
 
-KaTeX and Mermaid must also be registered in Astro's integration pipeline. Use the exported `n0ctaneAstro()` helper before Starlight:
+KaTeX, Mermaid, and Astro Gallery are registered in Astro's integration pipeline. Use the exported `n0ctaneAstro()` helper before Starlight. The gallery integration dynamically loads `astro-gallery` only when enabled, so projects that do not use it do not need the package:
 
 ~~~js
 import { defineConfig } from 'astro/config';
@@ -79,7 +79,7 @@ export default defineConfig({
 });
 ~~~
 
-The official starter templates already include this setup. N0ctane composes the setup hooks: it creates the Unified processor with math support, then lets `astro-mermaid` append its diagram transforms to the same processor. Keep the helper before Starlight in your Astro integrations array.
+The official starter templates already include this setup. N0ctane composes the setup hooks: it creates the Unified processor with math support, lets `astro-mermaid` append diagram transforms, and then registers Astro Gallery when configured. Keep the helper before Starlight in your Astro integrations array. Use `npx @n0ctanedev/starlight-n0ct add astro-gallery` to install the optional package and set `integrations.astroGallery: {}`.
 
 ## Upstream configuration
 
@@ -89,6 +89,8 @@ Each feature has a short N0ctane overview and a link to its full upstream docume
 - [Interactive quizzes](/integrations/quiz/)
 - [Advanced code blocks](/integrations/codeblocks/)
 - [Mermaid diagrams](/integrations/mermaid/)
+- [Image Zoom (core)](https://github.com/HiDeoo/starlight-image-zoom)
+- [Astro Gallery](https://github.com/SlashGordon/astro-gallery)
 - [Progressive Web App support](/integrations/pwa/)
 
 ## LLM indexes

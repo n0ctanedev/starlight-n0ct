@@ -29,6 +29,9 @@ async function scaffold(name, template, extraArgs = []) {
     cli, 'init', directory, '--yes', '--no-install', '--template', template, ...extraArgs,
   ], packageRoot);
 
+  assert.equal(await exists(join(directory, '.gitignore')), true, `${name} template must include .gitignore`);
+  const ignore = await readFile(join(directory, '.gitignore'), 'utf8');
+  assert.match(ignore, /node_modules/);
   const configPath = join(directory, 'n0ct.config.mjs');
   const config = await readFile(configPath, 'utf8');
   assert.match(config, /(^|\n)\s*title:/);
@@ -109,8 +112,14 @@ try {
   await addFeature({ feature: 'versioning', directory: starter, versionSlug: '1.0.0', install: false });
   await addFeature({ feature: 'linksValidator', directory: starter, install: false });
   await addFeature({ feature: 'tags', directory: starter, install: false });
+  await addFeature({ feature: 'imageZoom', directory: starter, install: false });
+  await addFeature({ feature: 'astro-gallery', directory: starter, install: false });
   await addFeature({ feature: 'pwa', directory: starter, install: false });
   const pwaConfig = await readFile(join(starter, 'n0ct.config.mjs'), 'utf8');
+  const galleryPackage = JSON.parse(await readFile(join(starter, 'package.json'), 'utf8'));
+  assert.match(pwaConfig, /astroGallery:\s*\{\}/);
+  assert.doesNotMatch(pwaConfig, /imageZoom:/);
+  assert.equal(galleryPackage.dependencies['astro-gallery'], '^1.6.0');
   const pwaManifest = JSON.parse(await readFile(join(starter, 'public/manifest.webmanifest'), 'utf8'));
   assert.match(pwaConfig, /pwa: \{\}/);
   assert.equal(pwaManifest.display, 'standalone');
@@ -218,7 +227,7 @@ try {
   const upgradedLegacySchema = await readFile(legacyContentSchemaPath, 'utf8');
   assert.match(upgradedLegacySchema, /n0ctTagsSchema/);
   const upgradedLegacyPackage = JSON.parse(await readFile(legacyPackagePath, 'utf8'));
-  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^2.1.0');
+  assert.equal(upgradedLegacyPackage.dependencies['@n0ctanedev/starlight-n0ct'], '^2.2.0');
   for (const dependency of [
     'starlight-quiz',
     'starlight-codeblocks',
@@ -253,7 +262,25 @@ try {
   await installAndBuild(blog);
   await installAndBuild(legacy);
 
-  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-2.1.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades plus 1.5.3-to-2.1.0 Tags migration, npm installs, and PWA scaffolding, plus Astro builds.');
+  // npm excludes dotfiles from package tarballs; verify the regular template source is shipped.
+  const rootPackage = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
+  const packed = spawnSync('npm', ['pack', '--ignore-scripts', '--pack-destination', tempRoot], {
+    cwd: packageRoot,
+    encoding: 'utf8',
+  });
+  if (packed.error) throw packed.error;
+  assert.equal(packed.status, 0, packed.stderr || packed.stdout);
+  const archiveName = `${rootPackage.name.replace(/^@/, '').replace('/', '-')}-${rootPackage.version}.tgz`;
+  const archivePath = join(tempRoot, archiveName);
+  const archive = spawnSync('tar', ['-tzf', archivePath], { encoding: 'utf8' });
+  if (archive.error) throw archive.error;
+  assert.equal(archive.status, 0, archive.stderr || archive.stdout);
+  const packageFiles = archive.stdout.split('\n').filter(Boolean);
+  for (const templateName of ['starter', 'blog', 'pwa-push']) {
+    assert.ok(packageFiles.includes(`package/templates/${templateName}/gitignore.template`), `npm package must include templates/${templateName}/gitignore.template`);
+  }
+
+  console.log('Template smoke tests passed: starter and Blog scaffolding, custom Blog paths, optional Astro Gallery setup, core Image Zoom compatibility, legacy feature migrations, npm installs, materialized .gitignore files and packaged gitignore templates, PWA scaffolding, and Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }

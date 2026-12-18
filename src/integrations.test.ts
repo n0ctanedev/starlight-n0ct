@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { resolveAnnouncementOptionsWithBasePath } from './integrations.js';
+import imageZoom from 'starlight-image-zoom';
+import { createN0ctIntegrations, resolveAnnouncementOptionsWithBasePath } from './integrations.js';
 
 describe('Starlight announcement base paths', () => {
   it('prefixes internal root-relative announcement links with Astro base', () => {
@@ -52,5 +53,13 @@ describe('Starlight announcement base paths', () => {
     expect(options).toMatchObject({
       announcements: [{ id: 'root', link: { href: '/docs/' } }],
     });
+  });
+});
+
+
+describe('core image zoom', () => {
+  it('is always registered last, even when the legacy optional key is false', () => {
+    const plugins = createN0ctIntegrations({ imageZoom: false, quiz: false });
+    expect(plugins.at(-1)?.name).toBe(imageZoom().name);
   });
 });

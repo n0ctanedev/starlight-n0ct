@@ -10,7 +10,7 @@ Use `ThemeSvg` when an illustration should inherit the current N0ctane palette i
 
 ## Example
 
-<ThemeSvg svg={vectorSvg} />
+<ThemeSvg svg={vectorSvg} label="Vector addition diagram" />
 
 ## Usage
 
@@ -18,7 +18,7 @@ Use `ThemeSvg` when an illustration should inherit the current N0ctane palette i
 import ThemeSvg from '@n0ctanedev/starlight-n0ct/components/ThemeSvg.astro';
 import diagram from './diagram.svg?raw';
 
-<ThemeSvg svg={diagram} />
+<ThemeSvg svg={diagram} label="Descriptive diagram name" />
 ~~~
 
 ## Props
@@ -27,10 +27,12 @@ import diagram from './diagram.svg?raw';
 |---|---|---:|---|
 | `svg` | `string` | Yes | Complete SVG source, normally imported with `?raw`. |
 | `idPrefix` | `string` | No | Optional stable prefix for IDs in the inlined SVG. A deterministic source hash is used by default. |
+| `label` | `string` | No | Accessible zoom label. Defaults to `Zoomable diagram`. |
 
 ## Behavior
 
 - The SVG is inlined, so `var(--n0ct-…)` fill, stroke and gradient values inherit the active theme.
+- The SVG is automatically wrapped with `starlight-image-zoom`'s accessible `Zoom` component, so every ThemeSvg preview has an image zoom control without extra page-level configuration.
 - IDs and local references are prefixed to prevent collisions when multiple illustrations reuse names such as `title`, `desc`, or marker IDs.
 - The component rewrites `aria-labelledby`, `url(#…)`, `href="#…"`, and `xlink:href="#…"` references alongside IDs.
 - The SVG preserves its aspect ratio, stays within the content width, and is capped at `min(70vh, 760px)` to avoid forcing page scrolling.

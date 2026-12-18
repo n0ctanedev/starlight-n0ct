@@ -1,11 +1,11 @@
 ---
 title: Showcase
-description: A practical tour of the theme, components, code frames, and integrations.
+description: A hands-on tour of Starlight-N0ct components, theme-aware diagrams, code frames, and integrations.
 sidebar:
   label: Overview
 topic: showcase
 ---
-
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Callout from '@n0ctanedev/starlight-n0ct/components/docs/Callout.astro';
 import DocCard from '@n0ctanedev/starlight-n0ct/components/docs/DocCard.astro';
 import DocGrid from '@n0ctanedev/starlight-n0ct/components/docs/DocGrid.astro';
@@ -16,65 +16,116 @@ import ThemeSvg from '@n0ctanedev/starlight-n0ct/components/ThemeSvg.astro';
 import vectorSvg from '../../../assets/showcase/vector-parallelogram.svg?raw';
 import energySvg from '../../../assets/showcase/activation-energy-catalysis.svg?raw';
 import cellSvg from '../../../assets/showcase/galvanic-cell.svg?raw';
+import n0ctosMarkSvg from '../../../assets/showcase/n0ctos-app-mark.svg?raw';
 import { Quiz, QuizResults } from 'starlight-quiz/components';
 
-The live demo is a real Starlight site built with this package. These examples are rendered by the same components and theme tokens available to package consumers.
+The examples below are live previews from this demo site. Switch between **Preview** and **Code** to inspect each implementation.
 
 ## Semantic messages
-
-<Callout tone="note" title="Context">Callouts use semantic tones and support Markdown in their body.</Callout>
+<Tabs>
+<TabItem label="Preview">
+<Callout tone="note" title="Context">Callouts support Markdown and semantic tones.</Callout>
 <Callout tone="tip">Use a tip for a recommended action.</Callout>
 <Callout tone="warning">Use a warning for a risk or prerequisite.</Callout>
-<Callout tone="danger">Use danger only for destructive or high-impact guidance.</Callout>
+<Callout tone="danger">Use danger for destructive or high-impact guidance.</Callout>
 <Callout tone="info">Use info for extra context.</Callout>
+</TabItem>
+<TabItem label="Code">
+```mdx
+import Callout from '@n0ctanedev/starlight-n0ct/components/docs/Callout.astro';
+
+<Callout tone="note" title="Context">Callouts support Markdown.</Callout>
+<Callout tone="tip">Recommended action.</Callout>
+<Callout tone="warning">Risk or prerequisite.</Callout>
+<Callout tone="danger">Destructive guidance.</Callout>
+<Callout tone="info">Extra context.</Callout>
+```
+</TabItem>
+</Tabs>
 
 ## Palette-aware SVGs
+ThemeSvg inlines SVGs so colors inherit the active palette. Local fragment IDs are scoped, and each rendered SVG is zoomable.
+<Tabs>
+<TabItem label="Preview">
+<ThemeSvg svg={vectorSvg} label="Vector addition diagram" />
+<ThemeSvg svg={energySvg} label="Activation energy comparison" />
+<ThemeSvg svg={cellSvg} label="Daniell galvanic cell" />
+</TabItem>
+<TabItem label="Code">
+```mdx
+import ThemeSvg from '@n0ctanedev/starlight-n0ct/components/ThemeSvg.astro';
+import vectorSvg from './vector-parallelogram.svg?raw';
+import energySvg from './activation-energy-catalysis.svg?raw';
+import cellSvg from './galvanic-cell.svg?raw';
+<ThemeSvg svg={vectorSvg} label="Vector addition diagram" />
+<ThemeSvg svg={energySvg} label="Activation energy comparison" />
+<ThemeSvg svg={cellSvg} label="Daniell galvanic cell" />
+```
+</TabItem>
+</Tabs>
 
-These diagrams are inlined with `ThemeSvg`. Their fills, strokes, labels and markers inherit the selected palette; fragment IDs are scoped so multiple illustrations can safely share names.
-
-### Vector addition
-
-<ThemeSvg svg={vectorSvg} />
-
-### Catalysed reaction profile
-
-<ThemeSvg svg={energySvg} />
-
-### Daniell galvanic cell
-
-<ThemeSvg svg={cellSvg} />
-
-The component keeps each illustration within the content width and viewport height. See the [ThemeSvg component reference](/components/theme-svg/) for the raw-import pattern and props.
-
-## Image Zoom
-
-Image Zoom is enabled in this demo through `integrations.imageZoom`. These Markdown images are included as an interaction test: activate an image to open the zoom viewer, then close it with Escape or the viewer's close control.
-
-![N0ctOS application mark](/n0ctos-logo.png)
-
-![Macro photograph of a circuit board with electronic components](https://images.unsplash.com/photo-1518770660439-4636190af475?w=1400&auto=format&fit=crop&q=85)
-
-![A team collaborating around a workstation](https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1400&auto=format&fit=crop&q=85)
+## N0ctOS application mark and image zoom
+The app mark is a local SVG asset rather than a broken root-relative URL. Image Zoom is core and also powers ThemeSvg's zoom wrapper.
+<Tabs>
+<TabItem label="Preview">
+<ThemeSvg svg={n0ctosMarkSvg} label="N0ctOS application mark" />
+![Illustrated coastal landscape demonstrating automatic image zoom](../../../assets/showcase/gallery/holidays/01-coast.png)
+</TabItem>
+<TabItem label="Code">
+```mdx
+import ThemeSvg from '@n0ctanedev/starlight-n0ct/components/ThemeSvg.astro';
+import mark from './n0ctos-app-mark.svg?raw';
+<ThemeSvg svg={mark} label="N0ctOS application mark" />
+![Illustrated coastal landscape](./gallery/holidays/01-coast.png)
+```
+</TabItem>
+</Tabs>
+See the [Image features showcase](/showcase/images/) for Starlight Image Zoom and all Astro Gallery components.
 
 ## Navigation cards
-
+<Tabs>
+<TabItem label="Preview">
 <DocGrid columns={2}>
-  <DocCard title="Getting started" eyebrow="Setup" description="Install the package and connect it to Starlight." href="/getting-started/" />
-  <DocCard title="Theme system" eyebrow="Customize" description="Build a palette with separate dark and light values." href="/reference/theme/" />
-  <DocCard title="Components" eyebrow="Build" description="Read component usage and CSS references." href="/components/" />
-  <DocCard title="Integrations" eyebrow="Extend" description="Add publishing, AI, navigation, and media workflows." href="/guides/integrations/" />
+<DocCard title="Getting started" eyebrow="Setup" description="Install and connect Starlight-N0ct." href="/getting-started/" />
+<DocCard title="Theme system" eyebrow="Customize" description="Build a named palette." href="/reference/theme/" />
+<DocCard title="Components" eyebrow="Build" description="Read component usage and CSS references." href="/components/" />
+<DocCard title="Integrations" eyebrow="Extend" description="Add publishing, AI, navigation and media workflows." href="/integrations/" />
 </DocGrid>
-
-## Ordered procedures
-
-<Steps>
-  1. Install the package and Lucide collection.
-  2. Add n0ctane(n0ctConfig) to your Starlight config.
-  3. Configure the docs collection and sidebar topics.
-  4. Start the dev server and choose a palette.
-</Steps>
+</TabItem>
+<TabItem label="Code">
+```mdx
+<DocGrid columns={2}>
+  <DocCard title="Getting started" eyebrow="Setup" description="Install and connect Starlight-N0ct." href="/getting-started/" />
+  <DocCard title="Theme system" eyebrow="Customize" description="Build a named palette." href="/reference/theme/" />
+  <DocCard title="Components" eyebrow="Build" description="Read component usage and CSS references." href="/components/" />
+  <DocCard title="Integrations" eyebrow="Extend" description="Add publishing, AI, navigation and media workflows." href="/integrations/" />
+</DocGrid>
+```
+</TabItem>
+</Tabs>
 
 ## Project structure
+<Tabs>
+<TabItem label="Preview">
+<FileTree>
+- src/
+  - components/
+  - styles/
+- docs/
+  - src/
+    - content/
+      - docs/
+        - components/
+        - guides/
+        - reference/
+- n0ct.config.mjs
+- astro.config.mjs
+- package.json
+</FileTree>
+</TabItem>
+<TabItem label="Code">
+```mdx
+import FileTree from '@n0ctanedev/starlight-n0ct/components/docs/FileTree.astro';
 
 <FileTree>
 - src/
@@ -91,86 +142,156 @@ Image Zoom is enabled in this demo through `integrations.imageZoom`. These Markd
 - astro.config.mjs
 - package.json
 </FileTree>
+```
+</TabItem>
+</Tabs>
 
-## Keyboard labels
-
+## Ordered procedures and keyboard labels
+<Tabs>
+<TabItem label="Preview">
+<Steps>
+1. Install the package and Lucide collection.
+2. Add `n0ctane(n0ctConfig)` to your Starlight config.
+3. Configure the docs collection and sidebar topics.
+4. Start the dev server and choose a palette.
+</Steps>
 Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> to search. Use <Kbd>Esc</Kbd> to dismiss an open dialog.
+</TabItem>
+<TabItem label="Code">
+```mdx
+<Steps>
+  1. Install the package and Lucide collection.
+  2. Add n0ctane(n0ctConfig) to your Starlight config.
+  3. Configure the docs collection and sidebar topics.
+  4. Start the dev server and choose a palette.
+</Steps>
+Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> to search.
+```
+</TabItem>
+</Tabs>
 
 ## Code tabs
-
+<Tabs>
+<TabItem label="Preview">
 :::code-tabs{sync="showcase-languages"}
-
 ~~~js label="JavaScript"
 const title = 'Starlight-N0ct';
 console.log(title);
 ~~~
-
 ~~~ts label="TypeScript"
 const title: string = 'Starlight-N0ct';
 console.log(title);
 ~~~
-
 ~~~py label="Python"
 title = 'Starlight-N0ct'
 print(title)
 ~~~
-
 :::
+</TabItem>
+<TabItem label="Code">
+```mdx
+:::code-tabs{sync="showcase-languages"}
+~~~js label="JavaScript"
+const title = 'Starlight-N0ct';
+console.log(title);
+~~~
+~~~ts label="TypeScript"
+const title: string = 'Starlight-N0ct';
+console.log(title);
+~~~
+~~~py label="Python"
+title = 'Starlight-N0ct'
+print(title)
+~~~
+:::
+```
+</TabItem>
+</Tabs>
 
-## Mathematical and chemical notation
-
-Inline math: $E = mc^2$.
-
-Display math:
+## Mathematics, chemistry and diagrams
+<Tabs>
+<TabItem label="Preview">
+Inline: $E = mc^2$.
 
 $
 \int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
 $
 
-mhchem chemistry notation:
-
 $
 \ce{2H2 + O2 -> 2H2O}
 $
 
-## Mermaid diagrams
-
 ```mermaid
 flowchart LR
-  A[Write a Mermaid block] --> B[Build with Astro]
-  B --> C[Render the diagram]
+  A[Write a Mermaid block] --> B[Build with Astro] --> C[Render the diagram]
 ```
+</TabItem>
+<TabItem label="Code">
+~~~mdx
+Inline: $E = mc^2$.
+$
+\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
+$
+$
+\ce{2H2 + O2 -> 2H2O}
+$
+```mermaid
+flowchart LR
+  A[Write a Mermaid block] --> B[Build with Astro] --> C[Render the diagram]
+```
+~~~
+</TabItem>
+</Tabs>
 
 ## Interactive quizzes
-
+<Tabs>
+<TabItem label="Preview">
 <Quiz>
-Which of these are included in Starlight-N0ct 1.2.0?
-
-- [x] KaTeX + mhchem
-- [x] Interactive quizzes
-- [x] Mermaid diagrams
+Which of these are included in Starlight-N0ct 2.2.0?
+- [x] Core image zoom
+- [x] Theme-aware SVGs
+- [x] Optional Astro Gallery
 - [ ] A built-in database engine
-
-The first three are documented on the new Integrations pages.
+The first three are documented in the Integrations and Showcase sections.
 </Quiz>
-
 <QuizResults />
+</TabItem>
+<TabItem label="Code">
+```mdx
+import { Quiz, QuizResults } from 'starlight-quiz/components';
+<Quiz>
+Which of these are included in Starlight-N0ct 2.2.0?
+- [x] Core image zoom
+- [x] Theme-aware SVGs
+- [x] Optional Astro Gallery
+- [ ] A built-in database engine
+</Quiz>
+<QuizResults />
+```
+</TabItem>
+</Tabs>
 
 ## Advanced code blocks
-
-Focus attributes highlight the lines that matter in a longer example:
-
+<Tabs>
+<TabItem label="Preview">
 ```ts focus={2-3} title="src/square.ts"
 export function square(value: number) {
   const result = value * value;
   return result;
 }
 ```
+</TabItem>
+<TabItem label="Code">
+~~~mdx
+```ts focus={2-3} title="src/square.ts"
+export function square(value: number) {
+  const result = value * value;
+  return result;
+}
+```
+~~~
+</TabItem>
+</Tabs>
 
 ## Theme and appearance
-
-Switch between named palettes and Dark/Light in the site header. Then visit the [theme playground](/reference/theme/#live-theme-playground) to edit the palette and inspect the preview.
-
-## Enabled integrations
-
-The demo enables Blog, Quiz, KaTeX + mhchem, Codeblocks, Mermaid, LLM page actions, llms.txt generation, image zoom, keyboard hints, swipe navigation, link validation, announcements, and scroll-to-top. Documentation versioning is enabled with v2.1.0 current and v2.0.3, v2.0.1, v2.0.0 and earlier releases archived.
+Switch between named palettes and Dark/Light in the site header. Then visit the [theme playground](/reference/theme/#live-theme-playground) to edit the palette and inspect the live preview.

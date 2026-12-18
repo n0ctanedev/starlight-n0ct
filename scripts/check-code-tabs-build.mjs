@@ -84,4 +84,22 @@ for (const check of topicSidebarChecks) {
   }
 }
 
-console.log('[sidebar-topics] Verified topic-specific sidebars and preserved Blog links on all demo topic roots.');
+const showcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'index.html'), 'utf8');
+if (!showcase.includes('starlight-image-zoom-control')) {
+  throw new Error('[image-zoom] ThemeSvg is missing the core zoom control in the rendered Showcase page.');
+}
+
+const expeditionPage = await readFile(join(root, 'docs', 'dist', 'showcase', 'expedition', 'index.html'), 'utf8');
+if (!expeditionPage.includes('N0ctane field notes')) {
+  throw new Error('[image-showcase] The custom Expedition preview route was not emitted.');
+}
+
+const imageShowcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'images', 'index.html'), 'utf8');
+if (!imageShowcase.includes('starlight-image-zoom-control')) {
+  throw new Error('[image-zoom] The image features page is missing its explicit zoom preview.');
+}
+for (const feature of ['JustifiedGallery', 'ImageGallery', 'EditorialGallery', 'SlideshowGallery', 'CarouselGallery', 'AccordionGallery', 'ImageTimeline', 'MapGallery', 'Expedition']) {
+  if (!imageShowcase.includes(feature)) throw new Error(`[image-showcase] Missing ${feature} from the rendered image features page.`);
+}
+
+console.log('[sidebar-topics] Verified topic sidebars, code tabs, and the rendered image-feature showcase.');

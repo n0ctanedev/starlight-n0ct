@@ -1,3 +1,11 @@
+## 2.2.0
+
+- Make Starlight Image Zoom a core feature and wrap themed SVGs with the accessible `Zoom` component.
+- Add optional Astro Gallery integration and CLI support, plus a complete image-features showcase.
+- Fix N0ctOS showcase artwork, add Preview/Code tabs, and refine the selected code-tab styling.
+- Preserve starter `.gitignore` files in npm packages and generated projects.
+- Make npm publishing manual-only so merging this version does not publish it.
+
 ## 2.1.0
 
 - Add the reusable `ThemeSvg` component for palette-aware inline SVGs, collision-safe fragment ID rewriting and viewport-fit sizing.
