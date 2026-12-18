@@ -262,7 +262,7 @@ try {
   await installAndBuild(blog);
   await installAndBuild(legacy);
 
-  // Hidden template files must survive packaging so n0ct init can copy them.
+  // npm excludes dotfiles from package tarballs; verify the regular template source is shipped.
   const rootPackage = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
   const packed = spawnSync('npm', ['pack', '--ignore-scripts', '--pack-destination', tempRoot], {
     cwd: packageRoot,
@@ -277,10 +277,10 @@ try {
   assert.equal(archive.status, 0, archive.stderr || archive.stdout);
   const packageFiles = archive.stdout.split(/\\r?\\n/).filter(Boolean);
   for (const templateName of ['starter', 'blog', 'pwa-push']) {
-    assert.ok(packageFiles.includes(`package/templates/${templateName}/.gitignore`), `npm package must include templates/${templateName}/.gitignore`);
+    assert.ok(packageFiles.includes(`package/templates/${templateName}/gitignore.template`), `npm package must include templates/${templateName}/gitignore.template`);
   }
 
-  console.log('Template smoke tests passed: starter and Blog scaffolding, custom Blog paths, optional Astro Gallery setup, core Image Zoom compatibility, legacy feature migrations, npm installs, packaged .gitignore files, PWA scaffolding, and Astro builds.');
+  console.log('Template smoke tests passed: starter and Blog scaffolding, custom Blog paths, optional Astro Gallery setup, core Image Zoom compatibility, legacy feature migrations, npm installs, materialized .gitignore files and packaged gitignore templates, PWA scaffolding, and Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }
