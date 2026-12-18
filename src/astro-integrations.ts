@@ -1,4 +1,8 @@
 import type { AstroIntegration } from 'astro';
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { isSatteriProcessor, satteri } from '@astrojs/markdown-satteri';
 import { isUnifiedProcessor, unified } from '@astrojs/markdown-remark';
 import mermaid from 'astro-mermaid';
@@ -77,15 +81,35 @@ function katexIntegration(options: Record<string, unknown>): AstroIntegration {
  * returned by updateConfig is important: astro-mermaid must see the processor
  * created by KaTeX and add its transforms to that same processor.
  */
+/** Resolve Astro Gallery from the consuming site's root rather than this package's location. */
+async function loadAstroGallery(root: URL): Promise<(options: Record<string, unknown>) => AstroIntegration> {
+  const projectRequire = createRequire(new URL('package.json', root));
+  const packageJsonPath = projectRequire.resolve('astro-gallery/package.json');
+  const packageJson = JSON.parse(await readFile(packageJsonPath, 'utf8')) as {
+    exports?: Record<string, string | { import?: string; default?: string }>;
+  };
+  const rootExport = packageJson.exports?.['.'];
+  const importTarget = typeof rootExport === 'string'
+    ? rootExport
+    : rootExport?.import ?? rootExport?.default;
+
+  if (!importTarget) {
+    throw new Error('The installed astro-gallery package does not expose an ESM entry point.');
+  }
+
+  const entryUrl = pathToFileURL(resolve(dirname(packageJsonPath), importTarget)).href;
+  const { default: gallery } = await import(entryUrl);
+  return gallery;
+}
+
 function astroGalleryIntegration(options: Record<string, unknown>): AstroIntegration {
   return {
     name: 'starlight-n0ct-astro-gallery',
     hooks: {
       'astro:config:setup': async (context) => {
-        // Keep the package optional: resolve it only when a project enables it.
-        // Astro's config-setup context does not expose addIntegration, so invoke
-        // the optional integration's setup hook in this composed lifecycle.
-        const { default: gallery } = await import('astro-gallery');
+        // Resolve from the consuming site only when enabled. This also handles
+        // local file:.. demo installs where the dependency sits in docs/node_modules.
+        const gallery = await loadAstroGallery(context.config.root);
         const optionalIntegration = gallery(options);
         await optionalIntegration.hooks?.['astro:config:setup']?.(context);
       },
