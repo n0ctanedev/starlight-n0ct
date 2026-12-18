@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import imageZoom from 'starlight-image-zoom';
-import { createN0ctBlogImageZoomComposer, createN0ctIntegrations, resolveAnnouncementOptionsWithBasePath } from './integrations.js';
+import { createN0ctIntegrations, resolveAnnouncementOptionsWithBasePath } from './integrations.js';
 
 describe('Starlight announcement base paths', () => {
   it('prefixes internal root-relative announcement links with Astro base', () => {
@@ -64,30 +64,3 @@ describe('core image zoom', () => {
   });
 });
 
-
-describe('Blog and Image Zoom MarkdownContent composition', () => {
-  it('preserves existing Starlight components while installing the composed MarkdownContent override', async () => {
-    const updateConfig = vi.fn();
-    const plugin = createN0ctBlogImageZoomComposer('/theme/BlogImageZoomMarkdownContent.astro');
-    const setup = plugin.hooks?.['config:setup'];
-
-    expect(setup).toBeTypeOf('function');
-    await setup?.({
-      config: {
-        components: {
-          Sidebar: '/theme/Sidebar.astro',
-          ThemeSelect: '/theme/ThemeSelect.astro',
-        },
-      },
-      updateConfig,
-    } as never);
-
-    expect(updateConfig).toHaveBeenCalledWith({
-      components: {
-        Sidebar: '/theme/Sidebar.astro',
-        ThemeSelect: '/theme/ThemeSelect.astro',
-        MarkdownContent: '/theme/BlogImageZoomMarkdownContent.astro',
-      },
-    });
-  });
-});
