@@ -45,7 +45,9 @@ export function createN0ctBlogImageZoomComposer(componentPath: string): Starligh
   return {
     name: 'starlight-n0ct-blog-image-zoom-composer',
     hooks: {
-      'config:setup': ({ config, updateConfig }) => {
+      'config:setup': ({ config, updateConfig, logger }) => {
+        const existingOverride = config.components?.MarkdownContent;
+        logger.info(`Composing Blog MarkdownContent (${String(existingOverride ?? 'default')}) with Starlight Image Zoom runtime.`);
         updateConfig({
           components: {
             ...(config.components ?? {}),
