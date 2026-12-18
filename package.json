@@ -38,9 +38,9 @@
     "SECURITY.md",
     "bin/**",
     "templates/**",
-    "templates/starter/.gitignore",
-    "templates/blog/.gitignore",
-    "templates/pwa-push/.gitignore"
+    "templates/starter/gitignore.template",
+    "templates/blog/gitignore.template",
+    "templates/pwa-push/gitignore.template"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
