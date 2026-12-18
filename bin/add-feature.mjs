@@ -259,7 +259,7 @@ function addFeatureDependencies(pkg, feature) {
     mermaid: ['astro-mermaid', 'mermaid'],
     astroGallery: ['astro-gallery'],
   }[feature] ?? [];
-  const optionalVersions = { 'astro-gallery': '^1.5.0' };
+  const optionalVersions = { 'astro-gallery': '^1.6.0' };
   pkg.dependencies ||= {};
   for (const dependency of dependencies) {
     const version = packageData.dependencies[dependency] ?? optionalVersions[dependency];
