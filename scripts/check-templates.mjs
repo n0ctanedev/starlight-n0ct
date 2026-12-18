@@ -116,7 +116,7 @@ try {
   const galleryPackage = JSON.parse(await readFile(join(starter, 'package.json'), 'utf8'));
   assert.match(pwaConfig, /astroGallery:\s*\{\}/);
   assert.doesNotMatch(pwaConfig, /imageZoom:/);
-  assert.equal(galleryPackage.dependencies['astro-gallery'], '^1.5.0');
+  assert.equal(galleryPackage.dependencies['astro-gallery'], '^1.6.0');
   const pwaManifest = JSON.parse(await readFile(join(starter, 'public/manifest.webmanifest'), 'utf8'));
   assert.match(pwaConfig, /pwa: \{\}/);
   assert.equal(pwaManifest.display, 'standalone');
@@ -272,7 +272,7 @@ try {
     assert.ok(packageFiles.includes(`templates/${templateName}/.gitignore`), `npm package must include templates/${templateName}/.gitignore`);
   }
 
-  console.log('Template smoke tests passed: starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-2.2.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades plus 1.5.3-to-2.2.0 Tags migration, npm installs, packaged .gitignore files, PWA scaffolding, and Astro builds. starter, custom Blog path, post-init Blog/versioning/link validation, 1.1.0-to-2.2.0 Quiz/Codeblocks/KaTeX/Mermaid/PWA upgrades plus 1.5.3-to-2.2.0 Tags migration, npm installs, and PWA scaffolding, plus Astro builds.');
+  console.log('Template smoke tests passed: starter and Blog scaffolding, custom Blog paths, optional Astro Gallery setup, core Image Zoom compatibility, legacy feature migrations, npm installs, packaged .gitignore files, PWA scaffolding, and Astro builds.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }
