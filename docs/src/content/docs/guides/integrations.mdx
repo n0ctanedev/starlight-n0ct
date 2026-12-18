@@ -65,16 +65,18 @@ Codeblocks is already enabled in N0ctane projects with its existing notation, li
 
 Image Zoom is always enabled. N0ctane automatically composes its runtime with the built-in Blog `MarkdownContent` override, so ordinary Markdown images can be zoomed on docs pages and Blog posts.
 
-A custom `starlight.components.MarkdownContent` override must render the runtime itself. Keep your existing content component and add `ImageZoom` before it:
+A custom `starlight.components.MarkdownContent` override prevents the plugins from installing their own component automatically. When Blog is enabled (the default), compose Image Zoom with Blog's override so Blog rendering is preserved. Add your own custom wrapper around this composition if needed:
 
 ~~~astro
 ---
-import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import BlogMarkdownContent from 'starlight-blog/overrides/MarkdownContent.astro';
 import ImageZoom from 'starlight-image-zoom/components/ImageZoom.astro';
 ---
 <ImageZoom />
-<Default><slot /></Default>
+<BlogMarkdownContent><slot /></BlogMarkdownContent>
 ~~~
+
+When `integrations.blog: false`, import the standard `MarkdownContent` from `@astrojs/starlight/components/MarkdownContent.astro` instead.
 
 For images created inside custom Astro components, use `Zoom` from `starlight-image-zoom/components`. The image or SVG must be its direct child so the runtime can find it.
 
