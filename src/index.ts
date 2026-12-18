@@ -1,7 +1,7 @@
 import type { StarlightUserConfig } from '@astrojs/starlight/types';
 import codeblocks from 'starlight-codeblocks';
 import { fileURLToPath } from 'node:url';
-import { createN0ctBlogImageZoomComposer, createN0ctIntegrations, createN0ctVersioning } from './integrations.js';
+import { createN0ctIntegrations, createN0ctVersioning } from './integrations.js';
 import { createN0ctAstroIntegrations } from './astro-integrations.js';
 import { normalizeN0ctConfig } from './config.js';
 import { createN0ctanePlugin } from './plugin.js';
@@ -103,6 +103,12 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
     : undefined;
   const component = (name: string) => fileURLToPath(new URL(`./components/${name}.astro`, import.meta.url));
   const themeComponents: Record<string, string> = {
+    // When Blog is enabled, compose its MarkdownContent override with the
+    // Image Zoom runtime from the initial Starlight component map. This avoids
+    // a competing late override from the upstream Image Zoom plugin.
+    ...(blogEnabled && advancedStarlight.components?.MarkdownContent === undefined
+      ? { MarkdownContent: component('BlogImageZoomMarkdownContent') }
+      : {}),
     // Extend Starlight's native header without replacing its layout.
     SocialIcons: component('PwaSocialIcons'),
     // Blog and Versions both override ThemeSelect. The composed N0ctane
@@ -233,11 +239,6 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
       // untouched.
       ...createN0ctVersioning(config.versioning),
       ...createN0ctIntegrations(config.integrations),
-      // Blog owns MarkdownContent when enabled. Compose its override with the
-      // Image Zoom runtime after both upstream plugins have registered.
-      ...(blogEnabled && advancedStarlight.components?.MarkdownContent === undefined
-        ? [createN0ctBlogImageZoomComposer(component('BlogImageZoomMarkdownContent'))]
-        : []),
       ...(advancedPlugins ?? []),
     ],
   };
