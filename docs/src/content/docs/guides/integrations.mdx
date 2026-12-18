@@ -61,6 +61,23 @@ integrations: {
 
 Codeblocks is already enabled in N0ctane projects with its existing notation, line-state, word-diff, shell-copy, and code-tab options. The upstream defaults enable its other features unless you provide `integrations.codeblocks.only` to select a smaller set. Use `integrations.codeblocks` to customize it, or set it to `false` to disable it. Quiz, KaTeX, Mermaid, and Astro Gallery are optional: add an options object to enable each one. Image Zoom remains enabled independently of this configuration.
 
+## Image Zoom and component overrides
+
+Image Zoom is always enabled. N0ctane automatically composes its runtime with the built-in Blog `MarkdownContent` override, so ordinary Markdown images can be zoomed on docs pages and Blog posts.
+
+A custom `starlight.components.MarkdownContent` override must render the runtime itself. Keep your existing content component and add `ImageZoom` before it:
+
+~~~astro
+---
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import ImageZoom from 'starlight-image-zoom/components/ImageZoom.astro';
+---
+<ImageZoom />
+<Default><slot /></Default>
+~~~
+
+For images created inside custom Astro components, use `Zoom` from `starlight-image-zoom/components`. The image or SVG must be its direct child so the runtime can find it.
+
 ## Astro-side integrations
 
 KaTeX, Mermaid, and Astro Gallery are registered in Astro's integration pipeline. Use the exported `n0ctaneAstro()` helper before Starlight. The gallery integration dynamically loads `astro-gallery` only when enabled, so projects that do not use it do not need the package:
