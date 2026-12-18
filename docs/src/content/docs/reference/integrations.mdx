@@ -44,12 +44,14 @@ If you provide your own `starlight.components.MarkdownContent` override, the ups
 
 ~~~astro
 ---
-import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import BlogMarkdownContent from 'starlight-blog/overrides/MarkdownContent.astro';
 import ImageZoom from 'starlight-image-zoom/components/ImageZoom.astro';
 ---
 <ImageZoom />
-<Default><slot /></Default>
+<BlogMarkdownContent><slot /></BlogMarkdownContent>
 ~~~
+
+When `integrations.blog: false`, import the standard `MarkdownContent` from `@astrojs/starlight/components/MarkdownContent.astro` instead.
 
 ## Page tags API
 
