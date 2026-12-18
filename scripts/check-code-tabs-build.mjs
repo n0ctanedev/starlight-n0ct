@@ -89,6 +89,11 @@ if (!showcase.includes('starlight-image-zoom-control')) {
   throw new Error('[image-zoom] ThemeSvg is missing the core zoom control in the rendered Showcase page.');
 }
 
+const expeditionPage = await readFile(join(root, 'docs', 'dist', 'showcase', 'expedition', 'index.html'), 'utf8');
+if (!expeditionPage.includes('N0ctane field notes')) {
+  throw new Error('[image-showcase] The custom Expedition preview route was not emitted.');
+}
+
 const imageShowcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'images', 'index.html'), 'utf8');
 if (!imageShowcase.includes('starlight-image-zoom-control')) {
   throw new Error('[image-zoom] The image features page is missing its explicit zoom preview.');
