@@ -17,20 +17,21 @@ Each feature is configured under `integrations` in `n0ct.config.mjs`. Starlight 
 | linksValidator | starlight-links-validator | Internal link validation |
 | blog | starlight-blog | Blog routes and metadata |
 | tags | N0ctane PageTags component + n0ctTagsSchema | Page-frontmatter tag chips and weighted Pagefind metadata |
-| imageZoom | starlight-image-zoom | Image zoom viewer |
+| core | starlight-image-zoom | Accessible image zoom viewer (always enabled) |
+| astroGallery | astro-gallery | Optional folder-driven galleries, EXIF timelines, GPS photo maps, and Expedition layouts |
 | quiz | starlight-quiz | Interactive quizzes and progress/results |
 | codeblocks | starlight-codeblocks | Advanced Expressive Code features |
 | katex | remark-math + rehype-katex + mhchem | Math and chemistry expression rendering |
 | mermaid | astro-mermaid | Text-authored Mermaid diagrams |
 | pwa | N0ctane Astro integration + public assets | App manifest, install prompt bridge, offline caching |
 
-Set a key to `false` to disable it. An empty object enables upstream defaults. Use an options object for package-specific configuration.
+Optional integrations can be set to `false` to disable them. An empty object enables upstream defaults. Image Zoom is part of the core package and is not configurable as an optional integration. The legacy `imageZoom` key is accepted but ignored. Install `astro-gallery` before enabling `integrations.astroGallery`; its dependency is only loaded when that integration is enabled.
 
 ## Registration behavior
 
 - Codeblocks is enabled by default in N0ctane with its existing notation, line-state, word-diff, shell-copy, and code-tab options. Other features follow upstream defaults; use `integrations.codeblocks.only` to allowlist a smaller set or `integrations.codeblocks: false` to disable the plugin.
 - Quiz is opt-in. Set `integrations.quiz: {}` to register Starlight Quiz.
-- KaTeX and Mermaid are opt-in Astro integrations. Enable them with `integrations.katex: {}` and `integrations.mermaid: {}`; both are registered by `n0ctaneAstro(n0ctConfig)`.
+- KaTeX, Mermaid, and Astro Gallery are Astro-side integrations registered through `n0ctaneAstro(n0ctConfig)`. Astro Gallery is optional: install it with `npx @n0ctanedev/starlight-n0ct add astro-gallery`, then enable `integrations.astroGallery: {}`. The dynamic loader keeps `astro-gallery` out of projects that do not use it.
 - Page tags are opt-in. Run `n0ct add tags` to merge `n0ctTagsSchema` into the docs collection; when enabled, Pagefind uses a default metadata weight of 6 for tag matches. Override it with `search.ranking.metaWeights.tags`.
 - PWA is opt-in. Enable `integrations.pwa: {}`; N0ctane adds manifest metadata and production-only service-worker registration through the built-in Starlight integration.
 - The `n0ctaneAstro()` helper must appear before `starlight(n0ctane(...))` in the Astro integrations array. N0ctane's generated templates already include it.
