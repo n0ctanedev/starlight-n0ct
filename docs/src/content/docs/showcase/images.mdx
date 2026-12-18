@@ -102,7 +102,8 @@ import EditorialGallery from 'astro-gallery/components/EditorialGallery.astro';
   folderPath="holidays"
   album="Illustrated field notes"
   rowHeight={220}
-  titles={{'01-coast.png':'Above the coast','07-tuscany.png':'The Tuscan ridge'}}
+  titles={{'01-coast.png':'Above the coast','07-tuscany.png':'The Tuscan ridge','12-lake.png':'At the waterline'}}
+  captions={{'01-coast.png':'An illustrated view of the Atlantic coast.','07-tuscany.png':'A sequence of hills in late-summer light.','12-lake.png':'A quiet lake between trees.'}}
 />
 ```
 </TabItem>
@@ -121,7 +122,12 @@ A draggable image track with caption cards, keyboard navigation and optional aut
 ---
 import SlideshowGallery from 'astro-gallery/components/SlideshowGallery.astro';
 ---
-<SlideshowGallery folderPath="holidays" album="Illustrated field notes" aspectRatio="16 / 9" />
+<SlideshowGallery
+  folderPath="holidays"
+  album="Illustrated field notes"
+  aspectRatio="16 / 9"
+  titles={{'01-coast.png':'Above the coast','08-baltic.png':'Across the Baltic','13-heathland.png':'The heathland'}}
+/>
 ```
 </TabItem>
 </Tabs>
@@ -139,7 +145,11 @@ A fanned stack of prints: click a neighbouring image, drag the stack or use the 
 ---
 import CarouselGallery from 'astro-gallery/components/CarouselGallery.astro';
 ---
-<CarouselGallery folderPath="holidays" album="Illustrated field notes" />
+<CarouselGallery
+  folderPath="holidays"
+  album="Illustrated field notes"
+  titles={{'01-coast.png':'Above the coast','05-london.png':'Along the river','09-beechwood.png':'Beechwood'}}
+/>
 ```
 </TabItem>
 </Tabs>
@@ -157,7 +167,12 @@ Expandable panels bring one image into focus while the remaining frames form a c
 ---
 import AccordionGallery from 'astro-gallery/components/AccordionGallery.astro';
 ---
-<AccordionGallery folderPath="holidays" album="Illustrated field notes" height={360} />
+<AccordionGallery
+  folderPath="holidays"
+  album="Illustrated field notes"
+  height={360}
+  titles={{'01-coast.png':'Coast','04-thuringia.png':'Forest hills','07-tuscany.png':'Tuscany','12-lake.png':'The lake'}}
+/>
 ```
 </TabItem>
 </Tabs>
