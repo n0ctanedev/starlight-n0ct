@@ -86,7 +86,7 @@ for (const check of topicSidebarChecks) {
 
 const showcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'index.html'), 'utf8');
 const hasImageZoomRuntime = (html) =>
-  /<starlight-image-zoom(?:\\s[^>]*)?>/.test(html) &&
+  /<starlight-image-zoom(?:\s[^>]*)?>/.test(html) &&
   html.includes('starlight-image-zoom-dialog');
 
 if (!hasImageZoomRuntime(showcase)) {
