@@ -275,7 +275,7 @@ try {
   const archive = spawnSync('tar', ['-tzf', archivePath], { encoding: 'utf8' });
   if (archive.error) throw archive.error;
   assert.equal(archive.status, 0, archive.stderr || archive.stdout);
-  const packageFiles = archive.stdout.split(/\\r?\\n/).filter(Boolean);
+  const packageFiles = archive.stdout.split('\n').filter(Boolean);
   for (const templateName of ['starter', 'blog', 'pwa-push']) {
     assert.ok(packageFiles.includes(`package/templates/${templateName}/gitignore.template`), `npm package must include templates/${templateName}/gitignore.template`);
   }
