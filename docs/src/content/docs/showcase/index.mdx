@@ -9,6 +9,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Callout from '@n0ctanedev/starlight-n0ct/components/docs/Callout.astro';
 import DocCard from '@n0ctanedev/starlight-n0ct/components/docs/DocCard.astro';
 import DocGrid from '@n0ctanedev/starlight-n0ct/components/docs/DocGrid.astro';
+import FileTree from '@n0ctanedev/starlight-n0ct/components/docs/FileTree.astro';
 import Kbd from '@n0ctanedev/starlight-n0ct/components/docs/Kbd.astro';
 import Steps from '@n0ctanedev/starlight-n0ct/components/docs/Steps.astro';
 import ThemeSvg from '@n0ctanedev/starlight-n0ct/components/ThemeSvg.astro';
@@ -31,6 +32,8 @@ The examples below are live previews from this demo site. Switch between **Previ
 </TabItem>
 <TabItem label="Code">
 ```mdx
+import Callout from '@n0ctanedev/starlight-n0ct/components/docs/Callout.astro';
+
 <Callout tone="note" title="Context">Callouts support Markdown.</Callout>
 <Callout tone="tip">Recommended action.</Callout>
 <Callout tone="warning">Risk or prerequisite.</Callout>
@@ -92,9 +95,53 @@ See the [Image features showcase](/showcase/images/) for Starlight Image Zoom an
 <TabItem label="Code">
 ```mdx
 <DocGrid columns={2}>
-  <DocCard title="Getting started" eyebrow="Setup" description="Install the package." href="/getting-started/" />
-  <DocCard title="Theme system" eyebrow="Customize" description="Build a palette." href="/reference/theme/" />
+  <DocCard title="Getting started" eyebrow="Setup" description="Install and connect Starlight-N0ct." href="/getting-started/" />
+  <DocCard title="Theme system" eyebrow="Customize" description="Build a named palette." href="/reference/theme/" />
+  <DocCard title="Components" eyebrow="Build" description="Read component usage and CSS references." href="/components/" />
+  <DocCard title="Integrations" eyebrow="Extend" description="Add publishing, AI, navigation and media workflows." href="/integrations/" />
 </DocGrid>
+```
+</TabItem>
+</Tabs>
+
+## Project structure
+<Tabs>
+<TabItem label="Preview">
+<FileTree>
+- src/
+  - components/
+  - styles/
+- docs/
+  - src/
+    - content/
+      - docs/
+        - components/
+        - guides/
+        - reference/
+- n0ct.config.mjs
+- astro.config.mjs
+- package.json
+</FileTree>
+</TabItem>
+<TabItem label="Code">
+```mdx
+import FileTree from '@n0ctanedev/starlight-n0ct/components/docs/FileTree.astro';
+
+<FileTree>
+- src/
+  - components/
+  - styles/
+- docs/
+  - src/
+    - content/
+      - docs/
+        - components/
+        - guides/
+        - reference/
+- n0ct.config.mjs
+- astro.config.mjs
+- package.json
+</FileTree>
 ```
 </TabItem>
 </Tabs>
@@ -180,7 +227,7 @@ flowchart LR
 ```
 </TabItem>
 <TabItem label="Code">
-```mdx
+~~~mdx
 Inline: $E = mc^2$.
 $
 \int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
@@ -192,7 +239,7 @@ $
 flowchart LR
   A[Write a Mermaid block] --> B[Build with Astro] --> C[Render the diagram]
 ```
-```
+~~~
 </TabItem>
 </Tabs>
 
@@ -235,14 +282,14 @@ export function square(value: number) {
 ```
 </TabItem>
 <TabItem label="Code">
-```mdx
+~~~mdx
 ```ts focus={2-3} title="src/square.ts"
 export function square(value: number) {
   const result = value * value;
   return result;
 }
 ```
-```
+~~~
 </TabItem>
 </Tabs>
 
