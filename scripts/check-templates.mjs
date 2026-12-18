@@ -263,18 +263,21 @@ try {
   await installAndBuild(legacy);
 
   // Hidden template files must survive packaging so n0ct init can copy them.
-  const packed = spawnSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', tempRoot], {
+  const rootPackage = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
+  const packed = spawnSync('npm', ['pack', '--ignore-scripts', '--pack-destination', tempRoot], {
     cwd: packageRoot,
     encoding: 'utf8',
   });
   if (packed.error) throw packed.error;
   assert.equal(packed.status, 0, packed.stderr || packed.stdout);
-  const packResult = JSON.parse(packed.stdout);
-  const packageMetadata = Array.isArray(packResult) ? packResult[0] : packResult;
-  assert.ok(Array.isArray(packageMetadata?.files), 'npm pack must return a file manifest');
-  const packageFiles = packageMetadata.files.map((file) => file.path);
+  const archiveName = `${rootPackage.name.replace(/^@/, '').replace('/', '-')}-${rootPackage.version}.tgz`;
+  const archivePath = join(tempRoot, archiveName);
+  const archive = spawnSync('tar', ['-tzf', archivePath], { encoding: 'utf8' });
+  if (archive.error) throw archive.error;
+  assert.equal(archive.status, 0, archive.stderr || archive.stdout);
+  const packageFiles = archive.stdout.split(/\\r?\\n/).filter(Boolean);
   for (const templateName of ['starter', 'blog', 'pwa-push']) {
-    assert.ok(packageFiles.includes(`templates/${templateName}/.gitignore`), `npm package must include templates/${templateName}/.gitignore`);
+    assert.ok(packageFiles.includes(`package/templates/${templateName}/.gitignore`), `npm package must include templates/${templateName}/.gitignore`);
   }
 
   console.log('Template smoke tests passed: starter and Blog scaffolding, custom Blog paths, optional Astro Gallery setup, core Image Zoom compatibility, legacy feature migrations, npm installs, packaged .gitignore files, PWA scaffolding, and Astro builds.');
