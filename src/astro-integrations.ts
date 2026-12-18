@@ -81,10 +81,13 @@ function astroGalleryIntegration(options: Record<string, unknown>): AstroIntegra
   return {
     name: 'starlight-n0ct-astro-gallery',
     hooks: {
-      'astro:config:setup': async ({ addIntegration }) => {
+      'astro:config:setup': async (context) => {
         // Keep the package optional: resolve it only when a project enables it.
+        // Astro's config-setup context does not expose addIntegration, so invoke
+        // the optional integration's setup hook in this composed lifecycle.
         const { default: gallery } = await import('astro-gallery');
-        addIntegration(gallery(options));
+        const optionalIntegration = gallery(options);
+        await optionalIntegration.hooks?.['astro:config:setup']?.(context);
       },
     },
   };
