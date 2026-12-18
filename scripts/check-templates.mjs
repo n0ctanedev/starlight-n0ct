@@ -263,13 +263,16 @@ try {
   await installAndBuild(legacy);
 
   // Hidden template files must survive packaging so n0ct init can copy them.
-  const packed = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+  const packed = spawnSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', tempRoot], {
     cwd: packageRoot,
     encoding: 'utf8',
   });
   if (packed.error) throw packed.error;
   assert.equal(packed.status, 0, packed.stderr || packed.stdout);
-  const packageFiles = JSON.parse(packed.stdout)[0].files.map((file) => file.path);
+  const packResult = JSON.parse(packed.stdout);
+  const packageMetadata = Array.isArray(packResult) ? packResult[0] : packResult;
+  assert.ok(Array.isArray(packageMetadata?.files), 'npm pack must return a file manifest');
+  const packageFiles = packageMetadata.files.map((file) => file.path);
   for (const templateName of ['starter', 'blog', 'pwa-push']) {
     assert.ok(packageFiles.includes(`templates/${templateName}/.gitignore`), `npm package must include templates/${templateName}/.gitignore`);
   }
