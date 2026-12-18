@@ -85,19 +85,27 @@ for (const check of topicSidebarChecks) {
 }
 
 const showcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'index.html'), 'utf8');
-const hasImageZoomRuntime = (html) =>
-  /<starlight-image-zoom(?:\s[^>]*)?>/.test(html) &&
-  html.includes('starlight-image-zoom-dialog');
+const hasImageZoomRuntime = (pageHtml) =>
+  /<starlight-image-zoom(?:\s[^>]*)?>/.test(pageHtml) &&
+  pageHtml.includes('starlight-image-zoom-dialog');
+
+const hasZoomedMarkdownImage = (pageHtml, alt) => {
+  const image = pageHtml.indexOf(`alt="${alt}"`);
+  const wrapper = image < 0 ? -1 : pageHtml.lastIndexOf('<starlight-image-zoom-zoomable', image);
+  const wrapperEnd = wrapper < 0 ? -1 : pageHtml.indexOf('</starlight-image-zoom-zoomable>', wrapper);
+  return image >= 0 && wrapper >= 0 && wrapperEnd > image;
+};
 
 if (!hasImageZoomRuntime(showcase)) {
   throw new Error('[image-zoom] The Showcase page is missing the Image Zoom runtime component and dialog template.');
 }
 const themeZoomable = showcase.indexOf('<starlight-image-zoom-zoomable');
 const themeZoomableOpenEnd = themeZoomable < 0 ? -1 : showcase.indexOf('>', themeZoomable);
-const themeSvgChild = themeZoomableOpenEnd < 0 ? -1 : showcase.indexOf('<svg', themeZoomableOpenEnd);
-const themeZoomButton = themeZoomableOpenEnd < 0 ? -1 : showcase.indexOf('<button', themeZoomableOpenEnd);
-if (themeZoomable < 0 || themeSvgChild < 0 || themeZoomButton < 0 || themeSvgChild > themeZoomButton) {
-  throw new Error('[image-zoom] ThemeSvg must expose its inline SVG as a direct Zoom child.');
+const themeZoomableContent = themeZoomableOpenEnd < 0 ? '' : showcase.slice(themeZoomableOpenEnd + 1);
+const themeFirstChild = themeZoomableContent.match(/^\s*(?:<!--[\s\S]*?-->\s*)*<([a-z][\w:-]*)\b/i)?.[1]?.toLowerCase();
+const themeZoomButton = themeZoomableContent.indexOf('<button');
+if (themeFirstChild !== 'svg' || themeZoomButton < 0) {
+  throw new Error('[image-zoom] ThemeSvg must expose its inline SVG as the first direct Zoom child.');
 }
 
 const expeditionPage = await readFile(join(root, 'docs', 'dist', 'showcase', 'expedition', 'index.html'), 'utf8');
@@ -106,24 +114,17 @@ if (!expeditionPage.includes('N0ctane field notes')) {
 }
 
 const imageShowcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'images', 'index.html'), 'utf8');
-const coastlineAlt = imageShowcase.indexOf('alt="Illustrated coastline beneath a wide summer sky"');
-const coastlineWrapper = imageShowcase.lastIndexOf('<starlight-image-zoom-zoomable', coastlineAlt);
-const coastlineWrapperEnd = imageShowcase.indexOf('</starlight-image-zoom-zoomable>', coastlineWrapper);
-if (
-  !hasImageZoomRuntime(imageShowcase) ||
-  coastlineAlt === -1 ||
-  coastlineWrapper === -1 ||
-  coastlineWrapperEnd < coastlineAlt
-) {
+const markdownImageAlt = 'Illustrated coastline beneath a wide summer sky';
+if (!hasImageZoomRuntime(imageShowcase) || !hasZoomedMarkdownImage(imageShowcase, markdownImageAlt)) {
   throw new Error('[image-zoom] The Markdown coastline image must be wrapped by the core zoom plugin and have its runtime mounted.');
 }
 
 const blogPage = await readFile(join(root, 'docs', 'dist', 'blog', 'introducing-n0ctane-0-2-0', 'index.html'), 'utf8');
-if (!hasImageZoomRuntime(blogPage)) {
-  throw new Error('[image-zoom] The Blog MarkdownContent composition is missing the Image Zoom runtime and dialog template.');
+if (!hasImageZoomRuntime(blogPage) || !hasZoomedMarkdownImage(blogPage, markdownImageAlt)) {
+  throw new Error('[image-zoom] The Blog Markdown image must be wrapped by Image Zoom and have its runtime mounted.');
 }
 for (const feature of ['JustifiedGallery', 'ImageGallery', 'EditorialGallery', 'SlideshowGallery', 'CarouselGallery', 'AccordionGallery', 'ImageTimeline', 'MapGallery', 'Expedition']) {
   if (!imageShowcase.includes(feature)) throw new Error(`[image-showcase] Missing ${feature} from the rendered image features page.`);
 }
 
-console.log('[sidebar-topics] Verified topic sidebars, code tabs, and the rendered image-feature showcase.');
+console.log('[sidebar-topics] Verified topic sidebars, code tabs, Markdown image zoom, and the rendered image-feature showcase.');
