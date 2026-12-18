@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { existsSync } from 'node:fs';
-import { cp, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -759,6 +759,14 @@ async function main() {
   const selectedTemplateRoot = join(templatesRoot, answers.template);
   if (!existsSync(selectedTemplateRoot)) throw new Error('Template "' + answers.template + '" does not exist.');
   await cp(selectedTemplateRoot, target, { recursive: true });
+
+  // npm excludes files named .gitignore from package tarballs. Ship a regular
+  // template file, then materialize the conventional dotfile after scaffolding.
+  const gitignoreTemplate = join(target, 'gitignore.template');
+  if (existsSync(gitignoreTemplate)) {
+    await writeFile(join(target, '.gitignore'), await readFile(gitignoreTemplate, 'utf8'), 'utf8');
+    await rm(gitignoreTemplate, { force: true });
+  }
   if (answers.template === 'blog' && answers.blogPath !== 'blog') {
     const sourceBlog = join(target, 'src', 'content', 'docs', 'blog');
     const targetBlog = join(target, 'src', 'content', 'docs', ...answers.blogPath.split('/'));
