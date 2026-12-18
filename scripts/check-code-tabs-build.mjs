@@ -118,7 +118,7 @@ if (
   throw new Error('[image-zoom] The Markdown coastline image must be wrapped by the core zoom plugin and have its runtime mounted.');
 }
 
-const blogPage = await readFile(join(root, 'docs', 'dist', 'journal', 'releases', 'first-post', 'index.html'), 'utf8');
+const blogPage = await readFile(join(root, 'docs', 'dist', 'blog', 'introducing-n0ctane-0-2-0', 'index.html'), 'utf8');
 if (!hasImageZoomRuntime(blogPage)) {
   throw new Error('[image-zoom] The Blog MarkdownContent composition is missing the Image Zoom runtime and dialog template.');
 }
