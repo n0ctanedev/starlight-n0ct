@@ -240,16 +240,6 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
       ...createN0ctVersioning(config.versioning),
       ...createN0ctIntegrations(config.integrations),
       ...(advancedPlugins ?? []),
-      ...(blogEnabled && advancedStarlight.components?.MarkdownContent === undefined
-        ? [{
-            name: 'n0ctane-image-zoom-config-audit',
-            hooks: {
-              'config:setup': ({ config }) => {
-                console.info('[n0ctane-image-zoom-final-config]', config.components?.MarkdownContent);
-              },
-            },
-          }]
-        : []),
     ],
   };
 }
