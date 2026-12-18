@@ -98,7 +98,7 @@ async function loadAstroGallery(root: URL): Promise<(options: Record<string, unk
   }
 
   const entryUrl = pathToFileURL(resolve(dirname(packageJsonPath), importTarget)).href;
-  const { default: gallery } = await import(entryUrl);
+  const { default: gallery } = await import(/* @vite-ignore */ entryUrl);
   return gallery;
 }
 
