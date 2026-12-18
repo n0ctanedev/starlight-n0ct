@@ -42,15 +42,17 @@ describe('project installer', () => {
 
   function expectBalancedThemes(themes: Record<string, any>) {
     const expected = [
-      ['evergreen', 'Evergreen', '#A9C89B', '#151F19', '#F4F7EF'],
-      ['ember', 'Ember', '#E6A18B', '#211719', '#FFF6F1'],
-      ['saffron', 'Saffron', '#E2C27A', '#211D13', '#FCF8ED'],
-      ['blush', 'Blush', '#DDA7C4', '#211821', '#FCF5F8'],
+      ['evergreen', 'Evergreen', '#A9C89B', '#16221B', '#0E1511', '#111A15', '#F4F7EF'],
+      ['ember', 'Ember', '#E6A18B', '#231A1B', '#141011', '#1B1315', '#FFF6F1'],
+      ['saffron', 'Saffron', '#E2C27A', '#231F16', '#14130C', '#1B1810', '#FCF8ED'],
+      ['blush', 'Blush', '#DDA7C4', '#221A21', '#141015', '#1B141B', '#FCF5F8'],
     ] as const;
 
-    for (const [id, label, primary, darkCode, lightCode] of expected) {
+    for (const [id, label, primary, darkSurface, darkBackground, darkCode, lightCode] of expected) {
       expect(themes[id]?.label).toBe(label);
       expect(themes[id]?.colors.dark.palette.primary).toBe(primary);
+      expect(themes[id]?.colors.dark.palette.surface).toBe(darkSurface);
+      expect(themes[id]?.colors.dark.palette.background).toBe(darkBackground);
       expect(themes[id]?.colors.dark.codePalette.background).toBe(darkCode);
       expect(themes[id]?.colors.light.codePalette.background).toBe(lightCode);
     }
