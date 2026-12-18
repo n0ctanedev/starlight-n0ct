@@ -38,18 +38,18 @@ const themedSvg = source
 ---
 
 <Zoom label={label}>
-  <div class="theme-adaptive-svg" set:html={themedSvg} />
+  <Fragment set:html={themedSvg} />
 </Zoom>
 
 <style>
-.theme-adaptive-svg {
+:global(starlight-image-zoom-zoomable) {
   display: grid;
   place-items: center;
   width: 100%;
   min-width: 0;
   overflow: hidden;
 }
-.theme-adaptive-svg :global(svg) {
+:global(starlight-image-zoom-zoomable > svg) {
   display: block;
   width: auto !important;
   height: auto !important;

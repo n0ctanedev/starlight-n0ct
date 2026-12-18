@@ -63,3 +63,4 @@ describe('core image zoom', () => {
     expect(plugins.at(-1)?.name).toBe(imageZoom().name);
   });
 });
+

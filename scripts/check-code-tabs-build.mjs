@@ -85,8 +85,27 @@ for (const check of topicSidebarChecks) {
 }
 
 const showcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'index.html'), 'utf8');
-if (!showcase.includes('starlight-image-zoom-control')) {
-  throw new Error('[image-zoom] ThemeSvg is missing the core zoom control in the rendered Showcase page.');
+const hasImageZoomRuntime = (pageHtml) =>
+  /<starlight-image-zoom(?:\s[^>]*)?>/.test(pageHtml) &&
+  pageHtml.includes('starlight-image-zoom-dialog');
+
+const hasZoomedMarkdownImage = (pageHtml, alt) => {
+  const image = pageHtml.indexOf(`alt="${alt}"`);
+  const wrapper = image < 0 ? -1 : pageHtml.lastIndexOf('<starlight-image-zoom-zoomable', image);
+  const wrapperEnd = wrapper < 0 ? -1 : pageHtml.indexOf('</starlight-image-zoom-zoomable>', wrapper);
+  return image >= 0 && wrapper >= 0 && wrapperEnd > image;
+};
+
+if (!hasImageZoomRuntime(showcase)) {
+  throw new Error('[image-zoom] The Showcase page is missing the Image Zoom runtime component and dialog template.');
+}
+const themeZoomable = showcase.indexOf('<starlight-image-zoom-zoomable');
+const themeZoomableOpenEnd = themeZoomable < 0 ? -1 : showcase.indexOf('>', themeZoomable);
+const themeZoomableContent = themeZoomableOpenEnd < 0 ? '' : showcase.slice(themeZoomableOpenEnd + 1);
+const themeFirstChild = themeZoomableContent.match(/^\s*(?:<!--[\s\S]*?-->\s*)*<([a-z][\w:-]*)\b/i)?.[1]?.toLowerCase();
+const themeZoomButton = themeZoomableContent.indexOf('<button');
+if (themeFirstChild !== 'svg' || themeZoomButton < 0) {
+  throw new Error('[image-zoom] ThemeSvg must expose its inline SVG as the first direct Zoom child.');
 }
 
 const expeditionPage = await readFile(join(root, 'docs', 'dist', 'showcase', 'expedition', 'index.html'), 'utf8');
@@ -95,11 +114,17 @@ if (!expeditionPage.includes('N0ctane field notes')) {
 }
 
 const imageShowcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'images', 'index.html'), 'utf8');
-if (!imageShowcase.includes('starlight-image-zoom-control')) {
-  throw new Error('[image-zoom] The image features page is missing its explicit zoom preview.');
+const markdownImageAlt = 'Illustrated coastline beneath a wide summer sky';
+if (!hasImageZoomRuntime(imageShowcase) || !hasZoomedMarkdownImage(imageShowcase, markdownImageAlt)) {
+  throw new Error('[image-zoom] The Markdown coastline image must be wrapped by the core zoom plugin and have its runtime mounted.');
+}
+
+const blogPage = await readFile(join(root, 'docs', 'dist', 'blog', 'introducing-n0ctane-0-2-0', 'index.html'), 'utf8');
+if (!hasImageZoomRuntime(blogPage) || !hasZoomedMarkdownImage(blogPage, markdownImageAlt)) {
+  throw new Error('[image-zoom] The Blog Markdown image must be wrapped by Image Zoom and have its runtime mounted.');
 }
 for (const feature of ['JustifiedGallery', 'ImageGallery', 'EditorialGallery', 'SlideshowGallery', 'CarouselGallery', 'AccordionGallery', 'ImageTimeline', 'MapGallery', 'Expedition']) {
   if (!imageShowcase.includes(feature)) throw new Error(`[image-showcase] Missing ${feature} from the rendered image features page.`);
 }
 
-console.log('[sidebar-topics] Verified topic sidebars, code tabs, and the rendered image-feature showcase.');
+console.log('[sidebar-topics] Verified topic sidebars, code tabs, Markdown image zoom, and the rendered image-feature showcase.');

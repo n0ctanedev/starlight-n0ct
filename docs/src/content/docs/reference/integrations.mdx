@@ -36,6 +36,23 @@ Optional integrations can be set to `false` to disable them. An empty object ena
 - PWA is opt-in. Enable `integrations.pwa: {}`; N0ctane adds manifest metadata and production-only service-worker registration through the built-in Starlight integration.
 - The `n0ctaneAstro()` helper must appear before `starlight(n0ctane(...))` in the Astro integrations array. N0ctane's generated templates already include it.
 
+## Image Zoom and MarkdownContent overrides
+
+Image Zoom runs as a Starlight plugin and needs its runtime component rendered by the active `MarkdownContent` override. N0ctane composes that runtime with the built-in Blog override automatically, so Markdown images remain zoomable on both documentation and Blog pages.
+
+If you provide your own `starlight.components.MarkdownContent` override, the upstream Image Zoom plugin cannot replace it automatically. Render `ImageZoom` from `starlight-image-zoom/components/ImageZoom.astro` in that override, alongside your existing Markdown content. The exported `Zoom` component is for images rendered by custom Astro components; its child image or SVG must be a direct child of `Zoom`.
+
+~~~astro
+---
+import BlogMarkdownContent from 'starlight-blog/overrides/MarkdownContent.astro';
+import ImageZoom from 'starlight-image-zoom/components/ImageZoom.astro';
+---
+<ImageZoom />
+<BlogMarkdownContent><slot /></BlogMarkdownContent>
+~~~
+
+When `integrations.blog: false`, import the standard `MarkdownContent` from `@astrojs/starlight/components/MarkdownContent.astro` instead.
+
 ## Page tags API
 
 Set `integrations.tags: {}` to enable page tags. The exported `N0ctTagsConfig` currently supports one option:

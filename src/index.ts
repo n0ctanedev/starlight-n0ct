@@ -103,6 +103,12 @@ export function n0ctane(config: N0ctaneOptions): StarlightUserConfig {
     : undefined;
   const component = (name: string) => fileURLToPath(new URL(`./components/${name}.astro`, import.meta.url));
   const themeComponents: Record<string, string> = {
+    // When Blog is enabled, compose its MarkdownContent override with the
+    // Image Zoom runtime from the initial Starlight component map. This avoids
+    // a competing late override from the upstream Image Zoom plugin.
+    ...(blogEnabled && advancedStarlight.components?.MarkdownContent === undefined
+      ? { MarkdownContent: component('BlogImageZoomMarkdownContent') }
+      : {}),
     // Extend Starlight's native header without replacing its layout.
     SocialIcons: component('PwaSocialIcons'),
     // Blog and Versions both override ThemeSelect. The composed N0ctane

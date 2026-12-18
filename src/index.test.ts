@@ -20,6 +20,25 @@ describe('N0ctane configuration expansion', () => {
     })).toThrow(/public/);
   });
 
+  it('composes the Image Zoom runtime with Blog MarkdownContent by default', () => {
+    const config = n0ctane({ title: 'Docs' });
+    expect(config.components?.MarkdownContent).toContain('BlogImageZoomMarkdownContent.astro');
+  });
+
+  it('preserves a user-provided MarkdownContent override', () => {
+    const customMarkdownContent = './src/components/MyMarkdownContent.astro';
+    const config = n0ctane({
+      title: 'Docs',
+      starlight: { components: { MarkdownContent: customMarkdownContent } },
+    });
+    expect(config.components?.MarkdownContent).toBe(customMarkdownContent);
+  });
+
+  it('leaves MarkdownContent to Image Zoom when Blog is disabled', () => {
+    const config = n0ctane({ title: 'Docs', integrations: { blog: false } });
+    expect(config.components?.MarkdownContent).toBeUndefined();
+  });
+
   it('keeps the native Starlight header and installs code-block enhancements by default', () => {
     const config = n0ctane({ title: 'Docs', integrations: { blog: false } });
     expect(config.plugins?.some((plugin) => plugin.name === 'starlight-codeblocks')).toBe(true);
