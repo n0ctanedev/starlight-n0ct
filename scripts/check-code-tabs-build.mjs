@@ -85,8 +85,12 @@ for (const check of topicSidebarChecks) {
 }
 
 const showcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'index.html'), 'utf8');
-if (!showcase.includes('<starlight-image-zoom>')) {
-  throw new Error('[image-zoom] The Showcase page is missing the Image Zoom runtime component.');
+const hasImageZoomRuntime = (html) =>
+  /<starlight-image-zoom(?:\\s[^>]*)?>/.test(html) &&
+  html.includes('starlight-image-zoom-dialog');
+
+if (!hasImageZoomRuntime(showcase)) {
+  throw new Error('[image-zoom] The Showcase page is missing the Image Zoom runtime component and dialog template.');
 }
 const themeZoomable = showcase.indexOf('<starlight-image-zoom-zoomable');
 const themeZoomableOpenEnd = themeZoomable < 0 ? -1 : showcase.indexOf('>', themeZoomable);
@@ -106,7 +110,7 @@ const coastlineAlt = imageShowcase.indexOf('alt="Illustrated coastline beneath a
 const coastlineWrapper = imageShowcase.lastIndexOf('<starlight-image-zoom-zoomable', coastlineAlt);
 const coastlineWrapperEnd = imageShowcase.indexOf('</starlight-image-zoom-zoomable>', coastlineWrapper);
 if (
-  !imageShowcase.includes('<starlight-image-zoom>') ||
+  !hasImageZoomRuntime(imageShowcase) ||
   coastlineAlt === -1 ||
   coastlineWrapper === -1 ||
   coastlineWrapperEnd < coastlineAlt
@@ -115,8 +119,8 @@ if (
 }
 
 const blogPage = await readFile(join(root, 'docs', 'dist', 'journal', 'releases', 'first-post', 'index.html'), 'utf8');
-if (!blogPage.includes('<starlight-image-zoom>')) {
-  throw new Error('[image-zoom] The Blog MarkdownContent composition is missing the Image Zoom runtime.');
+if (!hasImageZoomRuntime(blogPage)) {
+  throw new Error('[image-zoom] The Blog MarkdownContent composition is missing the Image Zoom runtime and dialog template.');
 }
 for (const feature of ['JustifiedGallery', 'ImageGallery', 'EditorialGallery', 'SlideshowGallery', 'CarouselGallery', 'AccordionGallery', 'ImageTimeline', 'MapGallery', 'Expedition']) {
   if (!imageShowcase.includes(feature)) throw new Error(`[image-showcase] Missing ${feature} from the rendered image features page.`);
