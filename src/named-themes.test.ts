@@ -49,9 +49,20 @@ describe('named theme palettes', () => {
     expect(result.themes.flexoki?.colors.light?.palette?.primary).toBe('#BC5215');
     expect(result.themes.evergreen?.colors.dark?.palette?.primary).toBe('#A9C89B');
     expect(result.themes.ember?.colors.dark?.palette?.primary).toBe('#E6A18B');
+    expect(result.themes.ember?.colors.dark?.palette?.surface).toBe('#231A1B');
+    expect(result.themes.ember?.colors.dark?.palette?.background).toBe('#141011');
+    expect(result.themes.ember?.colors.dark?.codePalette?.background).toBe('#1B1315');
     expect(result.themes.saffron?.colors.dark?.palette?.primary).toBe('#E2C27A');
+    expect(result.themes.saffron?.colors.dark?.palette?.surface).toBe('#231F16');
+    expect(result.themes.saffron?.colors.dark?.palette?.background).toBe('#14130C');
+    expect(result.themes.saffron?.colors.dark?.codePalette?.background).toBe('#1B1810');
     expect(result.themes.blush?.colors.dark?.palette?.primary).toBe('#DDA7C4');
-    expect(result.themes.evergreen?.colors.dark?.codePalette?.background).toBe('#151F19');
+    expect(result.themes.blush?.colors.dark?.palette?.surface).toBe('#221A21');
+    expect(result.themes.blush?.colors.dark?.palette?.background).toBe('#141015');
+    expect(result.themes.blush?.colors.dark?.codePalette?.background).toBe('#1B141B');
+    expect(result.themes.evergreen?.colors.dark?.palette?.surface).toBe('#16221B');
+    expect(result.themes.evergreen?.colors.dark?.palette?.background).toBe('#0E1511');
+    expect(result.themes.evergreen?.colors.dark?.codePalette?.background).toBe('#111A15');
     expect(result.themes.ember?.colors.light?.codePalette?.background).toBe('#FFF6F1');
     expect(result.themes).not.toHaveProperty('dracula');
 

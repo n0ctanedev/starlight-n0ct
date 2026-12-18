@@ -432,8 +432,8 @@ function createN0ctConfig(answers) {
   const evergreenColors = {
     dark: {
       brandGradient: 'linear-gradient(115deg, #A9C89B 0%, #C5C69A 52%, #85B9A0 100%)',
-      palette: { primary: '#A9C89B', secondary: '#C5C69A', accent: '#85B9A0', surface: '#1B2921', text: '#E1E9DF', highlight: '#31473A', highlightText: '#ECF2E8', background: '#111A15' },
-      codePalette: { background: '#151F19', foreground: '#E1E9DF' },
+      palette: { primary: '#A9C89B', secondary: '#C5C69A', accent: '#85B9A0', surface: '#16221B', text: '#E1E9DF', highlight: '#31473A', highlightText: '#ECF2E8', background: '#0E1511' },
+      codePalette: { background: '#111A15', foreground: '#E1E9DF' },
     },
     light: {
       brandGradient: 'linear-gradient(115deg, #52764C 0%, #7A7442 52%, #367761 100%)',
@@ -444,8 +444,8 @@ function createN0ctConfig(answers) {
   const emberColors = {
     dark: {
       brandGradient: 'linear-gradient(115deg, #E6A18B 0%, #D98C83 52%, #CDA4A0 100%)',
-      palette: { primary: '#E6A18B', secondary: '#D98C83', accent: '#CDA4A0', surface: '#2B2021', text: '#F0E3DE', highlight: '#4A3032', highlightText: '#F5E9E4', background: '#191314' },
-      codePalette: { background: '#211719', foreground: '#F0E3DE' },
+      palette: { primary: '#E6A18B', secondary: '#D98C83', accent: '#CDA4A0', surface: '#231A1B', text: '#F0E3DE', highlight: '#4A3032', highlightText: '#F5E9E4', background: '#141011' },
+      codePalette: { background: '#1B1315', foreground: '#F0E3DE' },
     },
     light: {
       brandGradient: 'linear-gradient(115deg, #A84E4B 0%, #A85F53 52%, #875B63 100%)',
@@ -456,8 +456,8 @@ function createN0ctConfig(answers) {
   const saffronColors = {
     dark: {
       brandGradient: 'linear-gradient(115deg, #E2C27A 0%, #D9A76D 52%, #B9BD8C 100%)',
-      palette: { primary: '#E2C27A', secondary: '#D9A76D', accent: '#B9BD8C', surface: '#2B261B', text: '#EEE7D7', highlight: '#4A402B', highlightText: '#F2EBD7', background: '#19170F' },
-      codePalette: { background: '#211D13', foreground: '#EEE7D7' },
+      palette: { primary: '#E2C27A', secondary: '#D9A76D', accent: '#B9BD8C', surface: '#231F16', text: '#EEE7D7', highlight: '#4A402B', highlightText: '#F2EBD7', background: '#14130C' },
+      codePalette: { background: '#1B1810', foreground: '#EEE7D7' },
     },
     light: {
       brandGradient: 'linear-gradient(115deg, #896629 0%, #96653A 52%, #667344 100%)',
@@ -468,8 +468,8 @@ function createN0ctConfig(answers) {
   const blushColors = {
     dark: {
       brandGradient: 'linear-gradient(115deg, #DDA7C4 0%, #C79DBA 52%, #B9A4D0 100%)',
-      palette: { primary: '#DDA7C4', secondary: '#C79DBA', accent: '#B9A4D0', surface: '#2A2029', text: '#EFE3EC', highlight: '#493447', highlightText: '#F5EAF2', background: '#19131A' },
-      codePalette: { background: '#211821', foreground: '#EFE3EC' },
+      palette: { primary: '#DDA7C4', secondary: '#C79DBA', accent: '#B9A4D0', surface: '#221A21', text: '#EFE3EC', highlight: '#493447', highlightText: '#F5EAF2', background: '#141015' },
+      codePalette: { background: '#1B141B', foreground: '#EFE3EC' },
     },
     light: {
       brandGradient: 'linear-gradient(115deg, #99577C 0%, #986486 52%, #75628D 100%)',
