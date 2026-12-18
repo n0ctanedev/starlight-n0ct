@@ -37,13 +37,16 @@ async function scaffold(name, template, extraArgs = []) {
   assert.match(config, /(^|\n)\s*title:/);
   assert.doesNotMatch(config, /"title"\s*:/);
   assert.match(config, /defaultTheme:\s*["']n0ctane["']/);
-  assert.match(config, /dracula:\s*\{/);
+  assert.doesNotMatch(config, /dracula:\s*\{/i);
+  for (const theme of ['evergreen', 'ember', 'saffron', 'blush']) {
+    assert.match(config, new RegExp(theme + ':\\s*\\{'), 'expected ' + theme + ' palette in generated config');
+  }
   assert.match(config, /\/favicons\/n0ctane\.svg/);
   assert.match(config, /icon:\s*['\"]lucide:book-open['\"]/);
   assert.match(config, /footer:\s*\{[\s\S]*?Built with Starlight-N0ct/);
   assert.doesNotMatch(config, /dropdownIcon/);
   assert.equal((await exists(join(directory, 'public', 'favicons', 'n0ctane.svg'))), true);
-  assert.equal((await exists(join(directory, 'public', 'favicons', 'dracula.svg'))), true);
+  assert.equal((await exists(join(directory, 'public', 'favicons', 'dracula.svg'))), false);
   assert.equal((await exists(join(directory, 'public', 'logos', 'n0ctane-dark.svg'))), true);
   assert.equal((await exists(join(directory, 'public', 'logos', 'n0ctane-light.svg'))), false);
   assert.equal((await exists(join(directory, 'src', 'assets', 'n0ctane-light.svg'))), false);
@@ -259,8 +262,7 @@ try {
   await installAndBuild(blog);
   await installAndBuild(legacy);
 
-  // Verify the published npm package really contains the hidden template ignore files.
-  // The prepack build has already run in the main CI pipeline; avoid running it twice.
+  // Hidden template files must survive packaging so n0ct init can copy them.
   const packed = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
     cwd: packageRoot,
     encoding: 'utf8',
