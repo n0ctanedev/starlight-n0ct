@@ -179,7 +179,7 @@ npm run dev
 
 A theme is a named palette with independent dark and light definitions. The active palette and appearance mode are kept separate, so switching from GitHub Dark to GitHub Light does not change the selected palette.
 
-The built-in demo includes **N0ctane, GitHub, Catppuccin, Rosé Pine, Dracula, Nord, and Flexoki**.
+The built-in demo includes **N0ctane, GitHub, Catppuccin, Rosé Pine, Evergreen, Ember, Saffron, Blush, Nord, and Flexoki**.
 
 Each mode can define:
 
