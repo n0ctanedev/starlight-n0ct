@@ -85,8 +85,11 @@ for (const check of topicSidebarChecks) {
 }
 
 const showcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'index.html'), 'utf8');
-if (!showcase.includes('starlight-image-zoom-control')) {
-  throw new Error('[image-zoom] ThemeSvg is missing the core zoom control in the rendered Showcase page.');
+if (!showcase.includes('<starlight-image-zoom>')) {
+  throw new Error('[image-zoom] The Showcase page is missing the Image Zoom runtime component.');
+}
+if (!/<starlight-image-zoom-zoomable(?:\\s[^>]*)?>\\s*<svg\\b/.test(showcase)) {
+  throw new Error('[image-zoom] ThemeSvg must expose its inline SVG as a direct Zoom child.');
 }
 
 const expeditionPage = await readFile(join(root, 'docs', 'dist', 'showcase', 'expedition', 'index.html'), 'utf8');
@@ -95,8 +98,21 @@ if (!expeditionPage.includes('N0ctane field notes')) {
 }
 
 const imageShowcase = await readFile(join(root, 'docs', 'dist', 'showcase', 'images', 'index.html'), 'utf8');
-if (!imageShowcase.includes('starlight-image-zoom-control')) {
-  throw new Error('[image-zoom] The image features page is missing its explicit zoom preview.');
+const coastlineAlt = imageShowcase.indexOf('alt="Illustrated coastline beneath a wide summer sky"');
+const coastlineWrapper = imageShowcase.lastIndexOf('<starlight-image-zoom-zoomable', coastlineAlt);
+const coastlineWrapperEnd = imageShowcase.indexOf('</starlight-image-zoom-zoomable>', coastlineWrapper);
+if (
+  !imageShowcase.includes('<starlight-image-zoom>') ||
+  coastlineAlt === -1 ||
+  coastlineWrapper === -1 ||
+  coastlineWrapperEnd < coastlineAlt
+) {
+  throw new Error('[image-zoom] The Markdown coastline image must be wrapped by the core zoom plugin and have its runtime mounted.');
+}
+
+const blogPage = await readFile(join(root, 'docs', 'dist', 'journal', 'releases', 'first-post', 'index.html'), 'utf8');
+if (!blogPage.includes('<starlight-image-zoom>')) {
+  throw new Error('[image-zoom] The Blog MarkdownContent composition is missing the Image Zoom runtime.');
 }
 for (const feature of ['JustifiedGallery', 'ImageGallery', 'EditorialGallery', 'SlideshowGallery', 'CarouselGallery', 'AccordionGallery', 'ImageTimeline', 'MapGallery', 'Expedition']) {
   if (!imageShowcase.includes(feature)) throw new Error(`[image-showcase] Missing ${feature} from the rendered image features page.`);
